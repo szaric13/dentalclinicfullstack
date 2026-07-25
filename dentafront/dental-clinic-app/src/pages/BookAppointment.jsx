@@ -33,7 +33,6 @@ export default function BookAppointment() {
         publicApi.services().then(setServices).catch(() => {})
     }, [])
 
-    // Automatski izaberi prvog doktora (dr Zarića) kada se učita
     useEffect(() => {
         if (doctors.length && !doctorId) {
             setDoctorId(String(doctors[0].id))

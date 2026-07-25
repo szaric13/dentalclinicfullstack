@@ -49,7 +49,6 @@ public class Patient {
     @Column(name = "verification_token")
     private String verificationToken;          // for email link
 
-    // Phone verification
     @Column(name = "phone_verified")
     private Boolean phoneVerified = false;
 

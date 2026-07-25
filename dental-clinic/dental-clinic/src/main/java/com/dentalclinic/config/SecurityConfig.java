@@ -24,7 +24,6 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        // 1. statički fajlovi i root
                         .requestMatchers(
                                 "/",
                                 "/index.html",
@@ -37,14 +36,11 @@ public class SecurityConfig {
                                 "/*.png",
                                 "/*.svg"
                         ).permitAll()
-                        // 2. javni API‑ji
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/api/public/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/reviews/doctors/**").permitAll()
-                        // 3. zaštićene API rute (JWT filter će ih obraditi)
                         .requestMatchers("/api/patient/**").hasRole("PATIENT")
                         .requestMatchers("/api/doctor/**").hasRole("DOCTOR")
-                        // 4. SVE OSTALO (React rute) → pusti da SpaController preusmeri
                         .anyRequest().permitAll()
                 )
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);

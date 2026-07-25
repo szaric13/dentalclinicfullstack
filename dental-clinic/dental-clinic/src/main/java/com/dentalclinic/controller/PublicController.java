@@ -4,7 +4,7 @@ import com.dentalclinic.model.Doctor;
 import com.dentalclinic.model.DentalService;
 import com.dentalclinic.model.Nurse;
 import com.dentalclinic.service.DoctorService;
-import com.dentalclinic.service.NurseService;          // ✅ DODAT IMPORT
+import com.dentalclinic.service.NurseService;
 import com.dentalclinic.service.ServiceCatalogService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -22,7 +22,7 @@ public class PublicController {
 
     private final DoctorService doctorService;
     private final ServiceCatalogService serviceCatalogService;
-    private final NurseService nurseService;           // ✅ DODATO POLJE
+    private final NurseService nurseService;
 
     @GetMapping("/doctors")
     public List<Doctor> getDoctors() {

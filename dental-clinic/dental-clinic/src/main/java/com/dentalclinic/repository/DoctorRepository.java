@@ -9,6 +9,5 @@ public interface DoctorRepository extends JpaRepository<Doctor, Long> {
     Optional<Doctor> findByEmail(String email);
     boolean existsByEmail(String email);
 
-    // ✅ NOVO: vraća samo doktore koji nisu obrisani i koji su aktivni
     List<Doctor> findByDeletedFalseAndActiveTrue();
 }

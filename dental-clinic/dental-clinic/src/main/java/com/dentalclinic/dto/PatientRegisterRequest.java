@@ -26,7 +26,7 @@ public class PatientRegisterRequest {
     private String lastName;
 
     @NotBlank @Email
-    private String email;   // opciono
+    private String email;
 
     private LocalDate dateOfBirth;
     private String notes;

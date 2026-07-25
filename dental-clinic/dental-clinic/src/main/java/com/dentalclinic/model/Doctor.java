@@ -65,7 +65,7 @@ public class Doctor {
 
     @Column(name = "profile_image")
     private String profileImage;
-    // =================================
+
 
     @PrePersist
     protected void onCreate() {

@@ -50,7 +50,6 @@ public class EmailService {
         sendSimpleMessage(to, "Termin potvrđen", body);
     }
 
-    // ✅ ADD THIS METHOD
     public void sendCancellationNotice(String toEmail, String recipientName,
                                        String doctorName, LocalDateTime dateTime,
                                        String reason) {

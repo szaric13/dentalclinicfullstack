@@ -32,7 +32,6 @@ public class AuthController {
     private final PasswordResetTokenService passwordResetTokenService;
     private final SmsService smsService;
 
-    // ==================== PATIENT REGISTER ====================
     @PostMapping("/patient/register")
     public ResponseEntity<String> registerPatient(@Valid @RequestBody PatientRegisterRequest request) {
         try {
@@ -51,7 +50,7 @@ public class AuthController {
         }
     }
 
-    // ==================== PATIENT VERIFY PHONE ====================
+
     @PostMapping("/patient/verify-phone")
     public ResponseEntity<String> verifyPhone(@RequestBody Map<String, String> body) {
         String phone = body.get("phone");
@@ -67,7 +66,6 @@ public class AuthController {
         }
     }
 
-    // ==================== RESEND PHONE CODE ====================
     @PostMapping("/patient/resend-phone")
     public ResponseEntity<String> resendPhoneVerification(@RequestBody Map<String, String> body) {
         String phone = body.get("phone");
@@ -82,7 +80,6 @@ public class AuthController {
         }
     }
 
-    // ==================== PATIENT LOGIN ====================
     @PostMapping("/patient/login")
     public ResponseEntity<Map<String, String>> loginPatient(@Valid @RequestBody PatientLoginRequest request) {
         try {
@@ -93,7 +90,6 @@ public class AuthController {
                 throw new RuntimeException("Pogrešan telefon ili lozinka");
             }
 
-            // ✅ Only check phone verification – email is completely ignored
             if (!patient.getPhoneVerified()) {
                 return ResponseEntity.badRequest().body(Map.of("error", "Telefon nije verifikovan."));
             }
@@ -116,7 +112,6 @@ public class AuthController {
         }
     }
 
-    // ==================== PATIENT REFRESH ====================
     @PostMapping("/patient/refresh")
     public ResponseEntity<?> refreshPatientToken(@RequestBody Map<String, String> body) {
         try {
@@ -151,7 +146,6 @@ public class AuthController {
         }
     }
 
-    // ==================== DOCTOR LOGIN ====================
     @PostMapping("/doctor/login")
     public ResponseEntity<Map<String, String>> loginDoctor(@Valid @RequestBody DoctorLoginRequest request) {
         try {
@@ -179,7 +173,6 @@ public class AuthController {
         }
     }
 
-    // ==================== DOCTOR REFRESH ====================
     @PostMapping("/doctor/refresh")
     public ResponseEntity<Map<String, String>> refreshDoctorToken(@RequestBody Map<String, String> body) {
         String refreshTokenStr = body.get("refreshToken");
@@ -210,7 +203,6 @@ public class AuthController {
         return ResponseEntity.ok(tokens);
     }
 
-    // ==================== FORGOT PASSWORD (EMAIL) ====================
     @PostMapping("/patient/forgot-password")
     public ResponseEntity<String> forgotPassword(@RequestBody Map<String, String> body) {
         String email = body.get("email");
@@ -224,7 +216,6 @@ public class AuthController {
         return ResponseEntity.ok("Link za reset lozinke je poslat na email.");
     }
 
-    // ==================== RESET PASSWORD (EMAIL TOKEN) ====================
     @PostMapping("/patient/reset-password")
     public ResponseEntity<String> resetPassword(@RequestBody Map<String, String> body) {
         String tokenStr = body.get("token");
@@ -246,7 +237,6 @@ public class AuthController {
         return ResponseEntity.ok("Lozinka uspešno resetovana. Sada možete da se prijavite.");
     }
 
-    // ==================== FORGOT PASSWORD (PHONE) ====================
     @PostMapping("/patient/forgot-password-phone")
     public ResponseEntity<String> forgotPasswordByPhone(@RequestBody Map<String, String> body) {
         String phone = body.get("phone");
@@ -265,7 +255,6 @@ public class AuthController {
         }
     }
 
-    // ==================== RESET PASSWORD (PHONE CODE) ====================
     @PostMapping("/patient/reset-password-phone")
     public ResponseEntity<String> resetPasswordByPhone(@RequestBody Map<String, String> body) {
         String phone = body.get("phone");
@@ -291,7 +280,6 @@ public class AuthController {
         }
     }
 
-    // ==================== LOGOUT ====================
     @PostMapping("/logout")
     public ResponseEntity<?> logout(@RequestBody Map<String, String> body) {
         String refreshTokenStr = body.get("refreshToken");
@@ -305,7 +293,6 @@ public class AuthController {
         return ResponseEntity.ok("Odjavljeni ste.");
     }
 
-    // ==================== BACKWARD COMPATIBILITY ====================
     @PostMapping("/patient/resend-verification")
     public ResponseEntity<String> resendVerification(@RequestBody Map<String, String> body) {
         String phone = body.get("phone");

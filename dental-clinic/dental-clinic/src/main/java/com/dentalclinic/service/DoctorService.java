@@ -20,7 +20,6 @@ public class DoctorService {
         return doctorRepository.findByEmail(email);
     }
 
-    // ✅ IZMENJENO: vraća samo aktivne, neobrisane doktore
     public List<Doctor> getAllDoctors() {
         return doctorRepository.findByDeletedFalseAndActiveTrue();
     }
@@ -34,7 +33,6 @@ public class DoctorService {
                 .orElseThrow(() -> new RuntimeException("Doktor nije pronađen"));
     }
 
-    // ✅ Soft delete – označava kao obrisanog i neaktivnog
     public void softDelete(Long id) {
         Doctor doctor = getById(id);
         doctor.setDeleted(true);

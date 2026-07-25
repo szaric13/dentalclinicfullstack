@@ -137,7 +137,7 @@ public class AppointmentService {
 
         appointment = appointmentRepository.save(appointment);
 
-        // 🔇 ISKLJUČENO – samo štampa u konzolu
+
         String patientMessage = "Vaš termin je zakazan i čeka potvrdu doktora.";
         System.out.println("NOTIFICATION (simulacija): " + patientMessage + " za pacijenta " + patient.getPhone());
         /*
@@ -173,7 +173,6 @@ public class AppointmentService {
         app.setStatus(Appointment.AppointmentStatus.CANCELLED);
         appointmentRepository.save(app);
 
-        // 🔇 ISKLJUČENO
         System.out.println("NOTIFICATION: Pacijent otkazao termin za doktora " + app.getDoctor().getFirstName());
         /*
         Doctor doctor = app.getDoctor();
@@ -209,7 +208,7 @@ public class AppointmentService {
         app.setCancellationReason(reason);
         appointmentRepository.save(app);
 
-        // 🔇 ISKLJUČENO
+
         System.out.println("NOTIFICATION: Doktor otkazao termin pacijentu " + app.getPatient().getFirstName());
         /*
         Patient patient = app.getPatient();
@@ -252,7 +251,7 @@ public class AppointmentService {
         app.setStatus(Appointment.AppointmentStatus.CONFIRMED);
         appointmentRepository.save(app);
 
-        // 🔇 ISKLJUČENO
+
         System.out.println("NOTIFICATION: Termin potvrđen za pacijenta " + app.getPatient().getFirstName());
         /*
         Patient patient = app.getPatient();
@@ -354,10 +353,10 @@ public class AppointmentService {
 
         appointment = appointmentRepository.save(appointment);
 
-        // 🔇 ISKLJUČENO
         String message = "Vaš termin kod dr " + doctor.getFirstName() + " " + doctor.getLastName() +
                 " je zakazan za " + appointment.getStartDateTime() + ".";
         System.out.println("NOTIFICATION (manual): " + message + " za pacijenta " + patient.getPhone());
+
         /*
         if (patient.getEmail() != null && !patient.getEmail().isBlank()) {
             emailService.sendSimpleMessage(patient.getEmail(), "Termin zakazan", message);
