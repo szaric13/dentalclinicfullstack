@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class TwilioService {
+//real twilio povezati ili samo email
 
     @Value("${twilio.account.sid}")
     private String accountSid;
