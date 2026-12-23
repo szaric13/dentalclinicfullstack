@@ -10,11 +10,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,11 +33,16 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
+@Import(MySqlTestConfiguration.class)
 @Transactional
 class DentalClinicApplicationTests {
 
 	@Autowired
 	private WebApplicationContext context;
+
+	/** No test may contact a real mail server. */
+	@MockitoBean
+	private JavaMailSender mailSender;
 
 	private MockMvc mockMvc;
 	private ObjectMapper objectMapper;
@@ -106,16 +114,16 @@ class DentalClinicApplicationTests {
 	@Test
 	void testVerifyPatient() throws Exception {
 		Patient p = Patient.builder().phone("0635556666").password("x").firstName("Ana").lastName("Anić")
-				.email("ana@example.com").verificationCode("123456")
-				.verificationCodeExpiry(LocalDateTime.now().plusMinutes(5))
-				.verified(false).active(false).deleted(false).build();
+				.email("ana@example.com").phoneVerificationCode("123456")
+				.phoneVerificationCodeExpiry(LocalDateTime.now().plusMinutes(5))
+				.phoneVerified(false).active(false).deleted(false).build();
 		patientRepository.save(p);
 
 		PatientVerifyRequest req = new PatientVerifyRequest();
 		req.setPhone("0635556666");
 		req.setCode("123456");
 
-		mockMvc.perform(post("/api/auth/patient/verify")
+		mockMvc.perform(post("/api/auth/patient/verify-phone")
 						.contentType(MediaType.APPLICATION_JSON)
 						.content(objectMapper.writeValueAsString(req)))
 				.andExpect(status().isOk());
@@ -158,7 +166,7 @@ class DentalClinicApplicationTests {
 	@Test
 	void testResendVerification() throws Exception {
 		Patient p = Patient.builder().phone("0601111111").password("x").firstName("x").lastName("x")
-				.email("x@x.com").verified(false).active(false).deleted(false).build();
+				.email("x@x.com").phoneVerified(false).active(false).deleted(false).build();
 		patientRepository.save(p);
 
 		mockMvc.perform(post("/api/auth/patient/resend-verification")
@@ -205,8 +213,8 @@ class DentalClinicApplicationTests {
 	@Test
 	void testResetPasswordPhone() throws Exception {
 		Patient p = savePatient("0615555555", "x", true, true);
-		p.setVerificationCode("654321");
-		p.setVerificationCodeExpiry(LocalDateTime.now().plusMinutes(5));
+		p.setPhoneVerificationCode("654321");
+		p.setPhoneVerificationCodeExpiry(LocalDateTime.now().plusMinutes(5));
 		patientRepository.save(p);
 
 		mockMvc.perform(post("/api/auth/patient/reset-password-phone")
@@ -467,7 +475,7 @@ class DentalClinicApplicationTests {
 				.phone(phone).password(passwordEncoder.encode(password))
 				.firstName("Ime").lastName("Prezime")
 				.email(phone + "@test.com")
-				.active(active).verified(verified).deleted(false).build();
+				.active(active).phoneVerified(verified).deleted(false).build();
 		return patientRepository.save(p);
 	}
 
