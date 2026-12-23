@@ -1,18 +1,18 @@
 package com.dentalclinic.identity;
 
-import com.dentalclinic.notification.EmailService;
-import com.dentalclinic.notification.SmsService;
 import com.dentalclinic.patient.Patient;
 import com.dentalclinic.patient.PatientService;
 import com.dentalclinic.staff.Doctor;
 import com.dentalclinic.staff.DoctorService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
@@ -26,15 +26,14 @@ public class AuthController {
     private final DoctorService doctorService;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
-    private final EmailService emailService;
     private final RefreshTokenService refreshTokenService;
     private final PasswordResetTokenService passwordResetTokenService;
-    private final SmsService smsService;
+    private final ApplicationEventPublisher events;
 
     @PostMapping("/patient/register")
     public ResponseEntity<String> registerPatient(@Valid @RequestBody PatientRegisterRequest request) {
         try {
-            patientService.registerPatient(
+            Patient patient = patientService.registerPatient(
                     request.getPhone(),
                     request.getPassword(),
                     request.getFirstName(),
@@ -43,6 +42,7 @@ public class AuthController {
                     request.getDateOfBirth(),
                     request.getNotes()
             );
+            publishCode(patient);
             return ResponseEntity.ok("Registracija uspešna. Proverite SMS za verifikacioni kod.");
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
@@ -72,7 +72,7 @@ public class AuthController {
             return ResponseEntity.badRequest().body("Broj telefona je obavezan.");
         }
         try {
-            patientService.resendPhoneVerificationCode(phone);
+            publishCode(patientService.resendPhoneVerificationCode(phone));
             return ResponseEntity.ok("Novi verifikacioni kod je poslat na telefon.");
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
@@ -210,8 +210,8 @@ public class AuthController {
         }
         Patient patient = patientService.findByEmail(email);
         PasswordResetToken token = passwordResetTokenService.createToken(patient);
-        String resetLink = "https://dentalclinicfullstack-production.up.railway.app/reset-password?token=" + token.getToken();
-        emailService.sendPasswordResetEmail(email, resetLink);
+        events.publishEvent(new PasswordResetRequested(email, token.getToken(),
+                token.getExpiryDate().toInstant(ZoneOffset.UTC)));
         return ResponseEntity.ok("Link za reset lozinke je poslat na email.");
     }
 
@@ -246,7 +246,7 @@ public class AuthController {
             patient.setPhoneVerificationCode(code);
             patient.setPhoneVerificationCodeExpiry(LocalDateTime.now().plusMinutes(5));
             patientService.updatePatient(patient);
-            smsService.sendSms(phone, "Vaš kod za reset lozinke: " + code);
+            publishCode(patient);
             return ResponseEntity.ok("Kod za reset lozinke poslat na telefon.");
         } catch (Exception e) {
             e.printStackTrace();
@@ -299,5 +299,10 @@ public class AuthController {
             return resendPhoneVerification(body);
         }
         return ResponseEntity.badRequest().body("Potreban je broj telefona.");
+    }
+
+    private void publishCode(Patient patient) {
+        events.publishEvent(new PhoneCodeIssued(patient.getPhone(), patient.getPhoneVerificationCode(),
+                patient.getPhoneVerificationCodeExpiry().toInstant(ZoneOffset.UTC)));
     }
 }

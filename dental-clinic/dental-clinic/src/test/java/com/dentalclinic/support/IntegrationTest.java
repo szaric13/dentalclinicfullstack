@@ -19,7 +19,10 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
  * Whole application on real MySQL, called over HTTP with real access tokens.
  * Tests are deliberately not transactional: commits, locks and constraints behave as in production.
  */
-@SpringBootTest(properties = "clinic.scheduling.completion-initial-delay=1d") // jobs run only when a test calls them
+@SpringBootTest(properties = { // background jobs run only when a test calls them
+        "clinic.scheduling.completion-initial-delay=1d",
+        "notification.initial-delay=1d",
+        "notification.cleanup-initial-delay=1d"})
 @AutoConfigureMockMvc
 @Import({MySqlTestConfiguration.class, Fixtures.class})
 public abstract class IntegrationTest {

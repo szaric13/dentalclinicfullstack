@@ -72,10 +72,6 @@ public class PatientService {
 
         patient = patientRepository.save(patient);
 
-        // Print code to logs (since no real SMS yet)
-        System.out.println("===== VERIFICATION CODE =====");
-        System.out.println("Phone: " + phone + "  Code: " + phoneCode);
-        System.out.println("=============================");
 
         return patient;
     }
@@ -99,7 +95,7 @@ public class PatientService {
     }
 
     @Transactional
-    public void resendPhoneVerificationCode(String phone) {
+    public Patient resendPhoneVerificationCode(String phone) {
         Patient patient = patientRepository.findByPhone(phone)
                 .orElseThrow(() -> BusinessException.invalid("ACCOUNT_RULE", "Nalog sa tim brojem ne postoji."));
         if (patient.getPhoneVerified()) {
@@ -108,8 +104,7 @@ public class PatientService {
         String newCode = String.format("%06d", new Random().nextInt(999999));
         patient.setPhoneVerificationCode(newCode);
         patient.setPhoneVerificationCodeExpiry(LocalDateTime.now().plusMinutes(5));
-        patientRepository.save(patient);
-        System.out.println("New phone code for " + phone + ": " + newCode);
+        return patientRepository.save(patient);
     }
 
     public Patient findByEmail(String email) {
