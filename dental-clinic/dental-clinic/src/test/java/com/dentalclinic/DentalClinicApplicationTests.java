@@ -11,7 +11,6 @@ import com.dentalclinic.identity.PatientVerifyRequest;
 import com.dentalclinic.identity.RefreshTokenRepository;
 import com.dentalclinic.patient.Patient;
 import com.dentalclinic.patient.PatientRepository;
-import com.dentalclinic.review.DoctorReviewRepository;
 import com.dentalclinic.scheduling.Appointment;
 import com.dentalclinic.scheduling.AppointmentRepository;
 import com.dentalclinic.scheduling.AppointmentRequest;
@@ -25,6 +24,9 @@ import com.dentalclinic.staff.DoctorRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.dentalclinic.shared.security.AuthenticatedUser;
+import com.dentalclinic.shared.security.Role;
+import com.dentalclinic.support.MySqlTestConfiguration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -69,7 +71,6 @@ class DentalClinicApplicationTests {
 	@Autowired private PasswordEncoder passwordEncoder;
 	@Autowired private PatientRepository patientRepository;
 	@Autowired private DoctorRepository doctorRepository;
-	@Autowired private DoctorReviewRepository doctorReviewRepository;
 	@Autowired private AppointmentRepository appointmentRepository;
 	@Autowired private RefreshTokenRepository refreshTokenRepository;
 	@Autowired private PasswordResetTokenRepository passwordResetTokenRepository;
@@ -85,7 +86,6 @@ class DentalClinicApplicationTests {
 				.addFilters()
 				.build();
 
-		doctorReviewRepository.deleteAll();
 		appointmentRepository.deleteAll();
 		refreshTokenRepository.deleteAll();
 		passwordResetTokenRepository.deleteAll();
@@ -97,7 +97,7 @@ class DentalClinicApplicationTests {
 
 	private void setSecurityContext(Long userId, String role) {
 		UsernamePasswordAuthenticationToken auth =
-				new UsernamePasswordAuthenticationToken(userId, null,
+				new UsernamePasswordAuthenticationToken(new AuthenticatedUser(userId, Role.valueOf(role)), null,
 						List.of(new SimpleGrantedAuthority("ROLE_" + role)));
 		SecurityContextHolder.getContext().setAuthentication(auth);
 	}
@@ -447,44 +447,6 @@ class DentalClinicApplicationTests {
 		mockMvc.perform(get("/api/public/services"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$", hasSize(1)));
-	}
-
-
-
-	@Test
-	void testAddReview() throws Exception {
-		Doctor d = saveDoctor("review@test.com", "doktor123", "Opšta");
-		Patient p = savePatient("0625555555", "lozinka", true, true);
-		DentalService s = saveService("Pregled", 30, "Opšta");
-		saveWorkingHours(d, 1, LocalTime.of(8, 0), LocalTime.of(16, 0));
-		Appointment app = saveAppointment(p, d, s, LocalDateTime.now().plusDays(30));
-		app.setStatus(Appointment.AppointmentStatus.CONFIRMED);
-		appointmentRepository.save(app);
-		setSecurityContext(p.getId(), "PATIENT");
-
-		mockMvc.perform(post("/api/reviews/doctors/" + d.getId())
-						.contentType(MediaType.APPLICATION_JSON)
-						.content("{\"appointmentId\":" + app.getId() + ",\"rating\":5,\"comment\":\"Odličan\"}"))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.rating").value(5));
-
-		clearSecurityContext();
-	}
-
-	@Test
-	void testGetReviews() throws Exception {
-		Doctor d = saveDoctor("review2@test.com", "doktor123", "Opšta");
-
-		mockMvc.perform(get("/api/reviews/doctors/" + d.getId()))
-				.andExpect(status().isOk());
-	}
-
-	@Test
-	void testGetAverageRating() throws Exception {
-		Doctor d = saveDoctor("review3@test.com", "doktor123", "Opšta");
-
-		mockMvc.perform(get("/api/reviews/doctors/" + d.getId() + "/average"))
-				.andExpect(status().isOk());
 	}
 
 

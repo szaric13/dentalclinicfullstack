@@ -64,6 +64,10 @@ public class Patient {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
+    public String getFullName() {
+        return firstName + " " + lastName;
+    }
+
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();

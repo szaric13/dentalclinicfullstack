@@ -1,5 +1,6 @@
 package com.dentalclinic.patient;
 
+import com.dentalclinic.shared.error.BusinessException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -23,7 +24,7 @@ public class PatientService {
 
     public Patient getById(Long id) {
         return patientRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Pacijent nije pronađen"));
+                .orElseThrow(() -> BusinessException.invalid("ACCOUNT_RULE", "Pacijent nije pronađen"));
     }
 
     public boolean existsByPhone(String phone) {
@@ -36,16 +37,16 @@ public class PatientService {
 
         if (existsByPhone(phone)) {
             Patient existing = patientRepository.findByPhone(phone)
-                    .orElseThrow(() -> new RuntimeException("Nalog postoji ali nije pronađen."));
+                    .orElseThrow(() -> BusinessException.invalid("ACCOUNT_RULE", "Nalog postoji ali nije pronađen."));
             if (!existing.getPhoneVerified()) {
-                throw new RuntimeException("Nalog postoji ali nije verifikovan. Zatražite novi kod.");
+                throw BusinessException.invalid("ACCOUNT_RULE", "Nalog postoji ali nije verifikovan. Zatražite novi kod.");
             } else {
-                throw new RuntimeException("Broj telefona već postoji. Prijavite se.");
+                throw BusinessException.invalid("ACCOUNT_RULE", "Broj telefona već postoji. Prijavite se.");
             }
         }
 
         if (email != null && !email.isBlank() && patientRepository.existsByEmail(email)) {
-            throw new RuntimeException("Email već postoji.");
+            throw BusinessException.invalid("ACCOUNT_RULE", "Email već postoji.");
         }
 
         String phoneCode = String.format("%06d", new Random().nextInt(999999));
@@ -98,9 +99,9 @@ public class PatientService {
     @Transactional
     public void resendPhoneVerificationCode(String phone) {
         Patient patient = patientRepository.findByPhone(phone)
-                .orElseThrow(() -> new RuntimeException("Nalog sa tim brojem ne postoji."));
+                .orElseThrow(() -> BusinessException.invalid("ACCOUNT_RULE", "Nalog sa tim brojem ne postoji."));
         if (patient.getPhoneVerified()) {
-            throw new RuntimeException("Telefon je već verifikovan.");
+            throw BusinessException.invalid("ACCOUNT_RULE", "Telefon je već verifikovan.");
         }
         String newCode = String.format("%06d", new Random().nextInt(999999));
         patient.setPhoneVerificationCode(newCode);
@@ -111,7 +112,7 @@ public class PatientService {
 
     public Patient findByEmail(String email) {
         return patientRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Nalog sa tim email‑om ne postoji."));
+                .orElseThrow(() -> BusinessException.invalid("ACCOUNT_RULE", "Nalog sa tim email‑om ne postoji."));
     }
 
     public Patient updatePatient(Patient patient) {

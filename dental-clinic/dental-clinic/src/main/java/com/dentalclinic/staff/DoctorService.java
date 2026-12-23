@@ -1,46 +1,31 @@
 package com.dentalclinic.staff;
 
+import com.dentalclinic.shared.error.BusinessException;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class DoctorService {
 
-    private final DoctorRepository doctorRepository;
-    private final PasswordEncoder passwordEncoder;
+    private final DoctorRepository doctors;
 
     public Optional<Doctor> findByEmail(String email) {
-        return doctorRepository.findByEmail(email);
+        return doctors.findByEmail(email);
     }
 
-    public List<Doctor> getAllDoctors() {
-        return doctorRepository.findByDeletedFalseAndActiveTrue();
+    public List<Doctor> getActiveDoctors() {
+        return doctors.findByDeletedFalseAndActiveTrue();
     }
 
-    public Doctor saveDoctor(Doctor doctor) {
-        return doctorRepository.save(doctor);
-    }
-
-    public Doctor getById(Long id) {
-        return doctorRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Doktor nije pronađen"));
-    }
-
-    public void softDelete(Long id) {
-        Doctor doctor = getById(id);
-        doctor.setDeleted(true);
-        doctor.setActive(false);
-        doctorRepository.save(doctor);
-    }
-
-    public void updateSpecialization(Long id, String specialization) {
-        Doctor doctor = getById(id);
-        doctor.setSpecialization(specialization);
-        doctorRepository.save(doctor);
+    public Doctor getActive(Long id) {
+        return doctors.findById(id)
+                .filter(Doctor::isEnabled)
+                .orElseThrow(() -> BusinessException.notFound("DOCTOR_NOT_FOUND", "Doktor nije pronađen."));
     }
 }

@@ -3,6 +3,7 @@ package com.dentalclinic.staff;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
+import java.util.Arrays;
 
 @Entity
 @Table(name = "doctors")
@@ -44,7 +45,6 @@ public class Doctor {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    // ========== NOVA POLJA ==========
     @Column(columnDefinition = "TEXT")
     private String bio;
 
@@ -66,6 +66,23 @@ public class Doctor {
     @Column(name = "profile_image")
     private String profileImage;
 
+
+    public boolean isEnabled() {
+        return active && !deleted;
+    }
+
+    public String getFullName() {
+        return firstName + " " + lastName;
+    }
+
+    /** Whether this doctor's specializations, a comma-separated list, cover the given one. */
+    public boolean covers(String requiredSpecialization) {
+        if (specialization == null || requiredSpecialization == null) {
+            return false;
+        }
+        return Arrays.stream(specialization.split(","))
+                .anyMatch(own -> own.trim().equalsIgnoreCase(requiredSpecialization.trim()));
+    }
 
     @PrePersist
     protected void onCreate() {

@@ -1,5 +1,7 @@
 package com.dentalclinic.identity;
 
+import com.dentalclinic.shared.security.AuthenticatedUser;
+import com.dentalclinic.shared.security.Role;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -31,14 +33,13 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             String token = authHeader.substring(7);
             if (jwtUtil.isTokenValid(token)) {
                 Long userId = jwtUtil.getUserId(token);
-                String role = jwtUtil.getRole(token);
 
+                Role role = Role.valueOf(jwtUtil.getRole(token));
                 UsernamePasswordAuthenticationToken authentication =
-                        new UsernamePasswordAuthenticationToken(
-                                userId,
+                        UsernamePasswordAuthenticationToken.authenticated(
+                                new AuthenticatedUser(userId, role),
                                 null,
-                                Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + role))
-                        );
+                                Collections.singletonList(new SimpleGrantedAuthority(role.authority())));
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             }
         }

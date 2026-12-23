@@ -1,5 +1,6 @@
 package com.dentalclinic.scheduling;
 
+import com.dentalclinic.shared.error.BusinessException;
 import com.dentalclinic.staff.DoctorService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -26,26 +27,26 @@ public class DoctorWorkingHoursService {
         LocalTime end = request.getEndTime();
 
         if (day < 1 || day > 6) {
-            throw new RuntimeException("Radno vreme se može unositi samo za ponedeljak–subotu (1–6).");
+            throw BusinessException.invalid("INVALID_WORKING_HOURS", "Radno vreme se može unositi samo za ponedeljak–subotu (1–6).");
         }
 
         LocalTime globalStart = LocalTime.of(8, 0);
         LocalTime globalEnd = (day == 6) ? LocalTime.of(12, 0) : LocalTime.of(19, 0);
 
         if (start != null && start.isBefore(globalStart)) {
-            throw new RuntimeException("Početak radnog vremena ne može biti pre 08:00.");
+            throw BusinessException.invalid("INVALID_WORKING_HOURS", "Početak radnog vremena ne može biti pre 08:00.");
         }
         if (end != null && end.isAfter(globalEnd)) {
-            throw new RuntimeException("Kraj radnog vremena ne može biti posle " + globalEnd + ".");
+            throw BusinessException.invalid("INVALID_WORKING_HOURS", "Kraj radnog vremena ne može biti posle " + globalEnd + ".");
         }
         if (start != null && end != null && !start.isBefore(end)) {
-            throw new RuntimeException("Vreme početka mora biti pre vremena kraja.");
+            throw BusinessException.invalid("INVALID_WORKING_HOURS", "Vreme početka mora biti pre vremena kraja.");
         }
 
         DoctorWorkingHours wh = workingHoursRepository
                 .findByDoctorIdAndDayOfWeek(request.getDoctorId(), day)
                 .orElseGet(() -> DoctorWorkingHours.builder()
-                        .doctor(doctorService.getById(request.getDoctorId()))
+                        .doctor(doctorService.getActive(request.getDoctorId()))
                         .dayOfWeek(day)
                         .build());
 

@@ -1,39 +1,42 @@
 package com.dentalclinic.review;
 
+import com.dentalclinic.shared.security.AuthenticatedUser;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
-import java.util.Map;
 
 @RestController
-@RequestMapping("/api/reviews")
+@RequestMapping("/api/reviews/doctors/{doctorId}")
 @RequiredArgsConstructor
-public class ReviewController {
+class ReviewController {
 
     private final DoctorReviewService reviewService;
 
-    @PostMapping("/doctors/{doctorId}")
-    public ResponseEntity<DoctorReview> addReview(@PathVariable Long doctorId,
-                                                  @RequestBody Map<String, Object> body) {
-        Long patientId = (Long) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        Long appointmentId = Long.valueOf(body.get("appointmentId").toString());
-        int rating = (int) body.get("rating");
-        String comment = (String) body.getOrDefault("comment", "");
-
-        DoctorReview review = reviewService.addReview(patientId, doctorId, appointmentId, rating, comment);
-        return ResponseEntity.ok(review);
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    ReviewResponse add(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable Long doctorId,
+                       @Valid @RequestBody ReviewRequest request) {
+        return ReviewResponse.from(reviewService.addReview(user.id(), doctorId, request));
     }
 
-    @GetMapping("/doctors/{doctorId}")
-    public ResponseEntity<List<DoctorReview>> getReviews(@PathVariable Long doctorId) {
-        return ResponseEntity.ok(reviewService.getReviewsForDoctor(doctorId));
+    @GetMapping
+    List<ReviewResponse> reviews(@PathVariable Long doctorId) {
+        return reviewService.getReviews(doctorId).stream().map(ReviewResponse::from).toList();
     }
 
-    @GetMapping("/doctors/{doctorId}/average")
-    public ResponseEntity<Double> getAverageRating(@PathVariable Long doctorId) {
-        return ResponseEntity.ok(reviewService.getAverageRatingForDoctor(doctorId));
+    /** 0 when the doctor has no reviews yet. */
+    @GetMapping("/average")
+    double average(@PathVariable Long doctorId) {
+        return reviewService.getAverageRating(doctorId);
     }
 }

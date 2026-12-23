@@ -1,5 +1,6 @@
 package com.dentalclinic.scheduling;
 
+import com.dentalclinic.shared.error.BusinessException;
 import com.dentalclinic.catalog.DentalService;
 import com.dentalclinic.catalog.ServiceCatalogService;
 import com.dentalclinic.notification.EmailService;
@@ -38,8 +39,8 @@ public class AppointmentService {
     private final SmsService smsService;
 
     public List<LocalDateTime> getAvailableSlots(Long doctorId, Long serviceId, LocalDate date) {
-        Doctor doctor = doctorService.getById(doctorId);
-        DentalService service = serviceCatalogService.getById(serviceId);
+        Doctor doctor = doctorService.getActive(doctorId);
+        DentalService service = serviceCatalogService.getBookable(serviceId);
         int duration = service.getDurationMinutes();
 
         Optional<DoctorWorkingHours> optWH = workingHoursService.getWorkingHoursForDay(doctorId, date.getDayOfWeek());
@@ -87,7 +88,7 @@ public class AppointmentService {
     @Transactional
     public void rescheduleAppointment(Long patientId, Long appointmentId, LocalDateTime newStart) {
         Appointment app = getAppointmentById(appointmentId);
-        if (!app.getPatient().getId().equals(patientId)) throw new RuntimeException("Nije vaš termin");
+        if (!app.getPatient().getId().equals(patientId)) throw BusinessException.invalid("APPOINTMENT_RULE", "Nije vaš termin");
         app.setStartDateTime(newStart);
         app.setEndDateTime(newStart.plusMinutes(app.getService().getDurationMinutes()));
         app.setStatus(Appointment.AppointmentStatus.SCHEDULED);
@@ -98,11 +99,11 @@ public class AppointmentService {
     public Appointment createAppointment(Long patientId, Long doctorId, Long serviceId,
                                          LocalDateTime startDateTime, String patientNotes) {
         Patient patient = patientService.getById(patientId);
-        Doctor doctor = doctorService.getById(doctorId);
-        DentalService service = serviceCatalogService.getById(serviceId);
+        Doctor doctor = doctorService.getActive(doctorId);
+        DentalService service = serviceCatalogService.getBookable(serviceId);
 
         if (doctor.getSpecialization() == null || service.getSpecialization() == null) {
-            throw new RuntimeException("Doktor ili usluga nemaju definisanu specijalizaciju.");
+            throw BusinessException.invalid("APPOINTMENT_RULE", "Doktor ili usluga nemaju definisanu specijalizaciju.");
         }
         String[] doctorSpecs = doctor.getSpecialization().split(",");
         boolean specMatch = false;
@@ -113,7 +114,7 @@ public class AppointmentService {
             }
         }
         if (!specMatch) {
-            throw new RuntimeException("Doktor nema odgovarajuću specijalizaciju za ovu uslugu.");
+            throw BusinessException.invalid("APPOINTMENT_RULE", "Doktor nema odgovarajuću specijalizaciju za ovu uslugu.");
         }
 
         LocalDate date = startDateTime.toLocalDate();
@@ -122,12 +123,12 @@ public class AppointmentService {
         boolean hasAppointment = appointmentRepository.existsByPatientAndStartDateTimeBetweenAndStatus(
                 patient, dayStart, dayEnd, Appointment.AppointmentStatus.SCHEDULED);
         if (hasAppointment) {
-            throw new RuntimeException("Već imate zakazan termin za ovaj dan.");
+            throw BusinessException.invalid("APPOINTMENT_RULE", "Već imate zakazan termin za ovaj dan.");
         }
 
         List<LocalDateTime> freeSlots = getAvailableSlots(doctorId, serviceId, date);
         if (!freeSlots.contains(startDateTime)) {
-            throw new RuntimeException("Odabrani termin je zauzet ili nije dostupan.");
+            throw BusinessException.invalid("APPOINTMENT_RULE", "Odabrani termin je zauzet ili nije dostupan.");
         }
 
         Appointment appointment = Appointment.builder()
@@ -164,16 +165,16 @@ public class AppointmentService {
     @Transactional
     public void cancelAppointmentByPatient(Long patientId, Long appointmentId) {
         Appointment app = appointmentRepository.findById(appointmentId)
-                .orElseThrow(() -> new RuntimeException("Termin nije pronađen"));
+                .orElseThrow(() -> BusinessException.invalid("APPOINTMENT_RULE", "Termin nije pronađen"));
         if (!app.getPatient().getId().equals(patientId)) {
-            throw new RuntimeException("Nije vaš termin");
+            throw BusinessException.invalid("APPOINTMENT_RULE", "Nije vaš termin");
         }
         if (app.getStatus() != Appointment.AppointmentStatus.SCHEDULED &&
                 app.getStatus() != Appointment.AppointmentStatus.CONFIRMED) {
-            throw new RuntimeException("Termin nije aktivan");
+            throw BusinessException.invalid("APPOINTMENT_RULE", "Termin nije aktivan");
         }
         if (LocalDateTime.now().isAfter(app.getStartDateTime().minusHours(CANCELLATION_DEADLINE_HOURS))) {
-            throw new RuntimeException("Otkazivanje nije moguće manje od " + CANCELLATION_DEADLINE_HOURS + "h pre termina.");
+            throw BusinessException.invalid("APPOINTMENT_RULE", "Otkazivanje nije moguće manje od " + CANCELLATION_DEADLINE_HOURS + "h pre termina.");
         }
         app.setStatus(Appointment.AppointmentStatus.CANCELLED);
         appointmentRepository.save(app);
@@ -198,16 +199,16 @@ public class AppointmentService {
     @Transactional
     public void cancelAppointmentByDoctor(Long doctorId, Long appointmentId, String reason) {
         Appointment app = appointmentRepository.findById(appointmentId)
-                .orElseThrow(() -> new RuntimeException("Termin nije pronađen"));
+                .orElseThrow(() -> BusinessException.invalid("APPOINTMENT_RULE", "Termin nije pronađen"));
         if (!app.getDoctor().getId().equals(doctorId)) {
-            throw new RuntimeException("Nije vaš termin");
+            throw BusinessException.invalid("APPOINTMENT_RULE", "Nije vaš termin");
         }
         if (app.getStatus() != Appointment.AppointmentStatus.SCHEDULED &&
                 app.getStatus() != Appointment.AppointmentStatus.CONFIRMED) {
-            throw new RuntimeException("Termin nije aktivan");
+            throw BusinessException.invalid("APPOINTMENT_RULE", "Termin nije aktivan");
         }
         if (LocalDateTime.now().isAfter(app.getStartDateTime().minusHours(CANCELLATION_DEADLINE_HOURS))) {
-            throw new RuntimeException("Otkazivanje nije moguće manje od " + CANCELLATION_DEADLINE_HOURS + "h pre termina.");
+            throw BusinessException.invalid("APPOINTMENT_RULE", "Otkazivanje nije moguće manje od " + CANCELLATION_DEADLINE_HOURS + "h pre termina.");
         }
         app.setStatus(Appointment.AppointmentStatus.CANCELLED);
         app.setCancellationReason(reason);
@@ -246,12 +247,12 @@ public class AppointmentService {
     @Transactional
     public void confirmAppointmentByDoctor(Long doctorId, Long appointmentId) {
         Appointment app = appointmentRepository.findById(appointmentId)
-                .orElseThrow(() -> new RuntimeException("Termin nije pronađen"));
+                .orElseThrow(() -> BusinessException.invalid("APPOINTMENT_RULE", "Termin nije pronađen"));
         if (!app.getDoctor().getId().equals(doctorId)) {
-            throw new RuntimeException("Nije vaš termin");
+            throw BusinessException.invalid("APPOINTMENT_RULE", "Nije vaš termin");
         }
         if (app.getStatus() != Appointment.AppointmentStatus.SCHEDULED) {
-            throw new RuntimeException("Termin nije u statusu za potvrdu");
+            throw BusinessException.invalid("APPOINTMENT_RULE", "Termin nije u statusu za potvrdu");
         }
         app.setStatus(Appointment.AppointmentStatus.CONFIRMED);
         appointmentRepository.save(app);
@@ -270,9 +271,17 @@ public class AppointmentService {
         */
     }
 
+    public Appointment getForPatient(Long appointmentId, Long patientId) {
+        Appointment appointment = getAppointmentById(appointmentId);
+        if (!appointment.getPatient().getId().equals(patientId)) {
+            throw BusinessException.notFound("APPOINTMENT_NOT_FOUND", "Termin nije pronađen.");
+        }
+        return appointment;
+    }
+
     public Appointment getAppointmentById(Long id) {
         return appointmentRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Termin nije pronađen"));
+                .orElseThrow(() -> BusinessException.invalid("APPOINTMENT_RULE", "Termin nije pronađen"));
     }
 
     @Transactional(readOnly = true)
@@ -306,8 +315,8 @@ public class AppointmentService {
 
     @Transactional
     public Appointment createManualAppointment(Long doctorId, ManualAppointmentRequest request) {
-        Doctor doctor = doctorService.getById(doctorId);
-        DentalService service = serviceCatalogService.getById(request.getServiceId());
+        Doctor doctor = doctorService.getActive(doctorId);
+        DentalService service = serviceCatalogService.getBookable(request.getServiceId());
 
         Patient patient = patientService.findByPhone(request.getPatientPhone())
                 .orElseGet(() -> {
@@ -326,7 +335,7 @@ public class AppointmentService {
                 });
 
         if (doctor.getSpecialization() == null || service.getSpecialization() == null) {
-            throw new RuntimeException("Doktor ili usluga nemaju definisanu specijalizaciju.");
+            throw BusinessException.invalid("APPOINTMENT_RULE", "Doktor ili usluga nemaju definisanu specijalizaciju.");
         }
         String[] doctorSpecs = doctor.getSpecialization().split(",");
         boolean specMatch = false;
@@ -337,13 +346,13 @@ public class AppointmentService {
             }
         }
         if (!specMatch) {
-            throw new RuntimeException("Doktor nema odgovarajuću specijalizaciju za ovu uslugu.");
+            throw BusinessException.invalid("APPOINTMENT_RULE", "Doktor nema odgovarajuću specijalizaciju za ovu uslugu.");
         }
 
         LocalDate date = request.getStartDateTime().toLocalDate();
         List<LocalDateTime> freeSlots = getAvailableSlots(doctorId, request.getServiceId(), date);
         if (!freeSlots.contains(request.getStartDateTime())) {
-            throw new RuntimeException("Odabrani termin je zauzet ili nije dostupan.");
+            throw BusinessException.invalid("APPOINTMENT_RULE", "Odabrani termin je zauzet ili nije dostupan.");
         }
 
         Appointment appointment = Appointment.builder()

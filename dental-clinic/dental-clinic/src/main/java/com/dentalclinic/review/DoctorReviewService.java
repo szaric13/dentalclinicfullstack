@@ -1,11 +1,9 @@
 package com.dentalclinic.review;
 
-import com.dentalclinic.patient.Patient;
-import com.dentalclinic.patient.PatientService;
 import com.dentalclinic.scheduling.Appointment;
+import com.dentalclinic.scheduling.Appointment.AppointmentStatus;
 import com.dentalclinic.scheduling.AppointmentService;
-import com.dentalclinic.staff.Doctor;
-import com.dentalclinic.staff.DoctorService;
+import com.dentalclinic.shared.error.BusinessException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,34 +12,41 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class DoctorReviewService {
+class DoctorReviewService {
 
-    private final DoctorReviewRepository reviewRepository;
-    private final PatientService patientService;
-    private final DoctorService doctorService;
+    private final DoctorReviewRepository reviews;
     private final AppointmentService appointmentService;
 
+    /** A patient may review a doctor once per visit, and only after the visit took place. */
     @Transactional
-    public DoctorReview addReview(Long patientId, Long doctorId, Long appointmentId, int rating, String comment) {
-        Patient patient = patientService.getById(patientId);
-        Doctor doctor = doctorService.getById(doctorId);
-        Appointment appointment = appointmentService.getAppointmentById(appointmentId);
-
-        DoctorReview review = DoctorReview.builder()
-                .patient(patient)
-                .doctor(doctor)
+    DoctorReview addReview(Long patientId, Long doctorId, ReviewRequest request) {
+        Appointment appointment = appointmentService.getForPatient(request.appointmentId(), patientId);
+        if (!appointment.getDoctor().getId().equals(doctorId)) {
+            throw BusinessException.invalid("REVIEW_WRONG_DOCTOR", "Termin nije bio kod ovog doktora.");
+        }
+        if (appointment.getStatus() != AppointmentStatus.COMPLETED) {
+            throw BusinessException.conflict("REVIEW_VISIT_NOT_COMPLETED", "Ocena je moguća tek nakon završenog termina.");
+        }
+        if (reviews.existsByAppointmentId(appointment.getId())) {
+            throw BusinessException.conflict("REVIEW_ALREADY_EXISTS", "Već ste ocenili ovaj termin.");
+        }
+        return reviews.save(DoctorReview.builder()
+                .patient(appointment.getPatient())
+                .doctor(appointment.getDoctor())
                 .appointment(appointment)
-                .rating(rating)
-                .comment(comment)
-                .build();
-        return reviewRepository.save(review);
+                .rating(request.rating())
+                .comment(request.comment())
+                .build());
     }
 
-    public List<DoctorReview> getReviewsForDoctor(Long doctorId) {
-        return reviewRepository.findByDoctorId(doctorId);
+    @Transactional(readOnly = true)
+    List<DoctorReview> getReviews(Long doctorId) {
+        return reviews.findByDoctorIdOrderByCreatedAtDesc(doctorId);
     }
 
-    public Double getAverageRatingForDoctor(Long doctorId) {
-        return reviewRepository.averageRatingByDoctorId(doctorId);
+    @Transactional(readOnly = true)
+    double getAverageRating(Long doctorId) {
+        Double average = reviews.averageRating(doctorId);
+        return average == null ? 0 : average;
     }
 }

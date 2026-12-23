@@ -1,5 +1,6 @@
 package com.dentalclinic.staff;
 
+import com.dentalclinic.shared.security.AuthenticatedUser;
 import com.dentalclinic.scheduling.Appointment;
 import com.dentalclinic.scheduling.AppointmentResponse;
 import com.dentalclinic.scheduling.AppointmentService;
@@ -18,24 +19,16 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api/doctor")
 @RequiredArgsConstructor
-public class DoctorController {
+public class DoctorAppointmentController {
 
     private final DoctorService doctorService;
     private final AppointmentService appointmentService;
     private final DoctorWorkingHoursService workingHoursService;
 
-    @GetMapping("/profile")
-    public ResponseEntity<Doctor> getProfile() {
-        Long userId = (Long) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        Doctor doctor = doctorService.getById(userId);
-        doctor.setPassword(null);
-        return ResponseEntity.ok(doctor);
-    }
-
     @GetMapping("/appointments")
     public ResponseEntity<List<AppointmentResponse>> getMyAppointments() {
-        Long userId = (Long) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        Doctor doctor = doctorService.getById(userId);
+        Long userId = ((AuthenticatedUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal()).id();
+        Doctor doctor = doctorService.getActive(userId);
         List<Appointment> apps = appointmentService.getAppointmentsForDoctor(doctor);
         List<AppointmentResponse> responses = apps.stream()
                 .map(a -> new AppointmentResponse(
@@ -55,7 +48,7 @@ public class DoctorController {
     @DeleteMapping("/appointments/{id}")
     public ResponseEntity<?> cancelAppointment(@PathVariable Long id, @RequestBody Map<String, String> body) {
         try {
-            Long userId = (Long) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+            Long userId = ((AuthenticatedUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal()).id();
             String reason = body.getOrDefault("reason", "");
             appointmentService.cancelAppointmentByDoctor(userId, id, reason);
             return ResponseEntity.ok("Termin otkazan");
@@ -67,7 +60,7 @@ public class DoctorController {
     @PutMapping("/appointments/{id}/confirm")
     public ResponseEntity<String> confirmAppointment(@PathVariable Long id) {
         try {
-            Long userId = (Long) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+            Long userId = ((AuthenticatedUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal()).id();
             appointmentService.confirmAppointmentByDoctor(userId, id);
             return ResponseEntity.ok("Termin potvrđen");
         } catch (RuntimeException e) {
@@ -78,7 +71,7 @@ public class DoctorController {
     @PostMapping("/appointments/manual")
     public ResponseEntity<?> createManualAppointment(@RequestBody ManualAppointmentRequest request) {
         try {
-            Long userId = (Long) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+            Long userId = ((AuthenticatedUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal()).id();
             Appointment app = appointmentService.createManualAppointment(userId, request);
             AppointmentResponse resp = new AppointmentResponse(
                     app.getId(),
@@ -99,21 +92,10 @@ public class DoctorController {
     @PutMapping("/working-hours")
     public ResponseEntity<String> updateWorkingHours(@RequestBody DoctorWorkingHoursRequest request) {
         try {
-            Long userId = (Long) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+            Long userId = ((AuthenticatedUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal()).id();
             request.setDoctorId(userId);
             workingHoursService.saveOrUpdate(request);
             return ResponseEntity.ok("Radno vreme ažurirano.");
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
-    }
-
-
-    @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteDoctor(@PathVariable Long id) {
-        try {
-            doctorService.softDelete(id);
-            return ResponseEntity.ok("Doktor uspešno obrisan (soft delete).");
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }

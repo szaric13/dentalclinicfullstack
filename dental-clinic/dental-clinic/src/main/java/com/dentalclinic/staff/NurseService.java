@@ -1,35 +1,26 @@
 package com.dentalclinic.staff;
 
+import com.dentalclinic.shared.error.BusinessException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class NurseService {
 
-    private final NurseRepository nurseRepository;
+    private final NurseRepository nurses;
 
-    public List<Nurse> getAllActiveNurses() {
-        return nurseRepository.findByDeletedFalseAndActiveTrue();
+    public List<Nurse> getActiveNurses() {
+        return nurses.findByDeletedFalseAndActiveTrue();
     }
 
-    public Nurse getById(Long id) {
-        return nurseRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Sestra nije pronađena"));
+    public Nurse getActive(Long id) {
+        return nurses.findById(id)
+                .filter(n -> n.getActive() && !n.getDeleted())
+                .orElseThrow(() -> BusinessException.notFound("NURSE_NOT_FOUND", "Sestra nije pronađena."));
     }
-
-    public Nurse save(Nurse nurse) {
-        return nurseRepository.save(nurse);
-    }
-
-    public void softDelete(Long id) {
-        Nurse nurse = getById(id);
-        nurse.setDeleted(true);
-        nurse.setActive(false);
-        nurseRepository.save(nurse);
-    }
-
-
 }
