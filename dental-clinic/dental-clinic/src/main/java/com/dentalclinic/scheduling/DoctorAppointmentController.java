@@ -1,12 +1,8 @@
-package com.dentalclinic.staff;
+package com.dentalclinic.scheduling;
 
+import com.dentalclinic.staff.Doctor;
+import com.dentalclinic.staff.DoctorService;
 import com.dentalclinic.shared.security.AuthenticatedUser;
-import com.dentalclinic.scheduling.Appointment;
-import com.dentalclinic.scheduling.AppointmentResponse;
-import com.dentalclinic.scheduling.AppointmentService;
-import com.dentalclinic.scheduling.DoctorWorkingHoursRequest;
-import com.dentalclinic.scheduling.DoctorWorkingHoursService;
-import com.dentalclinic.scheduling.ManualAppointmentRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
