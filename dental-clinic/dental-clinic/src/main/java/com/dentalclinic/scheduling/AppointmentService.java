@@ -28,8 +28,8 @@ import java.util.List;
  *
  * <p>Every write first locks the doctor's row, so all changes to one doctor's calendar happen one after another
  * and the availability check cannot be overtaken by another booking. Locks are always taken in the order doctor,
- * patient, which rules out deadlocks. READ_COMMITTED is required: under MySQL's default REPEATABLE_READ a
- * transaction that waited for the lock could still see the calendar as it was before the wait.
+ * patient, which rules out deadlocks. READ_COMMITTED is required, and stated although it is PostgreSQL's default:
+ * under REPEATABLE_READ a transaction that waited for the lock would still see the calendar from before the wait.
  */
 @Service
 @RequiredArgsConstructor

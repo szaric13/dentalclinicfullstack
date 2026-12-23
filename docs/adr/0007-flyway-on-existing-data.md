@@ -1,6 +1,6 @@
 # 7. Introducing Flyway on a database with real data
 
-**Status:** accepted
+**Status:** superseded by [8](0008-postgresql.md); the MySQL migrations are in the Git history
 
 **Context.** Hibernate managed the schema with `ddl-auto=update`. Existing databases contain rows that violate the new
 rules, such as double bookings and duplicate working hours.

@@ -1,6 +1,6 @@
 # Database
 
-MySQL 8, managed by [Flyway migrations](../dental-clinic/dental-clinic/src/main/resources/db/migration). Descriptive
+PostgreSQL 17, managed by [Flyway migrations](../dental-clinic/dental-clinic/src/main/resources/db/migration). Descriptive
 columns are omitted here.
 
 ```mermaid
@@ -24,10 +24,9 @@ erDiagram
         bigint doctor_id FK
         bigint patient_id FK
         bigint service_id FK
-        datetime start_date_time "clinic time"
-        datetime end_date_time "clinic time"
-        enum status
-        datetime active_slot_start "generated, unique per doctor"
+        timestamp start_date_time "clinic time"
+        timestamp end_date_time "clinic time"
+        varchar status
     }
     appointment_history {
         bigint appointment_id FK
@@ -35,12 +34,12 @@ erDiagram
         varchar from_status
         varchar to_status
         varchar actor_role
-        datetime occurred_at "UTC"
+        timestamp occurred_at "UTC"
     }
     patients {
         bigint id PK
         varchar phone UK
-        varchar email UK "NULL for walk-ins"
+        varchar email UK "ignores case; NULL for walk-ins"
         varchar password "bcrypt"
         int phone_code_attempts
     }
@@ -49,7 +48,7 @@ erDiagram
         varchar email UK
         varchar password "bcrypt"
         varchar specialization "comma-separated"
-        bit admin
+        boolean admin
     }
     doctor_working_hours {
         bigint doctor_id FK
@@ -59,34 +58,34 @@ erDiagram
     }
     time_off {
         bigint doctor_id FK "NULL closes the clinic"
-        datetime start_date_time
-        datetime end_date_time
+        timestamp start_date_time
+        timestamp end_date_time
     }
     refresh_tokens {
         varchar token UK "SHA-256"
-        datetime rotated_at
+        timestamp rotated_at
     }
     notifications {
         varchar channel
         varchar status
         int attempts
-        datetime next_attempt_at "UTC"
+        timestamp next_attempt_at "UTC"
     }
     audit_log {
         varchar action
         varchar actor_role
         bigint actor_id
-        datetime occurred_at "UTC"
+        timestamp occurred_at "UTC"
     }
 ```
 
 `notifications` and `audit_log` have no foreign keys on purpose: they must outlive what they describe. `nurses` stands
-alone, and `doctor_working_hours_archive` holds duplicates replaced during the upgrade.
+alone.
 
-| Index | Serves |
+| Index or constraint | Serves |
 |---|---|
-| `uk_appointments_active_slot (doctor_id, active_slot_start)` | Last line against [double-booking](adr/0002-double-booking.md) |
-| `ix_appointments_doctor_start` | Calendar of a doctor, availability check |
+| `ex_appointments_no_overlap` (GiST on doctor and time range, active only) | Last line against [double-booking](adr/0002-double-booking.md) |
+| `ix_appointments_doctor_start` | Calendar of a doctor |
 | `ix_appointments_patient_start` | Appointments of a patient, one visit per day |
-| `ix_appointments_status_end` | Automatic completion |
-| `ix_notifications_due (status, next_attempt_at)` | Picking the next messages |
+| `ix_appointments_active_end` (active only) | Automatic completion |
+| `ix_notifications_due` (pending only) | Picking the next messages |

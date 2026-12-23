@@ -59,7 +59,7 @@ public class Doctor {
     @Column(name = "years_of_experience")
     private Integer yearsOfExperience;
 
-    @Column(name = "working_hours", columnDefinition = "JSON")
+    @Column(name = "working_hours", columnDefinition = "TEXT")
     private String workingHours;
 
     private String instagram;

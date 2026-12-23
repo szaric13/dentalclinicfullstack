@@ -38,14 +38,9 @@ public class Fixtures {
     }
 
     public void deleteEverything() {
-        transaction.executeWithoutResult(tx -> {
-            jdbc.execute("SET FOREIGN_KEY_CHECKS = 0");
-            jdbc.queryForList("""
-                    SELECT table_name FROM information_schema.tables
-                    WHERE table_schema = DATABASE() AND table_name <> 'flyway_schema_history'""", String.class)
-                    .forEach(table -> jdbc.update("DELETE FROM `" + table + "`"));
-            jdbc.execute("SET FOREIGN_KEY_CHECKS = 1");
-        });
+        jdbc.execute("TRUNCATE " + String.join(", ", jdbc.queryForList("""
+                SELECT table_name FROM information_schema.tables
+                WHERE table_schema = 'public' AND table_name <> 'flyway_schema_history'""", String.class)));
     }
 
     public Patient patient() {

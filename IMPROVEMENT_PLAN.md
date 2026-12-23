@@ -5,8 +5,8 @@ else can be verified without them. **All ten are done.** Finding numbers refer t
 
 | # | Task | Findings | Done when | Evidence |
 |---|---|---|---|---|
-| 1 | Repair the test suite and run it on real MySQL (Testcontainers) | M1 | Suite compiles and passes | `mvn verify`, [CI](.github/workflows/ci.yml) |
-| 2 | Flyway baseline, Hibernate validates only | M3 | Empty and existing databases both start | `MigrationTest` |
+| 1 | Repair the test suite and run it on a real database (Testcontainers) | M1 | Suite compiles and passes | `mvn verify`, [CI](.github/workflows/ci.yml) |
+| 2 | Flyway baseline, Hibernate validates only | M3 | Empty and existing databases both start | `MigrationTest`, until the [move to PostgreSQL](docs/adr/0008-postgresql.md) replaced those migrations |
 | 3 | Package by feature, boundaries enforced | — | ArchUnit passes | `ArchitectureTest` |
 | 4 | DTOs, validation, uniform errors | C1 C2 H5 M6 M7 M8 M10 | No entity reaches JSON | `DataExposureTest`, `ApiContractTest` |
 | 5 | **Appointment engine**: slots, locking, lifecycle, reschedule, history, time zone, time off | C3 C4 H1–H4 M4 M5 | Concurrent booking test yields exactly one winner | `ConcurrentBookingTest`, `BookingTest`, `AppointmentLifecycleTest`, `SlotCalculatorTest` |
@@ -14,7 +14,7 @@ else can be verified without them. **All ten are done.** Finding numbers refer t
 | 7 | Notifications: outbox, retry, providers | M9 | Provider outage loses no message | `NotificationDeliveryTest`, `TwilioSmsSenderTest` |
 | 8 | Frontend aligned with the API | M6 M7 M11 | Build passes and main flows work in a browser | Checked with a one-off browser script; no automated frontend tests yet |
 | 9 | Compose, health checks, CI, Terraform (never applied) | M2 | Compose stack is healthy; Terraform validates | CI smoke test; `terraform test` with a mocked provider |
-| 10 | README, diagrams, API docs, ADRs, upgrade guide | — | Setup works from the README | [README](README.md), [decisions](docs/adr) |
+| 10 | README, diagrams, API docs, ADRs, deployment guide | — | Setup works from the README | [README](README.md), [decisions](docs/adr) |
 
 ## Constraints
 

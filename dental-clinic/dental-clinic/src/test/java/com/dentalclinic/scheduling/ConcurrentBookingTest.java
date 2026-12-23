@@ -8,14 +8,18 @@ import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -26,6 +30,8 @@ class ConcurrentBookingTest extends SchedulingTest {
     private static final int REQUESTS = 20;
 
     @Autowired private AppointmentRepository appointments;
+    @Autowired private JdbcTemplate jdbc;
+    @Autowired private TransactionTemplate transaction;
 
     @RepeatedTest(3)
     void onlyOneOfManySimultaneousRequestsGetsTheSlot() throws Exception {
@@ -38,7 +44,6 @@ class ConcurrentBookingTest extends SchedulingTest {
         assertThat(appointments.count()).isEqualTo(1);
     }
 
-    /** The unique index cannot catch this one: the start times differ. */
     @Test
     void overlappingTreatmentsWithDifferentStartsCannotBothBeBooked() throws Exception {
         DentalService hour = fixtures.service(60);
@@ -78,14 +83,34 @@ class ConcurrentBookingTest extends SchedulingTest {
     }
 
     @Test
-    void databaseRejectsADuplicateEvenIfTheApplicationDoesNot() {
-        appointment(MONDAY_9, AppointmentStatus.SCHEDULED);
-        assertThatThrownBy(() -> fixtures.appointment(fixtures.patient(), doctor, checkup, MONDAY_9,
+    void databaseRejectsAnOverlapEvenIfTheApplicationDoesNot() {
+        DentalService hour = fixtures.service(60);
+        fixtures.appointment(patient, doctor, hour, MONDAY_9, AppointmentStatus.SCHEDULED);
+        fixtures.appointment(patient, doctor, hour, MONDAY_9.plusMinutes(30), AppointmentStatus.CANCELLED);
+        fixtures.appointment(patient, doctor, hour, MONDAY_9.plusMinutes(60), AppointmentStatus.SCHEDULED);
+        fixtures.appointment(patient, fixtures.doctor(), hour, MONDAY_9, AppointmentStatus.SCHEDULED);
+        assertThatThrownBy(() -> fixtures.appointment(patient, doctor, hour, MONDAY_9.plusMinutes(30),
                 AppointmentStatus.CONFIRMED))
                 .satisfiesAnyOf(
                         e -> assertThat(e).isInstanceOf(DataIntegrityViolationException.class),
                         e -> assertThat(e).isInstanceOf(org.hibernate.exception.ConstraintViolationException.class))
-                .hasStackTraceContaining("uk_appointments_active_slot");
+                .hasStackTraceContaining("ex_appointments_no_overlap");
+    }
+
+    /** Waiting without a limit would let one stuck transaction block every request thread. */
+    @Test
+    void aCalendarThatStaysLockedIsReportedAsAConflict() {
+        transaction.executeWithoutResult(tx -> {
+            jdbc.queryForList("SELECT id FROM doctors WHERE id = ? FOR UPDATE", doctor.getId());
+            int status = CompletableFuture.supplyAsync(() -> {
+                try {
+                    return book(patient, MONDAY_9).andReturn().getResponse().getStatus();
+                } catch (Exception e) {
+                    throw new IllegalStateException(e);
+                }
+            }).orTimeout(20, TimeUnit.SECONDS).join();
+            assertThat(status).isEqualTo(409);
+        });
     }
 
     private static void assertOneWinner(List<Integer> statuses) {

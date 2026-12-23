@@ -1,5 +1,7 @@
 package com.dentalclinic.identity;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.springframework.dao.DuplicateKeyException;
 import com.dentalclinic.patient.Patient;
 import com.dentalclinic.staff.Doctor;
 import com.dentalclinic.support.Fixtures;
@@ -142,5 +144,14 @@ class SessionTest extends IdentityTest {
         String unknown = loginPatient("0699999999", "x").andReturn().getResponse().getContentAsString();
         String wrong = loginPatient(fixtures.patient().getPhone(), "x").andReturn().getResponse().getContentAsString();
         assertThat(unknown).isEqualTo(wrong).contains("BAD_CREDENTIALS");
+    }
+
+    @Test
+    void capitalLettersInAnEmailDoNotMatter() throws Exception {
+        Doctor doctor = fixtures.doctor();
+        loginDoctor(doctor.getEmail().toUpperCase(), Fixtures.PASSWORD).andExpect(status().isOk());
+        assertThatThrownBy(() -> jdbc.update("UPDATE patients SET email = ? WHERE id = ?",
+                fixtures.patient().getEmail().toUpperCase(), fixtures.patient().getId()))
+                .isInstanceOf(DuplicateKeyException.class);
     }
 }

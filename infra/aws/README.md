@@ -5,7 +5,7 @@ mocked provider only, so expect to fix details on a first real run. The working 
 `Dockerfile`, which runs on any container host.
 
 ```
-Internet ─► ALB (HTTPS) ─► ECS Fargate, 1 task ─► RDS MySQL 8 (private subnets)
+Internet ─► ALB (HTTPS) ─► ECS Fargate, 1 task ─► RDS PostgreSQL (private subnets)
                               └─ Secrets Manager, CloudWatch Logs
 ```
 

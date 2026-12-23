@@ -71,7 +71,7 @@ resource "aws_ecs_task_definition" "app" {
     portMappings = [{ containerPort = 8080 }]
 
     environment = [
-      { name = "SPRING_DATASOURCE_URL", value = "jdbc:mysql://${aws_db_instance.main.endpoint}/dental_clinic?sslMode=REQUIRED" },
+      { name = "SPRING_DATASOURCE_URL", value = "jdbc:postgresql://${aws_db_instance.main.endpoint}/dental_clinic?sslmode=require" },
       { name = "SPRING_DATASOURCE_USERNAME", value = aws_db_instance.main.username },
       { name = "PUBLIC_URL", value = "https://${var.domain}" },
       { name = "ADMIN_EMAIL", value = var.admin_email },

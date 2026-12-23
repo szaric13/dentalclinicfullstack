@@ -35,7 +35,7 @@ class PatientAccountService {
                     : BusinessException.conflict("ACCOUNT_NOT_VERIFIED", "Nalog sa ovim brojem već postoji, ali nije "
                     + "potvrđen. Postavite lozinku preko opcije „Zaboravljena lozinka“.");
         });
-        if (patients.existsByEmail(request.email())) {
+        if (patients.existsByEmailIgnoreCase(request.email())) {
             throw BusinessException.conflict("EMAIL_TAKEN", "Email već postoji.");
         }
         limiter.require(Limit.CODE_TO_RECIPIENT, request.phone());

@@ -5,21 +5,21 @@
 Online booking and calendar management for a dental clinic. Patients book, move and cancel appointments; doctors
 manage their hours, absences and appointments; both are notified of every change.
 
-**Backend:** Java 21, Spring Boot 4, Spring Security, JPA/Hibernate, MySQL 8, Flyway ·
+**Backend:** Java 21, Spring Boot 4, Spring Security, JPA/Hibernate, PostgreSQL 17, Flyway ·
 **Frontend:** React 18, Vite, Tailwind CSS (in Serbian) · **Demo:** [dentalclinicfullstack.onrender.com](https://dentalclinicfullstack.onrender.com)
 
 ## Highlights
 
-- **No double-booking, even under concurrency.** Bookings lock the doctor's calendar, and a unique index backs that up.
-  Tests fire simultaneous requests at real MySQL and require exactly one winner. [How and why](docs/adr/0002-double-booking.md)
+- **No double-booking, even under concurrency.** Bookings lock the doctor's calendar, and an exclusion constraint makes
+  overlaps impossible in the database. Tests fire simultaneous requests at real PostgreSQL and require one winner. [How and why](docs/adr/0002-double-booking.md)
 - **No lost notifications.** Messages are stored in the transaction that causes them, then sent in the background with
   retries. [Transactional outbox](docs/adr/0004-notification-outbox.md)
 - **Sessions that resist theft.** Refresh tokens are hashed and single-use; reusing one ends every session of that user.
   [Sessions](docs/adr/0005-sessions-and-secrets.md)
 - **Boundaries checked by the build.** A modular monolith whose module rules are ArchUnit tests.
   [Architecture](TARGET_ARCHITECTURE.md)
-- **Upgraded in place.** The project began as a prototype with [serious flaws](CURRENT_STATE.md). Its database is
-  migrated without losing a row. [What was fixed](IMPROVEMENT_PLAN.md)
+- **Rebuilt from a prototype.** The project began with [serious flaws](CURRENT_STATE.md), including double bookings and
+  public password hashes. [What was fixed](IMPROVEMENT_PLAN.md)
 
 ## Run it
 
@@ -56,7 +56,7 @@ flowchart LR
         Web[Controllers] --> Services --> Outbox[(Outbox)]
         Job[Dispatcher job] --> Outbox
     end
-    Services --> DB[(MySQL)]
+    Services --> DB[(PostgreSQL)]
     Outbox --- DB
     Job --> SMTP
     Job --> Twilio
@@ -69,7 +69,7 @@ sequenceDiagram
     participant A as Patient A
     participant B as Patient B
     participant S as AppointmentService
-    participant D as MySQL
+    participant D as PostgreSQL
     A->>S: book 09:00
     B->>S: book 09:00
     S->>D: A: lock doctor row
@@ -116,10 +116,10 @@ Errors are [problem details](https://www.rfc-editor.org/rfc/rfc9457) with a stab
 
 ## Develop
 
-You need Java 21, Maven, Node 22, and Docker for MySQL and the tests.
+You need Java 21, Maven, Node 22, and Docker for PostgreSQL and the tests.
 
 ```bash
-docker compose up -d mysql mailpit
+docker compose up -d postgres mailpit
 ```
 
 ```bash
@@ -129,7 +129,7 @@ docker compose up -d mysql mailpit
 Once it has started, add the demo accounts from another terminal:
 
 ```bash
-docker compose exec -T mysql mysql -udental -plocal-only dental_clinic < dev/seed.sql
+docker compose exec -T postgres psql -U dental dental_clinic < dev/seed.sql
 ```
 
 ```bash
@@ -142,20 +142,20 @@ The frontend runs at http://localhost:3000 and forwards `/api` to port 8080. Run
 (cd dental-clinic/dental-clinic && mvn verify)
 ```
 
-They use [Testcontainers](https://testcontainers.com) with the same MySQL version as production, never your own database.
+They use [Testcontainers](https://testcontainers.com) with the same PostgreSQL version as production, never your own database.
 CI also builds the image, starts the Compose stack and signs in.
 
 ## Deploy
 
-The root `Dockerfile` builds one image with backend and frontend. It needs a MySQL 8 database and the variables in
+The root `Dockerfile` builds one image with backend and frontend. It needs a PostgreSQL 17 database, such as a free [Neon](https://neon.com) project, and the variables in
 [.env.example](.env.example); `JWT_SECRET` and `PUBLIC_URL` must be set, and **emails and SMS are not delivered until a
-provider is configured**. For an existing installation, read the [upgrade guide](docs/UPGRADE.md) first.
+provider is configured**. The [deployment guide](docs/DEPLOYMENT.md) has the steps.
 [infra/aws](infra/aws) has an optional Terraform configuration, tested against a mocked provider and never applied.
 
 ## Documentation
 
 [Architecture](TARGET_ARCHITECTURE.md) · [Decisions](docs/adr) · [Database](docs/DATABASE.md) ·
-[Upgrade guide](docs/UPGRADE.md) · [Original audit](CURRENT_STATE.md) · [Improvement plan](IMPROVEMENT_PLAN.md)
+[Deployment](docs/DEPLOYMENT.md) · [Original audit](CURRENT_STATE.md) · [Improvement plan](IMPROVEMENT_PLAN.md)
 
 ## Known limits
 

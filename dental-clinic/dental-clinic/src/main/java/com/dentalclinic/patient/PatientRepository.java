@@ -17,6 +17,6 @@ public interface PatientRepository extends JpaRepository<Patient, Long> {
     Optional<Patient> findAndLockByPhone(String phone);
 
     Optional<Patient> findByPhone(String phone);
-    Optional<Patient> findByEmail(String email);
-    boolean existsByEmail(String email);
+    Optional<Patient> findByEmailIgnoreCase(String email);
+    boolean existsByEmailIgnoreCase(String email);
 }

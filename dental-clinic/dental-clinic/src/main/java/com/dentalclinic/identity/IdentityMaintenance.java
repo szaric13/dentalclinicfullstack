@@ -33,7 +33,7 @@ class IdentityMaintenance {
     @Transactional
     public void checkDoctorAccounts() {
         if (!properties.adminEmail().isBlank()) {
-            doctors.findByEmail(properties.adminEmail().strip()).ifPresentOrElse(d -> d.setAdmin(true),
+            doctors.findByEmailIgnoreCase(properties.adminEmail().strip()).ifPresentOrElse(d -> d.setAdmin(true),
                     () -> log.warn("ADMIN_EMAIL does not match any doctor"));
         }
         for (Doctor doctor : doctors.findByDeletedFalseAndActiveTrue()) {

@@ -26,7 +26,7 @@ class DoctorAdministrationService {
     /** The doctor receives a link to choose a password; until then nobody can sign in. */
     @Transactional
     DoctorAccountResponse create(AuthenticatedUser admin, DoctorRequest request) {
-        if (doctors.existsByEmail(request.email())) {
+        if (doctors.existsByEmailIgnoreCase(request.email())) {
             throw BusinessException.conflict("EMAIL_TAKEN", "Email već postoji.");
         }
         Doctor doctor = doctors.save(Doctor.builder()

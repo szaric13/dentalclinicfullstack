@@ -5,8 +5,8 @@ resource "aws_db_subnet_group" "main" {
 
 resource "aws_db_instance" "main" {
   identifier     = var.name
-  engine         = "mysql"
-  engine_version = "8.0"
+  engine         = "postgres"
+  engine_version = "17"
   instance_class = var.db_instance_class
   db_name        = "dental_clinic"
 

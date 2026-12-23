@@ -44,14 +44,14 @@ class PasswordService {
     @Transactional
     void requestPatientReset(String email, String address) {
         limitRequests(email, address);
-        patients.findByEmail(email).filter(p -> !p.getDeleted())
+        patients.findByEmailIgnoreCase(email).filter(p -> !p.getDeleted())
                 .ifPresent(p -> sendLink(p, null, p.getEmail(), RESET_LIFETIME));
     }
 
     @Transactional
     void requestDoctorReset(String email, String address) {
         limitRequests(email, address);
-        doctors.findByEmail(email).filter(Doctor::isEnabled)
+        doctors.findByEmailIgnoreCase(email).filter(Doctor::isEnabled)
                 .ifPresent(d -> sendLink(null, d, d.getEmail(), RESET_LIFETIME));
     }
 

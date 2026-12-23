@@ -3,9 +3,10 @@
 | # | Decision |
 |---|---|
 | [0001](0001-modular-monolith.md) | Modular monolith instead of microservices |
-| [0002](0002-double-booking.md) | Preventing double-booking with a row lock and a unique index |
+| [0002](0002-double-booking.md) | Preventing double-booking with a row lock and a database constraint |
 | [0003](0003-clinic-time.md) | Appointment times are clinic wall-clock time |
 | [0004](0004-notification-outbox.md) | Transactional outbox without a message broker |
 | [0005](0005-sessions-and-secrets.md) | Short JWTs, rotating refresh tokens, hashed secrets |
 | [0006](0006-in-memory-throttling.md) | Login throttling in memory |
-| [0007](0007-flyway-on-existing-data.md) | Introducing Flyway on a database with real data |
+| [0007](0007-flyway-on-existing-data.md) | Introducing Flyway on a database with real data (superseded by 8) |
+| [0008](0008-postgresql.md) | PostgreSQL instead of MySQL |

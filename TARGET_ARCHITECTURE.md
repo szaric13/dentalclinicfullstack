@@ -21,7 +21,7 @@ flowchart TB
         scheduling -. domain events .-> notification
         identity -. domain events .-> notification
     end
-    API --> DB[(MySQL 8)]
+    API --> DB[(PostgreSQL)]
     notification --> SMTP
     notification --> Twilio
 ```
@@ -51,7 +51,7 @@ Rules that can be pure Java are pure Java, so slot calculation is testable witho
 
 | Topic | Decision |
 |---|---|
-| Double-booking | Pessimistic lock on the doctor row, re-check inside the lock, unique index as database backstop |
+| Double-booking | Pessimistic lock on the doctor row, re-check inside the lock, exclusion constraint as database backstop |
 | Time | Appointment times are clinic wall-clock time; "now" and deadlines go through one injected clinic clock; technical timestamps are UTC |
 | Status changes | Explicit state machine on `Appointment`; no public status setter |
 | Notifications | Transactional outbox with retry and backoff; no message broker |
@@ -65,5 +65,5 @@ The full reasoning is in [docs/adr](docs/adr).
 
 - Existing `/api/...` paths stay. Status codes and error bodies become consistent, and the bundled
   frontend is updated in the same change set.
-- The existing database is baselined as V1 and upgraded in place. No table or column is dropped.
+- The database moved from MySQL to PostgreSQL; see [decision 8](docs/adr/0008-postgresql.md).
 - The root `Dockerfile` remains the deployment entry point.

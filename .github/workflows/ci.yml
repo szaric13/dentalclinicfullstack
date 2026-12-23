@@ -27,7 +27,7 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: maven
-      # Testcontainers starts MySQL itself.
+      # Testcontainers starts PostgreSQL itself.
       - run: mvn -B verify
       - if: failure()
         uses: actions/upload-artifact@v4
@@ -77,7 +77,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - run: docker compose up --build --wait --wait-timeout 300 mysql mailpit app
+      - run: docker compose up --build --wait --wait-timeout 300 postgres mailpit app
       - run: docker compose run --rm seed
       - name: Log in with a demo account
         run: |

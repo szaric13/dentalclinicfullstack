@@ -19,7 +19,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /**
- * Whole application on real MySQL, called over HTTP with real access tokens.
+ * Whole application on real PostgreSQL, called over HTTP with real access tokens.
  * Tests are deliberately not transactional: commits, locks and constraints behave as in production.
  */
 @SpringBootTest(properties = { // background jobs run only when a test calls them
@@ -27,7 +27,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
         "notification.initial-delay=1d",
         "notification.cleanup-initial-delay=1d"})
 @AutoConfigureMockMvc
-@Import({MySqlTestConfiguration.class, Fixtures.class})
+@Import({PostgresTestConfiguration.class, Fixtures.class})
 public abstract class IntegrationTest {
 
     @Autowired protected MockMvc mvc;

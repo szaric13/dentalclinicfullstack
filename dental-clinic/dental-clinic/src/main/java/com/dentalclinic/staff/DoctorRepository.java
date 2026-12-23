@@ -18,8 +18,8 @@ public interface DoctorRepository extends JpaRepository<Doctor, Long> {
     @Query("select d from Doctor d order by d.id")
     List<Doctor> findAndLockAll();
 
-    Optional<Doctor> findByEmail(String email);
-    boolean existsByEmail(String email);
+    Optional<Doctor> findByEmailIgnoreCase(String email);
+    boolean existsByEmailIgnoreCase(String email);
 
     List<Doctor> findByDeletedFalseAndActiveTrue();
 

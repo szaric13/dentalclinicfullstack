@@ -2,6 +2,7 @@
 
 Audited at commit `1cfcb62`. This describes the system **before** the refactoring; see
 [IMPROVEMENT_PLAN.md](IMPROVEMENT_PLAN.md) for what was done about each finding.
+The database was MySQL at the time.
 
 **Method.** All backend code and the frontend API layer were read, then the unmodified application was
 built and run against MySQL 8.0 and probed over HTTP. Findings marked **[reproduced]** were observed

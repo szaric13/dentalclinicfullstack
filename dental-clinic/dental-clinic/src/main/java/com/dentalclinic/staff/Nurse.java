@@ -45,7 +45,7 @@ public class Nurse {
     @Column(name = "years_of_experience")
     private Integer yearsOfExperience;
 
-    @Column(name = "working_hours", columnDefinition = "JSON")
+    @Column(name = "working_hours", columnDefinition = "TEXT")
     private String workingHours;
 
     @Column(nullable = false)

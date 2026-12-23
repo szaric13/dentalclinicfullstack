@@ -55,7 +55,7 @@ class LoginService {
 
     @Transactional(noRollbackFor = BusinessException.class)
     TokenPair loginDoctor(String email, String password, String address) {
-        Optional<Doctor> found = doctors.findByEmail(email);
+        Optional<Doctor> found = doctors.findByEmailIgnoreCase(email);
         checkPassword("doctor", email, address, found.map(Doctor::getPassword), password,
                 found.map(SessionService::userOf));
         Doctor doctor = found.orElseThrow();
