@@ -1,7 +1,7 @@
 package com.dentalclinic;
 
-import com.dentalclinic.model.Doctor;
-import com.dentalclinic.repository.DoctorRepository;
+import com.dentalclinic.staff.Doctor;
+import com.dentalclinic.staff.DoctorRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
