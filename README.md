@@ -111,7 +111,7 @@ stateDiagram-v2
 | `/api/public/**`, `GET /api/reviews/doctors/**` | Everyone | Doctors, nurses, services, reviews, contact form |
 | `/api/auth/**` | Everyone | Registration, login, refresh, codes, password reset, logout |
 | `/api/patient/**` | Patients | Profile, free slots, own appointments |
-| `/api/doctor/**` | Doctors, administrators | Calendar, working hours, time off |
+| `/api/doctor/**` | Doctors, administrators | Calendar, patients, working hours, time off |
 | `/api/admin/**` | Administrators | Services and prices, doctor accounts, clinic closures, audit log |
 
 Errors are [problem details](https://www.rfc-editor.org/rfc/rfc9457) with a stable code:

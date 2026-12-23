@@ -1,5 +1,6 @@
 package com.dentalclinic.scheduling;
 
+import com.dentalclinic.patient.Patient;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -22,6 +23,12 @@ interface AppointmentRepository extends JpaRepository<Appointment, Long> {
 
     @EntityGraph(attributePaths = {"patient", "doctor", "service"})
     List<Appointment> findByDoctorIdOrderByStartDateTimeDesc(Long doctorId);
+
+    boolean existsByDoctorIdAndPatientId(Long doctorId, Long patientId);
+
+    @Query("select p from Patient p where exists "
+            + "(select a.id from Appointment a where a.patient = p and a.doctor.id = :doctorId) order by p.id")
+    List<Patient> findPatientsOfDoctor(Long doctorId);
 
     @Query("select a from Appointment a where a.doctor.id = :doctorId and " + ACTIVE
             + " and a.startDateTime < :to and a.endDateTime > :from")

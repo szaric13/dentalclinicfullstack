@@ -39,3 +39,10 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+}

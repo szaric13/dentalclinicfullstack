@@ -31,6 +31,7 @@ const StaffLoginPage = lazy(() => import("./pages/auth/StaffLoginPage.jsx"))
 const StaffLayout = lazy(() => import("./pages/staff/StaffLayout.jsx"))
 const SchedulePage = lazy(() => import("./pages/staff/SchedulePage.jsx"))
 const NewAppointmentPage = lazy(() => import("./pages/staff/NewAppointmentPage.jsx"))
+const PatientsPage = lazy(() => import("./pages/staff/PatientsPage.jsx"))
 const HoursPage = lazy(() => import("./pages/staff/HoursPage.jsx"))
 const ReviewsPage = lazy(() => import("./pages/staff/ReviewsPage.jsx"))
 const AccountPage = lazy(() => import("./pages/staff/AccountPage.jsx"))
@@ -52,6 +53,7 @@ export default function App() {
         <Route element={<Suspense fallback={<Loading />}><StaffLayout /></Suspense>}>
           <Route path="/doctor/dashboard" element={<SchedulePage />} />
           <Route path="/doctor/new" element={<NewAppointmentPage />} />
+          <Route path="/doctor/patients" element={<PatientsPage />} />
           <Route path="/doctor/hours" element={<HoursPage />} />
           <Route path="/doctor/reviews" element={<ReviewsPage />} />
           <Route path="/doctor/account" element={<AccountPage />} />

@@ -147,7 +147,7 @@
     bottom: 0;
     left: 0;
     z-index: 20;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 0;
     padding: 0.3rem 0.25rem max(0.3rem, env(safe-area-inset-bottom));
     background: #fffffff7;
@@ -180,5 +180,12 @@
     background: var(--navy);
     color: #fff;
     box-shadow: 0 12px 28px -10px #10365bb3;
+  }
+}
+
+@media (max-width: 359px) {
+  .nav a {
+    font-size: 0.6875rem;
+    white-space: nowrap;
   }
 }

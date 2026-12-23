@@ -10,6 +10,7 @@ import Dialog, { DialogActions } from "../../components/Dialog.jsx"
 import { TextArea } from "../../components/Field.jsx"
 import Notice from "../../components/Notice.jsx"
 import StatusBadge from "../../components/StatusBadge.jsx"
+import PatientDialog from "./PatientDialog.jsx"
 import { useStaffData } from "./StaffData.jsx"
 import styles from "./AppointmentDialog.module.css"
 
@@ -28,6 +29,7 @@ export default function AppointmentDialog({ appointment, onClose }) {
   const { reload } = useStaffData()
   const { busy, failure, run } = useAction()
   const [cancelling, setCancelling] = useState(false)
+  const [showsPatient, setShowsPatient] = useState(false)
   const [reason, setReason] = useState("")
   const started = new Date(appointment.start) <= clinicNow()
 
@@ -41,12 +43,25 @@ export default function AppointmentDialog({ appointment, onClose }) {
 
   return (
     <Dialog wide title={appointment.patientName} onClose={onClose}>
+      {showsPatient && (
+        <PatientDialog
+          id={appointment.patientId}
+          onClose={() => setShowsPatient(false)}
+          onSaved={() => {
+            setShowsPatient(false)
+            reload()
+          }}
+        />
+      )}
       <div className={styles.facts}>
         <p className={styles.moment}>
           {capitalize(formatMoment(appointment.start))}<span className="numbers">–{timeOf(appointment.end)}</span>
         </p>
         <p>{appointment.serviceName}</p>
-        <p><a className="link numbers" href={`tel:${appointment.patientPhone}`}>{appointment.patientPhone}</a></p>
+        <p className={styles.contact}>
+          <a className="link numbers" href={`tel:${appointment.patientPhone}`}>{appointment.patientPhone}</a>
+          <Button variant="soft" size="small" onClick={() => setShowsPatient(true)}>Podaci pacijenta</Button>
+        </p>
         <p><StatusBadge status={appointment.status} /></p>
         {appointment.patientNotes && <p>Napomena: {appointment.patientNotes}</p>}
         {appointment.cancellationReason && <p>Razlog otkazivanja: {appointment.cancellationReason}</p>}

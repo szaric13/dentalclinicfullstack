@@ -16,6 +16,8 @@ export default function Dialog({ title, onClose, wide, children }) {
       className={`${styles.dialog} ${wide ? styles.wide : ""}`}
       aria-labelledby={titleId}
       onCancel={(event) => {
+        // React passes on the event of a dialog that was opened from this one.
+        if (event.target !== ref.current) return
         event.preventDefault()
         onClose()
       }}

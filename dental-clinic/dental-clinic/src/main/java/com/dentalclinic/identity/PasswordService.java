@@ -2,6 +2,7 @@ package com.dentalclinic.identity;
 
 import com.dentalclinic.identity.AttemptLimiter.Limit;
 import com.dentalclinic.patient.Patient;
+import com.dentalclinic.patient.PatientEmailChanged;
 import com.dentalclinic.patient.PatientRepository;
 import com.dentalclinic.shared.audit.AuditEvent;
 import com.dentalclinic.shared.audit.AuditEvent.Action;
@@ -61,6 +62,12 @@ class PasswordService {
     public void on(DoctorCreated event) {
         Doctor doctor = doctors.findById(event.doctorId()).orElseThrow();
         sendLink(null, doctor, doctor.getEmail(), INVITATION_LIFETIME);
+    }
+
+    @EventListener
+    @Transactional
+    public void on(PatientEmailChanged event) {
+        resetTokens.invalidateAllOfPatient(event.patientId());
     }
 
     @Transactional

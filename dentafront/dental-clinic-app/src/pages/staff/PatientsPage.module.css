@@ -1,0 +1,38 @@
+.search {
+  max-width: 26rem;
+}
+
+.count:not(:empty) {
+  margin-top: 1rem;
+  color: var(--soft);
+}
+
+.list {
+  margin-top: 0.75rem;
+}
+
+.list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.list li:first-child {
+  border-top: 0;
+}
+
+.list p {
+  overflow-wrap: anywhere;
+}
+
+.name {
+  color: var(--navy);
+  font-weight: 600;
+}
+
+.missing {
+  color: var(--soft);
+}
