@@ -1,0 +1,9 @@
+.stars {
+  display: inline-flex;
+  gap: 0.15rem;
+  color: var(--navy);
+}
+
+.full {
+  fill: var(--navy);
+}

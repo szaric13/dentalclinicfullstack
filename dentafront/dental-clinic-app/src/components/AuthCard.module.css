@@ -1,0 +1,47 @@
+.page {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 1.5rem;
+  min-height: 100vh;
+}
+
+.card {
+  width: 100%;
+  max-width: 28rem;
+  padding: clamp(1.5rem, 5vw, 2.75rem);
+  border-radius: var(--r-l);
+  background: #fff;
+  box-shadow: var(--shadow-float);
+}
+
+.wide {
+  max-width: 38rem;
+}
+
+.card h1 {
+  font: 600 clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem) / 1.15 var(--display);
+  letter-spacing: -0.03em;
+  color: var(--navy);
+}
+
+.lead {
+  margin-top: 0.6rem;
+  color: var(--soft);
+  font-size: 1rem;
+}
+
+.card form {
+  display: grid;
+  gap: 1.15rem;
+  margin-top: 1.75rem;
+}
+
+.card form > button[type="submit"] {
+  margin-top: 0.35rem;
+}
+
+.footer {
+  font-size: 0.9375rem;
+  text-align: center;
+}

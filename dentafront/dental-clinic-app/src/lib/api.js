@@ -1,8 +1,10 @@
 import axios from "axios"
 
-export const API_BASE = import.meta.env.VITE_API_BASE_URL || "/api"
+const API_BASE = import.meta.env.VITE_API_BASE_URL || "/api"
+const KEYS = ["accessToken", "refreshToken", "role"]
 
-export const storage = {
+/** The tokens and the kind of account ("PATIENT" or "DOCTOR") of this browser, shared by all its tabs. */
+export const session = {
   get accessToken() {
     return localStorage.getItem("accessToken")
   },
@@ -12,36 +14,32 @@ export const storage = {
   get role() {
     return localStorage.getItem("role")
   },
-  set({ accessToken, refreshToken, role }) {
-    if (accessToken) localStorage.setItem("accessToken", accessToken)
-    if (refreshToken) localStorage.setItem("refreshToken", refreshToken)
-    if (role) localStorage.setItem("role", role)
+  set(values) {
+    KEYS.filter((key) => values[key]).forEach((key) => localStorage.setItem(key, values[key]))
   },
   clear() {
-    localStorage.removeItem("accessToken")
-    localStorage.removeItem("refreshToken")
-    localStorage.removeItem("role")
+    KEYS.forEach((key) => localStorage.removeItem(key))
   },
 }
 
-const api = axios.create({
-  baseURL: API_BASE,
-  headers: { "Content-Type": "application/json" },
-})
+const api = axios.create({ baseURL: API_BASE, headers: { "Content-Type": "application/json" } })
 
 api.interceptors.request.use((config) => {
-  const token = storage.accessToken
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`
-  }
+  const token = session.accessToken
+  if (token) config.headers.Authorization = `Bearer ${token}`
   return config
 })
 
+let onSessionEnd = () => {}
+
+/** Called when the server no longer accepts the session; the application then shows the login page. */
+export function setSessionEndHandler(handler) {
+  onSessionEnd = handler
+}
+
 function endSession() {
-  storage.clear()
-  if (window.location.pathname !== "/login") {
-    window.location.href = "/login"
-  }
+  session.clear()
+  onSessionEnd()
 }
 
 let refreshInProgress = null
@@ -52,15 +50,15 @@ let refreshInProgress = null
  */
 function refreshAccessToken() {
   refreshInProgress ??= (async () => {
-    const refreshToken = storage.refreshToken
-    const role = (storage.role || "patient").toLowerCase()
+    const refreshToken = session.refreshToken
+    const role = (session.role || "patient").toLowerCase()
     try {
       const { data } = await axios.post(`${API_BASE}/auth/${role}/refresh`, { refreshToken })
-      storage.set(data)
+      session.set(data)
       return data.accessToken
     } catch (error) {
       await new Promise((resolve) => setTimeout(resolve, 500))
-      if (storage.refreshToken && storage.refreshToken !== refreshToken) return storage.accessToken
+      if (session.refreshToken && session.refreshToken !== refreshToken) return session.accessToken
       throw error
     }
   })().finally(() => {
@@ -70,14 +68,14 @@ function refreshAccessToken() {
 }
 
 api.interceptors.response.use(
-  (res) => res,
+  (response) => response,
   async (error) => {
     const original = error.config
     const expired = error.response?.status === 401 && !original.url?.startsWith("/auth/")
     if (!expired || original._retry) return Promise.reject(error)
 
     original._retry = true
-    if (!storage.refreshToken) {
+    if (!session.refreshToken) {
       endSession()
       return Promise.reject(error)
     }

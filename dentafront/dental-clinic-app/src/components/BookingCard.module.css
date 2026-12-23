@@ -1,0 +1,19 @@
+.card {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 42rem;
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  border-radius: var(--r-l);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+@media (max-width: 479px) {
+  .actions > * {
+    flex: 1 1 100%;
+  }
+}

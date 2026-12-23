@@ -1,0 +1,178 @@
+.message {
+  display: grid;
+  justify-items: start;
+  gap: 1.25rem;
+  max-width: 40rem;
+  margin-top: 2.5rem;
+}
+
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  align-items: start;
+  gap: clamp(2rem, 5vw, 5rem);
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+
+.steps {
+  display: grid;
+  min-width: 0;
+}
+
+.step {
+  min-width: 0;
+  padding: clamp(1.75rem, 3vw, 2.5rem) 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+/* Legends do not take part in the layout of their fieldset unless they float. */
+.step > legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 1rem;
+}
+
+.step > legend + * {
+  clear: both;
+}
+
+.step > h2 {
+  margin-bottom: 1rem;
+}
+
+.options {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.option {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  min-height: 3.5rem;
+  padding: 0.8rem 1.1rem;
+  border-radius: var(--r-m);
+  background: #ffffff9e;
+  box-shadow: inset 0 0 0 1px var(--line);
+  cursor: pointer;
+  transition: background-color 0.2s, box-shadow 0.2s;
+}
+
+.option input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--navy);
+  cursor: pointer;
+}
+
+.option b {
+  display: block;
+  color: var(--navy);
+  font-weight: 600;
+}
+
+.option span span {
+  display: block;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.option:has(input:checked) {
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--navy);
+}
+
+.option:has(input:focus-visible) {
+  outline: 2px solid var(--navy);
+  outline-offset: 3px;
+}
+
+.option input:focus-visible {
+  outline: none;
+}
+
+@media (hover: hover) {
+  .option:hover {
+    background: #fff;
+  }
+}
+
+.facts {
+  color: var(--navy);
+  font-size: 0.9375rem;
+  text-align: right;
+}
+
+.hint {
+  margin-top: 0.9rem;
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+.summary {
+  position: sticky;
+  top: 6rem;
+  display: grid;
+  gap: 0.75rem;
+  padding: clamp(1.5rem, 2.5vw, 2rem);
+  border-radius: var(--r-l);
+}
+
+.summary button {
+  margin-top: 0.5rem;
+}
+
+.moment {
+  font: 600 clamp(1.35rem, 1.1rem + 0.9vw, 1.75rem) / 1.25 var(--display);
+  letter-spacing: -0.02em;
+  color: var(--navy);
+}
+
+.doneTitle {
+  outline: none;
+}
+
+.done {
+  display: grid;
+  gap: 1rem;
+  max-width: 44rem;
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  padding: clamp(1.75rem, 5vw, 3.25rem);
+}
+
+.doneActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-block: 0.5rem;
+}
+
+@media (max-width: 1023px) {
+  .form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .summary {
+    position: static;
+  }
+}
+
+@media (max-width: 479px) {
+  .option {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .facts {
+    display: flex;
+    gap: 1rem;
+    grid-column: 2;
+    text-align: left;
+  }
+
+  .doneActions > * {
+    flex: 1 1 100%;
+  }
+}

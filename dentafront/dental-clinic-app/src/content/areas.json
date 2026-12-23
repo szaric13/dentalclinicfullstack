@@ -1,0 +1,340 @@
+[
+  {
+    "key": "diagnostics",
+    "tooth": "whole",
+    "sr": {
+      "slug": "dijagnostika-i-preventiva",
+      "name": "Dijagnostika i preventivna stomatologija",
+      "short": "Dijagnostika i preventiva",
+      "summary": "Pregled, rendgen snimak zuba, uklanjanje mekih naslaga i zalivanje fisura.",
+      "description": "Dijagnostika i preventivna stomatologija u Stomatološkoj ordinaciji dr Zarić u Požegi. Pregled, rendgen snimak zuba, uklanjanje mekih naslaga i zalivanje fisura.",
+      "about": [
+        "Pregled je prvi korak svake terapije. Stomatolog procenjuje stanje zuba i desni, a kada je potrebno, i rendgenskim snimkom zuba, pa se na osnovu toga dogovara dalji plan.",
+        "Preventivni postupci, poput uklanjanja mekih naslaga i zalivanja fisura, deo su redovne nege zuba. Zalivanje fisura je postupak kojim se udubljenja na griznim površinama zuba zatvaraju zaštitnim materijalom."
+      ],
+      "includes": [
+        "Konsultativni stomatološki pregled",
+        "Rendgenski snimak zuba",
+        "Kontrolni rendgenski snimak",
+        "Preventivna stomatološka zaštita",
+        "Profesionalno uklanjanje mekih naslaga",
+        "Zalivanje fisura"
+      ]
+    },
+    "en": {
+      "slug": "diagnostics-and-prevention",
+      "name": "Dental Diagnostics & Preventive Care",
+      "short": "Diagnostics & Prevention",
+      "summary": "Check-ups, dental X-rays, removal of soft deposits and fissure sealing.",
+      "description": "Dental Diagnostics & Preventive Care at Stomatološka ordinacija dr Zarić in Požega. Check-ups, dental X-rays, removal of soft deposits and fissure sealing.",
+      "about": [
+        "An examination is the first step of any treatment. The dentist assesses the condition of the teeth and gums, using a dental X-ray when needed, and the next steps are agreed on that basis.",
+        "Preventive procedures, such as removal of soft deposits and fissure sealing, are part of regular dental care. Fissure sealing closes the grooves on the biting surfaces of the teeth with a protective material."
+      ],
+      "includes": [
+        "Consultative dental examination",
+        "Dental X-ray imaging",
+        "Follow-up X-ray",
+        "Preventive dental care",
+        "Professional removal of soft deposits",
+        "Fissure sealing"
+      ]
+    }
+  },
+  {
+    "key": "restorative",
+    "tooth": "occlusal",
+    "sr": {
+      "slug": "restaurativna-stomatologija",
+      "name": "Restaurativna stomatologija",
+      "short": "Restaurativna stomatologija",
+      "summary": "Popravka zuba oštećenih karijesom ili lomom: kompozitni i amalgamski ispuni, kompozitne nadogradnje i ispuni na mlečnim zubima.",
+      "description": "Restaurativna stomatologija u Stomatološkoj ordinaciji dr Zarić u Požegi. Popravka zuba oštećenih karijesom ili lomom: kompozitni i amalgamski ispuni, kompozitne nadogradnje i ispuni na mlečnim zubima.",
+      "about": [
+        "Restaurativna stomatologija se bavi popravkom zuba oštećenih karijesom ili lomom. Oštećeni deo zuba nadoknađuje se ispunom: u ordinaciji se rade kompozitni ispuni u boji zuba i amalgamski ispuni, a popravljaju se i mlečni zubi.",
+        "Kada je oštećenje veće, radi se kompozitna nadogradnja ili rekonstrukcija zuba. Stari ispuni se, kada je potrebno, uklanjaju i zamenjuju novim. Koji je postupak odgovarajući, procenjuje se na pregledu."
+      ],
+      "includes": [
+        "Kompozitni ispuni u boji zuba",
+        "Amalgamski ispuni",
+        "Ispuni na mlečnim zubima",
+        "Uklanjanje i zamena starih ispuna",
+        "Dodatak ispuna",
+        "Kompozitne nadogradnje",
+        "Rekonstrukcija zuba"
+      ]
+    },
+    "en": {
+      "slug": "restorative-dentistry",
+      "name": "Restorative Dentistry",
+      "short": "Restorative Dentistry",
+      "summary": "Repairing teeth damaged by decay or fracture: composite and amalgam fillings, composite build-ups and fillings in baby teeth.",
+      "description": "Restorative Dentistry at Stomatološka ordinacija dr Zarić in Požega. Repairing teeth damaged by decay or fracture: composite and amalgam fillings, composite build-ups and fillings in baby teeth.",
+      "about": [
+        "Restorative dentistry repairs teeth damaged by decay or fracture. The damaged part of the tooth is replaced with a filling: the practice places tooth-coloured composite fillings and amalgam fillings, and also repairs baby teeth.",
+        "When the damage is larger, the tooth is rebuilt with a composite build-up or reconstructed. Old fillings are removed and replaced when needed. Which procedure is right is assessed at the examination."
+      ],
+      "includes": [
+        "Tooth-coloured composite fillings",
+        "Amalgam fillings",
+        "Fillings in baby teeth",
+        "Removal and replacement of old fillings",
+        "Filling extensions",
+        "Composite build-ups",
+        "Tooth reconstruction"
+      ]
+    }
+  },
+  {
+    "key": "endodontics",
+    "tooth": "neck",
+    "sr": {
+      "slug": "endodoncija",
+      "name": "Endodoncija",
+      "short": "Endodoncija",
+      "summary": "Lečenje kanala korena kada je zubni nerv upaljen ili oštećen.",
+      "description": "Endodoncija u Stomatološkoj ordinaciji dr Zarić u Požegi. Lečenje kanala korena kada je zubni nerv upaljen ili oštećen.",
+      "about": [
+        "Endodoncija se bavi unutrašnjošću zuba: zubnim nervom, odnosno pulpom, i kanalima korena. Lečenje kanala korena radi se kada je zubni nerv upaljen ili oštećen.",
+        "Potreba za lečenjem i njegov tok procenjuju se na pregledu."
+      ],
+      "includes": [
+        "Mehaničko-medikamentozna obrada korena zuba"
+      ]
+    },
+    "en": {
+      "slug": "endodontics",
+      "name": "Endodontics",
+      "short": "Endodontics",
+      "summary": "Root canal treatment when the dental nerve is inflamed or damaged.",
+      "description": "Endodontics at Stomatološka ordinacija dr Zarić in Požega. Root canal treatment when the dental nerve is inflamed or damaged.",
+      "about": [
+        "Endodontics deals with the inside of the tooth: the dental nerve, or pulp, and the root canals. Root canal treatment is done when the dental nerve is inflamed or damaged.",
+        "Whether treatment is needed, and how it proceeds, is assessed at the examination."
+      ],
+      "includes": [
+        "Mechanical and medicinal treatment of the root canals"
+      ]
+    }
+  },
+  {
+    "key": "periodontics",
+    "tooth": "neck",
+    "sr": {
+      "slug": "parodontologija",
+      "name": "Parodontologija",
+      "short": "Parodontologija",
+      "summary": "Zdravlje desni: uklanjanje zubnog kamenca i kiretaža parodontalnog džepa.",
+      "description": "Parodontologija u Stomatološkoj ordinaciji dr Zarić u Požegi. Zdravlje desni: uklanjanje zubnog kamenca i kiretaža parodontalnog džepa.",
+      "about": [
+        "Parodontologija se bavi zdravljem desni i tkiva koja okružuju i drže zub. Problemi sa desnima često se razvijaju postepeno, a jedan od prvih znakova može biti krvarenje desni pri pranju zuba.",
+        "Osnova nege desni je uklanjanje zubnog kamenca. Kada se između zuba i desni stvori parodontalni džep, radi se kiretaža, kojom se džep čisti. Postoji i hirurško lečenje parodontalnih džepova. Šta je potrebno u Vašem slučaju, procenjuje se na pregledu."
+      ],
+      "includes": [
+        "Uklanjanje zubnog kamenca",
+        "Kiretaža parodontalnog džepa"
+      ]
+    },
+    "en": {
+      "slug": "periodontics",
+      "name": "Periodontics",
+      "short": "Periodontics",
+      "summary": "Healthy gums: tartar removal and periodontal pocket curettage.",
+      "description": "Periodontics at Stomatološka ordinacija dr Zarić in Požega. Healthy gums: tartar removal and periodontal pocket curettage.",
+      "about": [
+        "Periodontics deals with the health of the gums and the tissues that surround and hold the tooth. Gum problems often develop gradually, and one of the first signs can be gums that bleed when you brush.",
+        "The basis of gum care is tartar removal. When a periodontal pocket forms between the tooth and the gum, it is cleaned by curettage. Periodontal pockets can also be treated surgically. What is needed in your case is assessed at the examination."
+      ],
+      "includes": [
+        "Tartar removal",
+        "Periodontal pocket curettage"
+      ]
+    }
+  },
+  {
+    "key": "surgery",
+    "tooth": "roots",
+    "sr": {
+      "slug": "oralna-hirurgija",
+      "name": "Oralna hirurgija",
+      "short": "Oralna hirurgija",
+      "summary": "Vađenje zuba, uključujući komplikovano i hirurško vađenje, i apikotomija.",
+      "description": "Oralna hirurgija u Stomatološkoj ordinaciji dr Zarić u Požegi. Vađenje zuba, uključujući komplikovano i hirurško vađenje, i apikotomija.",
+      "about": [
+        "Oralna hirurgija obuhvata hirurške zahvate u usnoj duplji. U ordinaciji se obavlja vađenje zuba, uključujući komplikovano i hirurško vađenje, kao i vađenje mlečnih zuba, sa anestezijom ili bez nje.",
+        "Radi se i apikotomija, hirurški zahvat kojim se uklanja vrh korena zuba zajedno sa upaljenim tkivom oko njega. O tome da li je zahvat potreban odlučuje se na pregledu."
+      ],
+      "includes": [
+        "Vađenje zuba",
+        "Komplikovano vađenje zuba",
+        "Hirurško vađenje zuba",
+        "Vađenje mlečnih zuba, sa anestezijom ili bez nje",
+        "Apikotomija"
+      ]
+    },
+    "en": {
+      "slug": "oral-surgery",
+      "name": "Oral Surgery",
+      "short": "Oral Surgery",
+      "summary": "Tooth extraction, including complicated and surgical extractions, and apicoectomy.",
+      "description": "Oral Surgery at Stomatološka ordinacija dr Zarić in Požega. Tooth extraction, including complicated and surgical extractions, and apicoectomy.",
+      "about": [
+        "Oral surgery covers surgical procedures in the mouth. The practice performs tooth extractions, including complicated and surgical extractions, and extractions of baby teeth, with or without anaesthesia.",
+        "The practice also performs apicoectomy, a surgical procedure that removes the tip of a tooth's root together with the inflamed tissue around it. Whether a procedure is needed is decided at the examination."
+      ],
+      "includes": [
+        "Tooth extraction",
+        "Complicated tooth extraction",
+        "Surgical tooth extraction",
+        "Extraction of baby teeth, with or without anaesthesia",
+        "Apicoectomy"
+      ]
+    }
+  },
+  {
+    "key": "implantology",
+    "tooth": "roots",
+    "sr": {
+      "slug": "implantologija",
+      "name": "Implantologija",
+      "short": "Implantologija",
+      "summary": "Nadoknada izgubljenog zuba implantom. U ordinaciji se koriste implanti Neodent i Straumann.",
+      "description": "Implantologija u Stomatološkoj ordinaciji dr Zarić u Požegi. Nadoknada izgubljenog zuba implantom. U ordinaciji se koriste implanti Neodent i Straumann.",
+      "about": [
+        "Implantologija se bavi nadoknadom izgubljenih zuba pomoću zubnih implantata. Zubni implant je veštačka zamena za koren zuba, najčešće izrađena od titanijuma. Postavlja se u viličnu kost, gde vremenom ostvaruje vezu sa koštanim tkivom.",
+        "Nakon perioda zarastanja, na implant se postavlja krunica koja imitira prirodan zub. U ordinaciji se koriste implanti proizvođača Neodent i Straumann. Da li je implant odgovarajuće rešenje, zavisi od stanja vilične kosti, susednih zuba i opšteg zdravlja, i procenjuje se na pregledu."
+      ],
+      "includes": [
+        "Zubni implanti Neodent",
+        "Zubni implanti Straumann"
+      ]
+    },
+    "en": {
+      "slug": "dental-implants",
+      "name": "Dental Implants",
+      "short": "Dental Implants",
+      "summary": "Replacing a lost tooth with an implant. The practice uses Neodent and Straumann implants.",
+      "description": "Dental Implants at Stomatološka ordinacija dr Zarić in Požega. Replacing a lost tooth with an implant. The practice uses Neodent and Straumann implants.",
+      "about": [
+        "Implant dentistry replaces lost teeth with dental implants. A dental implant is an artificial replacement for a tooth root, usually made of titanium. It is placed in the jawbone, where over time it bonds with the bone tissue.",
+        "After a healing period, a crown that imitates a natural tooth is fitted on the implant. The practice uses implants made by Neodent and Straumann. Whether an implant is the right solution depends on the jawbone, the neighbouring teeth and general health, and is assessed at the examination."
+      ],
+      "includes": [
+        "Neodent dental implants",
+        "Straumann dental implants"
+      ]
+    }
+  },
+  {
+    "key": "prosthodontics",
+    "tooth": "crown",
+    "sr": {
+      "slug": "stomatoloska-protetika",
+      "name": "Stomatološka protetika",
+      "short": "Stomatološka protetika",
+      "summary": "Metalokeramičke i keramičke krunice, nadogradnje i proteze.",
+      "description": "Stomatološka protetika u Stomatološkoj ordinaciji dr Zarić u Požegi. Metalokeramičke i keramičke krunice, nadogradnje i proteze.",
+      "about": [
+        "Stomatološka protetika se bavi nadoknadom oštećenih ili izgubljenih zuba. Krunica u potpunosti prekriva oštećen zub, a proteza nadoknađuje zube koji nedostaju. Kada je zub jako oštećen, pre krunice se radi nadogradnja, livena ili od fiberglasa.",
+        "U ordinaciji se izrađuju metalokeramičke i keramičke krunice, skeletirane proteze, i sa nastavkom, i totalne proteze. Koje rešenje odgovara, dogovara se posle pregleda."
+      ],
+      "includes": [
+        "Metalokeramičke krunice",
+        "Keramičke krunice",
+        "Livene nadogradnje",
+        "Fiberglas nadogradnje",
+        "Skeletirane proteze",
+        "Skeletirane proteze sa nastavkom",
+        "Totalne proteze"
+      ]
+    },
+    "en": {
+      "slug": "prosthodontics",
+      "name": "Prosthodontics",
+      "short": "Prosthodontics",
+      "summary": "Metal-ceramic and ceramic crowns, post and core build-ups and dentures.",
+      "description": "Prosthodontics at Stomatološka ordinacija dr Zarić in Požega. Metal-ceramic and ceramic crowns, post and core build-ups and dentures.",
+      "about": [
+        "Prosthodontics replaces damaged or missing teeth. A crown covers a damaged tooth completely; a denture replaces teeth that are missing. When a tooth is badly damaged, a cast or fibreglass post and core is made before the crown.",
+        "The practice makes metal-ceramic and ceramic crowns, partial (skeletal) dentures, including ones with attachments, and complete dentures. The right solution is agreed after the examination."
+      ],
+      "includes": [
+        "Metal-ceramic crowns",
+        "Ceramic crowns",
+        "Cast post and core",
+        "Fibreglass post and core",
+        "Partial (skeletal) dentures",
+        "Partial dentures with attachments",
+        "Complete dentures"
+      ]
+    }
+  },
+  {
+    "key": "aesthetic",
+    "tooth": "front",
+    "sr": {
+      "slug": "estetska-stomatologija",
+      "name": "Estetska stomatologija",
+      "short": "Estetska stomatologija",
+      "summary": "Ordinacijsko beljenje i kućno beljenje uz pomoć splinta.",
+      "description": "Estetska stomatologija u Stomatološkoj ordinaciji dr Zarić u Požegi. Ordinacijsko beljenje i kućno beljenje uz pomoć splinta.",
+      "about": [
+        "Estetska stomatologija se bavi izgledom zuba. Radi se ordinacijsko beljenje i kućno beljenje uz pomoć splinta.",
+        "Da li je beljenje odgovarajuće u Vašem slučaju, procenjuje se na pregledu."
+      ],
+      "includes": [
+        "Ordinacijsko beljenje",
+        "Kućno beljenje (splint)"
+      ]
+    },
+    "en": {
+      "slug": "aesthetic-dentistry",
+      "name": "Aesthetic Dentistry",
+      "short": "Aesthetic Dentistry",
+      "summary": "In-office whitening and at-home whitening with a custom tray.",
+      "description": "Aesthetic Dentistry at Stomatološka ordinacija dr Zarić in Požega. In-office whitening and at-home whitening with a custom tray.",
+      "about": [
+        "Aesthetic dentistry deals with the appearance of the teeth. The practice offers in-office whitening and at-home whitening with a custom tray.",
+        "Whether whitening is suitable in your case is assessed at the examination."
+      ],
+      "includes": [
+        "In-office whitening",
+        "At-home whitening (custom tray)"
+      ]
+    }
+  },
+  {
+    "key": "emergency",
+    "tooth": "whole",
+    "sr": {
+      "slug": "hitna-stomatoloska-pomoc",
+      "name": "Hitna stomatološka pomoć",
+      "short": "Hitna stomatološka pomoć",
+      "summary": "Iznenadni bol, otok ili slomljen zub: pozovite ordinaciju.",
+      "description": "Hitna stomatološka pomoć u Stomatološkoj ordinaciji dr Zarić u Požegi. Iznenadni bol, otok ili slomljen zub: pozovite ordinaciju.",
+      "about": [
+        "Iznenadni bol, otok ili slomljen zub traže brzu reakciju. Pozovite ordinaciju i na početku razgovora recite da je problem hitan.",
+        "Hitna stomatološka pomoć obuhvata prvu pomoć i početno zbrinjavanje hitnih stomatoloških problema, posle čega se dogovara dalji plan."
+      ],
+      "includes": [
+        "Hitna stomatološka pomoć",
+        "Početno zbrinjavanje hitnih stomatoloških problema"
+      ]
+    },
+    "en": {
+      "slug": "emergency-dental-care",
+      "name": "Emergency Dental Care",
+      "short": "Emergency Dental Care",
+      "summary": "Sudden pain, swelling or a broken tooth: call the practice.",
+      "description": "Emergency Dental Care at Stomatološka ordinacija dr Zarić in Požega. Sudden pain, swelling or a broken tooth: call the practice.",
+      "about": [
+        "Sudden pain, swelling or a broken tooth need a quick response. Call the practice and say at the start of the call that the problem is urgent.",
+        "Emergency dental care covers first aid and the initial treatment of urgent dental problems, after which the next steps are agreed."
+      ],
+      "includes": [
+        "Emergency dental assistance",
+        "Initial treatment of urgent dental problems"
+      ]
+    }
+  }
+]

@@ -1,0 +1,39 @@
+.form {
+  display: grid;
+  gap: 1.15rem;
+}
+
+.rating {
+  display: flex;
+  border: 0;
+}
+
+.rating label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin-left: -0.4rem;
+  border-radius: 50%;
+  color: var(--navy);
+}
+
+.rating label + label {
+  margin-left: 0;
+}
+
+.rating input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.rating label:has(:focus-visible) {
+  outline: 2px solid var(--navy);
+}
+
+.full {
+  fill: var(--navy);
+}

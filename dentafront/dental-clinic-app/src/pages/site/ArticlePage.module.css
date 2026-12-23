@@ -1,0 +1,100 @@
+.head {
+  max-width: 60rem;
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.head h1 + p {
+  margin-top: 1.5rem;
+}
+
+.head dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem clamp(1.5rem, 4vw, 3rem);
+  margin-top: clamp(2rem, 4vw, 2.75rem);
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.head dt {
+  color: var(--soft);
+  font-size: 0.8125rem;
+}
+
+.head dd {
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+/* In the right column of the rows below. */
+.intro {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 42rem;
+  margin: clamp(3rem, 6vw, 5rem) 0 0 calc((100% - clamp(2rem, 6vw, 6rem)) / 3 + clamp(2rem, 6vw, 6rem));
+  font-size: clamp(1.125rem, 1rem + 0.35vw, 1.3rem);
+  line-height: 1.62;
+}
+
+.quote {
+  margin: 0.5rem 0;
+  padding-left: clamp(1.25rem, 3vw, 2rem);
+  border-left: 2px solid var(--blue);
+  font: 500 clamp(1.35rem, 1.1rem + 0.9vw, 1.9rem) / 1.32 var(--display);
+  letter-spacing: -0.02em;
+  color: var(--navy);
+  text-wrap: balance;
+}
+
+.note {
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+.related {
+  margin-top: clamp(2rem, 4vw, 3rem);
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.related ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem clamp(1.5rem, 4vw, 3rem);
+  margin-top: 1.25rem;
+}
+
+.related a {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.5rem 0;
+  color: var(--navy);
+}
+
+.related small {
+  color: var(--soft);
+  font-size: 0.8125rem;
+}
+
+.related span {
+  font: 600 1.125rem/1.3 var(--display);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+@media (hover: hover) {
+  .related a:hover span {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+}
+
+@media (max-width: 767px) {
+  .intro {
+    margin-left: 0;
+  }
+
+  .related ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

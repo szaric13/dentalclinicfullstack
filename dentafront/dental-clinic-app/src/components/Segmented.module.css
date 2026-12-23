@@ -1,0 +1,44 @@
+.segmented {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: #10365b0f;
+}
+
+.segmented label {
+  position: relative;
+  cursor: pointer;
+}
+
+.segmented input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segmented span {
+  display: grid;
+  place-items: center;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  transition: background-color 0.25s;
+}
+
+.segmented input:checked + span {
+  background: #fff;
+  color: var(--navy);
+  box-shadow: 0 1px 3px #10365b2e;
+}
+
+.segmented input:focus-visible + span {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}

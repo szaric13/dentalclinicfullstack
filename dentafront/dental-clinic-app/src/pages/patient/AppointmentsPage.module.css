@@ -1,0 +1,164 @@
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+
+.greeting {
+  margin-top: 0.75rem;
+  font-size: 1.125rem;
+}
+
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  max-width: 44rem;
+  padding: clamp(1.75rem, 5vw, 3.25rem);
+}
+
+.empty a {
+  margin-top: 0.75rem;
+}
+
+.next {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.75rem, 5vw, 4.5rem);
+  padding: clamp(1.75rem, 4vw, 3.5rem);
+}
+
+.date {
+  display: grid;
+  justify-items: center;
+  color: var(--navy);
+}
+
+.date b {
+  font: 600 clamp(5rem, 3rem + 8vw, 10rem) / 0.9 var(--display);
+  letter-spacing: -0.06em;
+}
+
+.date span {
+  font: 500 1.25rem/1.4 var(--display);
+}
+
+.nextBody {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.nextLabel {
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+
+.nextTime {
+  font: 600 clamp(1.4rem, 1.1rem + 1.2vw, 2.1rem) / 1.2 var(--display);
+  letter-spacing: -0.025em;
+  color: var(--navy);
+}
+
+.nextTime span {
+  display: block;
+}
+
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+  margin-top: 0.25rem;
+  font-size: 0.9375rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.tooLate {
+  margin-top: 0.75rem;
+  font-size: 0.9375rem;
+}
+
+.section {
+  margin-top: clamp(3.5rem, 7vw, 5.5rem);
+}
+
+.section ul {
+  margin-top: 1.25rem;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.5rem 1.5rem;
+  padding: 1.4rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.item:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.item h3 {
+  color: var(--navy);
+  font-weight: 600;
+}
+
+.itemDate span {
+  display: block;
+  color: var(--soft);
+}
+
+.account dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem clamp(2rem, 5vw, 4rem);
+  margin-top: 1.25rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--line);
+}
+
+.account dt {
+  color: var(--soft);
+  font-size: 0.8125rem;
+}
+
+.account dd {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+  .next {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .date {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+
+  .item {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .itemDate span {
+    display: inline;
+    margin-left: 0.5rem;
+  }
+
+  .item > div {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

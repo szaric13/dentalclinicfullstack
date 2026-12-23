@@ -1,0 +1,9 @@
+.intro {
+  margin-top: 1.75rem;
+}
+
+.updated {
+  margin-top: 1.5rem;
+  color: var(--soft);
+  font-size: 0.875rem;
+}

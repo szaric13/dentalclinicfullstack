@@ -1,0 +1,30 @@
+.tooth {
+  position: absolute;
+  inset: 0;
+}
+
+.tooth canvas,
+.poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.tooth canvas {
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+
+.poster {
+  pointer-events: none;
+  transition: opacity 0.6s 0.3s;
+}
+
+.ready canvas {
+  opacity: 1;
+}
+
+.ready .poster {
+  opacity: 0;
+}

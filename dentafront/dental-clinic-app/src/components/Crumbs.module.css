@@ -1,0 +1,36 @@
+.crumbs ol {
+  display: flex;
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+.crumbs li {
+  min-width: 0;
+}
+
+.crumbs li + li::before {
+  content: "/";
+  margin: 0 0.45rem;
+  color: #10365b66;
+}
+
+.crumbs li[aria-current] {
+  max-width: 28rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.crumbs a {
+  display: inline-block;
+  padding-block: 0.15rem;
+  color: var(--navy);
+  text-decoration: underline #10365b4d;
+  text-underline-offset: 0.25em;
+}
+
+@media (hover: hover) {
+  .crumbs a:hover {
+    text-decoration-color: var(--navy);
+  }
+}

@@ -1,0 +1,229 @@
+@property --e {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+.hero {
+  --h: max(100svh, 40rem);
+  --cx: 66%;
+  --cy: calc(var(--h) * 0.57);
+  --r: min(24vw, 36svh);
+  --k: 1;
+  --p: 0;
+  --e: 1;
+  --left: max(var(--gutter), calc((100% - 84rem) / 2 + var(--gutter)));
+  position: relative;
+  isolation: isolate;
+  height: 100lvh;
+  min-height: 40rem;
+  overflow: hidden;
+  background: radial-gradient(42% 48% at 10% 8%, #fff, #fff0 70%),
+    radial-gradient(50% 55% at 0% 100%, #dcedf1, #e7f4f600 70%),
+    radial-gradient(36% 44% at var(--cx) var(--cy), #42b6e52e, transparent 72%),
+    linear-gradient(180deg, #f8f6f1, var(--ivory) 60%, #f0f1ec);
+}
+
+.lens,
+.tooth {
+  position: absolute;
+  top: calc(var(--cy) - var(--r));
+  left: calc(var(--cx) - var(--r));
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+}
+
+.lens {
+  border-radius: 50%;
+  background: var(--lens);
+  box-shadow: var(--lens-glow);
+  transform: scale(calc(var(--k) * var(--e)));
+  will-change: transform;
+}
+
+.tooth {
+  z-index: 3;
+  opacity: calc(1 - var(--p) * 1.9);
+  pointer-events: none;
+}
+
+.outside,
+.inside {
+  position: absolute;
+  inset: 0;
+  opacity: calc((1 - var(--p)) * 3);
+  pointer-events: none;
+}
+
+.inside {
+  z-index: 2;
+  clip-path: circle(calc(var(--r) * var(--k) * var(--e)) at var(--cx) var(--cy));
+}
+
+.headline {
+  position: absolute;
+  top: calc(var(--h) * 0.265);
+  left: var(--left);
+  font: 600 clamp(3rem, 1rem + 6vw, 7.6rem) / 1 var(--display);
+  letter-spacing: -0.048em;
+  color: var(--navy);
+}
+
+.inside .headline {
+  color: var(--ivory);
+}
+
+.line {
+  display: block;
+  margin-bottom: -0.12em;
+  padding-bottom: 0.12em;
+  overflow: hidden;
+}
+
+.line > span {
+  display: block;
+}
+
+.narrow {
+  display: none;
+}
+
+/* The glass darkens into the night of the next section. */
+.dusk {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(180deg, transparent 30%, var(--night) 100%);
+  opacity: calc((var(--p) - 0.35) * 1.9);
+  pointer-events: none;
+}
+
+.copy {
+  position: absolute;
+  top: calc(var(--h) * 0.605);
+  left: var(--left);
+  z-index: 4;
+  display: grid;
+  gap: 1.6rem;
+  max-width: 26rem;
+  opacity: calc(1 - var(--p) * 4);
+}
+
+.hero[data-away] .copy {
+  visibility: hidden;
+}
+
+.copy p {
+  font-size: 1.125rem;
+  line-height: 1.55;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .room {
+    height: calc(max(100lvh, 40rem) + 55svh);
+  }
+
+  .hero {
+    position: sticky;
+    top: 0;
+    animation: open 1.6s cubic-bezier(0.83, 0, 0.17, 1) 0.1s both;
+  }
+
+  .line > span {
+    animation: line 1.15s var(--ease) calc(0.45s + var(--i) * 80ms) both;
+  }
+
+  .copy {
+    animation: copy 1s cubic-bezier(0.25, 1, 0.5, 1) 0.9s backwards;
+  }
+
+  .tooth {
+    animation: copy 1.1s cubic-bezier(0.25, 1, 0.5, 1) 0.9s backwards;
+  }
+}
+
+@keyframes open {
+  from {
+    --e: 0;
+  }
+}
+
+@keyframes line {
+  from {
+    transform: translateY(105%);
+  }
+}
+
+@keyframes copy {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+/* Phones, and tablets held upright. */
+@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
+  .hero {
+    --cx: 50%;
+    --r: min(56vw, 28svh);
+    --size: clamp(2.45rem, 13vw, 4.2rem);
+    --space: clamp(1.25rem, 3.4svh, 2.25rem);
+    --cy: calc((100svh + var(--r) * 0.5 - var(--size) * 3.06 - var(--space) - 5rem) / 2);
+    min-height: 36rem;
+  }
+
+  .headline {
+    top: calc(var(--cy) + var(--r) * 0.5);
+    left: 0;
+    right: 0;
+    font-size: var(--size);
+    font-weight: 650;
+    line-height: 1.02;
+    letter-spacing: -0.05em;
+    text-align: center;
+  }
+
+  /* Above the headline, which begins at half the radius below the middle of the lens. */
+  .tooth {
+    top: calc(var(--cy) - var(--r) * 1.2);
+  }
+
+  .wide {
+    display: none;
+  }
+
+  .narrow {
+    display: block;
+  }
+
+  .copy {
+    top: calc(var(--cy) + var(--r) * 0.5 + var(--size) * 3.06 + var(--space));
+    left: var(--gutter);
+    right: var(--gutter);
+    gap: 1rem;
+    justify-items: center;
+    max-width: 30rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .copy p {
+    font-size: 1rem;
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    width: 100%;
+  }
+
+  .actions a {
+    padding-inline: 0.75rem;
+  }
+}

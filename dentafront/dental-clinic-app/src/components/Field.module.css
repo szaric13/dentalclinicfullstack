@@ -1,0 +1,153 @@
+.field {
+  display: grid;
+  gap: 0.4rem;
+  align-content: start;
+  min-width: 0;
+}
+
+.field label {
+  font: 500 0.875rem/1.4 var(--text);
+  color: var(--graphite);
+}
+
+.optional {
+  color: var(--soft);
+  font-weight: 400;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 3rem;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--field-line);
+  border-radius: var(--r-s);
+  background: #fff;
+  color: var(--navy);
+  font: 400 1rem/1.5 var(--text);
+  transition: border-color 0.2s;
+}
+
+.field textarea {
+  resize: vertical;
+  min-height: 7rem;
+}
+
+.field select {
+  appearance: none;
+  padding-right: 2.5rem;
+  background: #fff var(--chevron) no-repeat right 1rem center;
+}
+
+/* Safari collapses empty date fields and centres their text. */
+.field input[type="date"],
+.field input[type="time"] {
+  appearance: none;
+  text-align: left;
+}
+
+@media (hover: hover) {
+  .field input:hover,
+  .field select:hover,
+  .field textarea:hover {
+    border-color: var(--navy);
+  }
+}
+
+.field input:focus-visible,
+.field select:focus-visible,
+.field textarea:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 1px;
+  border-color: var(--navy);
+  border-radius: var(--r-s);
+}
+
+.invalid input,
+.invalid select,
+.invalid textarea {
+  border-color: var(--danger);
+}
+
+.error {
+  color: var(--danger);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.under {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.hint,
+.count {
+  color: var(--soft);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.count {
+  flex-shrink: 0;
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.password {
+  position: relative;
+}
+
+.password input {
+  padding-right: 3.25rem;
+}
+
+.password button {
+  position: absolute;
+  top: 0;
+  right: 0.15rem;
+  display: grid;
+  place-items: center;
+  width: 2.9rem;
+  height: 3rem;
+  color: var(--soft);
+}
+
+@media (hover: hover) {
+  .password button:hover {
+    color: var(--navy);
+  }
+}
+
+.checkbox {
+  display: grid;
+  grid-template-columns: 1.35rem minmax(0, 1fr);
+  gap: 0.35rem 0.8rem;
+  align-items: start;
+}
+
+.checkbox input {
+  width: 1.35rem;
+  height: 1.35rem;
+  margin-top: 0.1rem;
+  accent-color: var(--navy);
+  cursor: pointer;
+}
+
+.checkbox label {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.checkbox .error {
+  grid-column: 2;
+}
+
+.checkbox.invalid input {
+  outline: 1.5px solid var(--danger);
+  outline-offset: 2px;
+  border-radius: 4px;
+}

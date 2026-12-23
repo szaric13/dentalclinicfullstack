@@ -1,73 +1,69 @@
-import api, { storage } from "./api"
+import api from "./api.js"
 
-// ---------- PUBLIC ----------
+const data = (request) => request.then((response) => response.data)
+
 export const publicApi = {
-  doctors: () => api.get("/public/doctors").then((r) => r.data),
-  nurses: () => api.get("/public/nurses").then((r) => r.data),
-  nurse: (id) => api.get(`/public/nurses/${id}`).then((r) => r.data),
-  services: () => api.get("/public/services").then((r) => r.data),
-  doctorReviews: (id) => api.get(`/reviews/doctors/${id}`).then((r) => r.data),
-  doctorAverage: (id) => api.get(`/reviews/doctors/${id}/average`).then((r) => r.data),
+  doctors: () => data(api.get("/public/doctors")),
+  services: () => data(api.get("/public/services")),
+  reviews: (doctorId) => data(api.get(`/reviews/doctors/${doctorId}`)),
+  contactForm: () => data(api.get("/public/contact")),
+  sendMessage: (message) => data(api.post("/public/contact", message)),
 }
 
-// ---------- AUTH ----------
 export const authApi = {
-  patientRegister: (payload) => api.post("/auth/patient/register", payload).then((r) => r.data),
-  patientVerifyPhone: (payload) => api.post("/auth/patient/verify-phone", payload).then((r) => r.data),
-  patientLogin: (payload) => api.post("/auth/patient/login", payload).then((r) => r.data),
-  patientResendPhone: (phone) => api.post("/auth/patient/resend-phone", { phone }).then((r) => r.data),
-  patientForgotEmail: (email) => api.post("/auth/patient/forgot-password", { email }).then((r) => r.data),
-  resetByLink: (payload) => api.post("/auth/reset-password", payload).then((r) => r.data),
-  patientForgotPhone: (phone) => api.post("/auth/patient/forgot-password-phone", { phone }).then((r) => r.data),
-  patientResetPhone: (payload) => api.post("/auth/patient/reset-password-phone", payload).then((r) => r.data),
-  doctorLogin: (payload) => api.post("/auth/doctor/login", payload).then((r) => r.data),
-  doctorForgotEmail: (email) => api.post("/auth/doctor/forgot-password", { email }).then((r) => r.data),
-  logout: () => {
-    const refreshToken = storage.refreshToken
-    return api.post("/auth/logout", { refreshToken }).catch(() => {})
-  },
+  register: (body) => data(api.post("/auth/patient/register", body)),
+  verifyPhone: (phone, code) => data(api.post("/auth/patient/verify-phone", { phone, code })),
+  resendCode: (phone) => data(api.post("/auth/patient/resend-phone", { phone })),
+  patientLogin: (phone, password) => data(api.post("/auth/patient/login", { phone, password })),
+  patientResetByEmail: (email) => data(api.post("/auth/patient/forgot-password", { email })),
+  patientResetByPhone: (phone) => data(api.post("/auth/patient/forgot-password-phone", { phone })),
+  setPasswordByCode: (body) => data(api.post("/auth/patient/reset-password-phone", body)),
+  setPasswordByLink: (token, newPassword) => data(api.post("/auth/reset-password", { token, newPassword })),
+  doctorLogin: (email, password) => data(api.post("/auth/doctor/login", { email, password })),
+  doctorResetByEmail: (email) => data(api.post("/auth/doctor/forgot-password", { email })),
+  /** The session is over for the user even if the server cannot be told. */
+  logout: (refreshToken) => api.post("/auth/logout", { refreshToken }).catch(() => {}),
 }
 
-// ---------- PATIENT ----------
 export const patientApi = {
-  profile: () => api.get("/patient/profile").then((r) => r.data),
-  appointments: () => api.get("/patient/appointments").then((r) => r.data),
-  cancel: (id) => api.delete(`/patient/appointments/${id}`).then((r) => r.data),
-  reschedule: (id, newStartDateTime) =>
-      api.put(`/patient/appointments/${id}/reschedule`, { newStartDateTime }).then((r) => r.data),
+  profile: () => data(api.get("/patient/profile")),
+  appointments: () => data(api.get("/patient/appointments")),
   availableSlots: (doctorId, serviceId, date) =>
-      api
-          .get("/patient/available-slots", { params: { doctorId, serviceId, date } })
-          .then((r) => r.data),
-  book: (payload) => api.post("/patient/appointments", payload).then((r) => r.data),
+    data(api.get("/patient/available-slots", { params: { doctorId, serviceId, date } })),
   alternativeDates: (doctorId, serviceId, fromDate) =>
-      api
-          .get("/patient/alternative-dates", { params: { doctorId, serviceId, fromDate } })
-          .then((r) => r.data),
+    data(api.get("/patient/alternative-dates", { params: { doctorId, serviceId, fromDate } })),
+  book: (body) => data(api.post("/patient/appointments", body)),
+  reschedule: (id, newStartDateTime) =>
+    data(api.put(`/patient/appointments/${id}/reschedule`, { newStartDateTime })),
+  cancel: (id) => api.delete(`/patient/appointments/${id}`),
+  reviewedAppointments: () => data(api.get("/patient/reviewed-appointments")),
+  review: (doctorId, body) => data(api.post(`/reviews/doctors/${doctorId}`, body)),
+  changePassword: (body) => api.put("/patient/password", body),
 }
 
-// ---------- DOCTOR ----------
 export const doctorApi = {
-  profile: () => api.get("/doctor/profile").then((r) => r.data),
-  appointments: () => api.get("/doctor/appointments").then((r) => r.data),
-  cancel: (id, reason) =>
-      api.delete(`/doctor/appointments/${id}`, { data: { reason } }).then((r) => r.data),
-  confirm: (id) => api.put(`/doctor/appointments/${id}/confirm`).then((r) => r.data),
-  manual: (payload) => api.post("/doctor/appointments/manual", payload).then((r) => r.data),
-  noShow: (id) => api.put(`/doctor/appointments/${id}/no-show`).then((r) => r.data),
-  workingHours: () => api.get("/doctor/working-hours").then((r) => r.data),
-  saveWorkingHours: (payload) => api.put("/doctor/working-hours", payload).then((r) => r.data),
+  profile: () => data(api.get("/doctor/profile")),
+  appointments: () => data(api.get("/doctor/appointments")),
+  history: (id) => data(api.get(`/doctor/appointments/${id}/history`)),
+  book: (body) => data(api.post("/doctor/appointments/manual", body)),
+  confirm: (id) => data(api.put(`/doctor/appointments/${id}/confirm`)),
+  noShow: (id) => data(api.put(`/doctor/appointments/${id}/no-show`)),
+  cancel: (id, reason) => api.delete(`/doctor/appointments/${id}`, { data: { reason } }),
+  workingHours: () => data(api.get("/doctor/working-hours")),
+  saveWorkingHours: (body) => data(api.put("/doctor/working-hours", body)),
   removeWorkingHours: (day) => api.delete(`/doctor/working-hours/${day}`),
-  timeOff: () => api.get("/doctor/time-off").then((r) => r.data),
-  addTimeOff: (payload) => api.post("/doctor/time-off", payload).then((r) => r.data),
+  timeOff: () => data(api.get("/doctor/time-off")),
+  addTimeOff: (body) => data(api.post("/doctor/time-off", body)),
   removeTimeOff: (id) => api.delete(`/doctor/time-off/${id}`),
-  changePassword: (payload) => api.put("/doctor/password", payload),
+  changePassword: (body) => api.put("/doctor/password", body),
 }
 
-// ---------- REVIEWS ----------
-export const reviewApi = {
-  create: (doctorId, payload) =>
-      api.post(`/reviews/doctors/${doctorId}`, payload).then((r) => r.data),
+export const adminApi = {
+  doctors: () => data(api.get("/admin/doctors")),
+  createDoctor: (body) => data(api.post("/admin/doctors", body)),
+  setDoctorActive: (id, active) => data(api.put(`/admin/doctors/${id}/${active ? "activate" : "deactivate"}`)),
+  closures: () => data(api.get("/admin/closures")),
+  addClosure: (body) => data(api.post("/admin/closures", body)),
+  removeClosure: (id) => api.delete(`/admin/closures/${id}`),
+  auditLog: (before) => data(api.get("/admin/audit-log", { params: { before } })),
 }
-
-export default api

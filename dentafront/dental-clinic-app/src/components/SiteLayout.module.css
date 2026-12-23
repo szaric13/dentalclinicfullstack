@@ -1,0 +1,8 @@
+/* Keeps the footer below the fold while a page is loading. */
+.main {
+  min-height: 100vh;
+}
+
+.loading {
+  padding-top: 45vh;
+}

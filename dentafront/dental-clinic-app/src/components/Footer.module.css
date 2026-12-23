@@ -1,0 +1,132 @@
+.footer {
+  position: relative;
+  padding: clamp(4.5rem, 8vw, 7rem) 0 max(2rem, env(safe-area-inset-bottom));
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  background: radial-gradient(55% 70% at 50% 120%, #42b6e547, transparent 70%),
+    linear-gradient(180deg, #fff, var(--mist) 55%, var(--ice));
+  box-shadow: 0 -24px 50px -40px #10365b59;
+  overflow: hidden;
+}
+
+.brand {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.brand img {
+  width: auto;
+  height: 4.25rem;
+}
+
+.brand p {
+  font: 600 clamp(1.4rem, 1rem + 1.2vw, 2rem) / 1.15 var(--display);
+  letter-spacing: -0.025em;
+  color: var(--navy);
+}
+
+.card {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  place-items: center;
+  gap: 2rem;
+  max-width: 56rem;
+  margin: clamp(3rem, 6vw, 4.5rem) auto 0;
+  padding: clamp(1.75rem, 3vw, 2.25rem);
+  border-radius: var(--r-l);
+  background: #fff9;
+  box-shadow: inset 0 0 0 1px #fffc;
+  font-size: 0.9375rem;
+  text-align: center;
+}
+
+.card h2 {
+  margin-bottom: 0.4rem;
+  font: 500 0.8125rem var(--text);
+  color: var(--soft);
+}
+
+.card a {
+  color: var(--navy);
+}
+
+.address > a,
+.contact a {
+  display: block;
+  padding-block: 0.2rem;
+}
+
+@media (hover: hover) {
+  .address > a:hover,
+  .contact a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .instagram:hover {
+    background: #fff;
+  }
+}
+
+.instagram {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: #ffffffbf;
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: background-color 0.3s;
+}
+
+.base {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  margin-top: 2rem;
+  color: var(--soft);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.base nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.15rem 0.25rem;
+}
+
+.base nav a {
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  transition: background-color 0.3s, color 0.3s;
+}
+
+.base nav a[aria-current] {
+  color: var(--navy);
+}
+
+@media (hover: hover) {
+  .base nav a:hover {
+    background: #ffffffb3;
+    color: var(--navy);
+  }
+}
+
+@media (max-width: 767px) {
+  .card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1.5rem 1.25rem;
+    padding: 1.5rem 1.25rem;
+    text-align: left;
+    place-items: center stretch;
+  }
+
+  .contact {
+    order: -1;
+    grid-column: 1 / -1;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+}

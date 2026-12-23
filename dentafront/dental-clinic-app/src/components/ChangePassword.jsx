@@ -1,40 +1,42 @@
-import { useState } from "react"
 import toast from "react-hot-toast"
-import { Button, Card, Input } from "./ui"
-import { doctorApi } from "../lib/services"
-import { apiError } from "../lib/utils"
+import { useForm } from "../hooks/useForm.js"
+import { useLanguage } from "../i18n/LanguageContext.jsx"
+import { useAuth } from "../lib/AuthContext.jsx"
+import { isPassword } from "../lib/validation.js"
+import Button from "./Button.jsx"
+import Dialog, { DialogActions } from "./Dialog.jsx"
+import { PasswordField } from "./Field.jsx"
+import Notice from "./Notice.jsx"
+import styles from "./DialogForm.module.css"
 
-/** Changing the password ends all sessions, so onDone should sign the user out. */
-export default function ChangePassword({ onDone }) {
-    const [form, setForm] = useState({ currentPassword: "", newPassword: "" })
-    const [saving, setSaving] = useState(false)
-
-    const submit = async (e) => {
-        e.preventDefault()
-        setSaving(true)
-        try {
-            await doctorApi.changePassword(form)
-            toast.success("Lozinka je promenjena. Prijavite se ponovo.")
-            onDone()
-        } catch (err) {
-            toast.error(apiError(err))
-        } finally {
-            setSaving(false)
-        }
-    }
-
-    return (
-        <Card className="mb-6">
-            <h3 className="font-heading text-lg font-semibold mb-3">Promena lozinke</h3>
-            <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
-                <Input id="currentPassword" label="Trenutna lozinka" type="password" autoComplete="current-password" required
-                       value={form.currentPassword} onChange={e => setForm({ ...form, currentPassword: e.target.value })} />
-                <Input id="newPassword" label="Nova lozinka" type="password" autoComplete="new-password" required minLength={8}
-                       value={form.newPassword} onChange={e => setForm({ ...form, newPassword: e.target.value })} />
-                <div className="sm:col-span-2">
-                    <Button type="submit" loading={saving}>Promeni lozinku</Button>
-                </div>
-            </form>
-        </Card>
-    )
+/** The server ends every session after a change, so the user signs in again with the new password. */
+export default function ChangePassword({ save, loginPath, onClose }) {
+  const { t } = useLanguage()
+  const { signOut } = useAuth()
+  const form = useForm({
+    initial: { currentPassword: "", newPassword: "" },
+    validate: ({ currentPassword, newPassword }) => {
+      const errors = {}
+      if (!currentPassword) errors.currentPassword = t.auth.errors.password
+      if (!isPassword(newPassword)) errors.newPassword = t.auth.errors.passwordShort
+      return errors
+    },
+    onSubmit: async (values) => {
+      await save(values)
+      toast.success(t.patient.account.saved)
+      signOut(loginPath)
+    },
+  })
+  return (
+    <Dialog title={t.patient.account.changePassword} onClose={onClose}>
+      <form className={styles.form} onSubmit={form.submit} noValidate>
+        <PasswordField label={t.patient.account.currentPassword} autoComplete="current-password" {...form.field("currentPassword")} />
+        <PasswordField label={t.patient.account.newPassword} hint={t.auth.passwordHint} autoComplete="new-password" {...form.field("newPassword")} />
+        {form.failure && <Notice kind="error">{form.failure}</Notice>}
+        <DialogActions>
+          <Button type="submit" busy={form.busy}>{t.patient.account.save}</Button>
+        </DialogActions>
+      </form>
+    </Dialog>
+  )
 }

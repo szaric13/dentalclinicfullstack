@@ -1,0 +1,358 @@
+.practice {
+  position: relative;
+  margin-top: -1px;
+  padding: clamp(4rem, 8vw, 7rem) 0 clamp(9rem, 15vw, 14rem);
+  background: radial-gradient(46% 56% at 82% 30%, #42b6e524, transparent 70%),
+    radial-gradient(60% 60% at 0% 100%, #0e3256, transparent 70%), var(--night);
+  color: #fff;
+}
+
+.label {
+  margin-bottom: 1.5rem;
+  font: 500 0.9375rem var(--text);
+  color: #ffffffb8;
+}
+
+.statement {
+  max-width: 58rem;
+  font: 500 clamp(1.85rem, 1rem + 2.6vw, 3.5rem) / 1.14 var(--display);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 4rem;
+  max-width: 58rem;
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  color: #fffc;
+}
+
+.sheet {
+  position: relative;
+  z-index: 1;
+  margin-top: calc(var(--r-xl) * -1.6);
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  background: var(--ivory);
+  box-shadow: 0 -30px 60px -40px #081d3199;
+}
+
+.services {
+  padding-block: clamp(5rem, 9vw, 8rem) clamp(4rem, 7vw, 6rem);
+}
+
+.servicesHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem 3rem;
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+
+.areas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem 1.25rem;
+}
+
+.areas li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.4rem 1fr;
+  align-content: start;
+  gap: 0.2rem 1rem;
+  padding: 1.35rem 1.4rem;
+  border-radius: var(--r-m);
+  transition: background-color 0.4s var(--ease), box-shadow 0.4s var(--ease);
+}
+
+.areas a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-m);
+}
+
+.areas a:focus-visible {
+  outline: none;
+}
+
+.areas a:focus-visible::after {
+  outline: 2px solid var(--navy);
+}
+
+.areas p {
+  font-size: 1rem;
+}
+
+.bead {
+  grid-row: 1 / 3;
+  width: 2.4rem;
+  height: 2.4rem;
+  margin-top: 0.1rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #fff 0 12%, #0000 40%),
+    radial-gradient(circle at 40% 38%, #f4f8f9, #cfe2e9 50%, #9cc0d0);
+  box-shadow: inset -3px -3px 6px #10365b1f, 0 6px 12px -6px #10365b59;
+  transition: box-shadow 0.4s var(--ease);
+}
+
+@media (hover: hover) {
+  .areas li:hover {
+    background: #ffffffbf;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .areas li:hover .bead {
+    box-shadow: inset -3px -3px 6px #10365b1f, 0 0 0 4px #42b6e529, 0 6px 12px -6px #10365b59;
+  }
+}
+
+.visit {
+  padding-bottom: clamp(5rem, 9vw, 8rem);
+}
+
+.visitSurface {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(2.5rem, 6vw, 6rem);
+  padding: clamp(2rem, 5vw, 4.5rem);
+}
+
+.steps {
+  display: grid;
+  gap: 1.6rem;
+  margin-top: 2.25rem;
+  counter-reset: step;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 3rem 1fr;
+  gap: 0.15rem 1.1rem;
+}
+
+.steps li::before {
+  content: counter(step);
+  counter-increment: step;
+  display: grid;
+  grid-row: 1 / 3;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: var(--shadow-soft);
+  color: var(--navy);
+  font: 600 1.05rem var(--display);
+}
+
+.steps h3 {
+  padding-top: 0.3rem;
+  font-size: 1.125rem;
+}
+
+.steps p {
+  font-size: 1rem;
+}
+
+.visitAction {
+  margin-top: 2.25rem;
+}
+
+.practical {
+  display: grid;
+  align-content: start;
+  gap: 1.5rem;
+}
+
+.hours {
+  padding: 0.5rem 1.4rem;
+  border-radius: var(--r-l);
+  background: #ffffffb8;
+  box-shadow: var(--shadow-soft);
+}
+
+.hours div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.95rem 0;
+}
+
+.hours div + div {
+  border-top: 1px solid var(--line);
+}
+
+.hours dd {
+  color: var(--navy);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.practical address,
+.urgent {
+  display: grid;
+  justify-items: start;
+  gap: 0.3rem;
+  padding-inline: 0.25rem;
+}
+
+.urgent a {
+  font: 600 1.5rem/1.3 var(--display);
+  letter-spacing: -0.02em;
+  color: var(--navy);
+}
+
+.questions {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: 2.5rem clamp(2rem, 6vw, 6rem);
+  padding-bottom: clamp(6rem, 10vw, 9rem);
+}
+
+.question {
+  border-radius: var(--r-m);
+  transition: background-color 0.4s var(--ease);
+}
+
+.question + .question {
+  margin-top: 0.35rem;
+}
+
+.question[open] {
+  background: #ffffffbf;
+  box-shadow: var(--shadow-soft);
+}
+
+.question summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.25rem 1.4rem;
+  border-radius: var(--r-m);
+  font: 500 clamp(1.05rem, 0.95rem + 0.4vw, 1.25rem) / 1.35 var(--display);
+  letter-spacing: -0.01em;
+  color: var(--navy);
+  list-style: none;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.question summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (hover: hover) {
+  .question:not([open]) summary:hover {
+    background: #ffffff8c;
+  }
+}
+
+.question i {
+  position: relative;
+  flex-shrink: 0;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: var(--shadow-soft);
+  transition: background-color 0.35s;
+}
+
+.question i::before,
+.question i::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 31%;
+  right: 31%;
+  height: 1.5px;
+  margin-top: -0.75px;
+  border-radius: 2px;
+  background: var(--navy);
+  transition: transform 0.45s var(--ease), background-color 0.35s;
+}
+
+.question i::after {
+  transform: rotate(90deg);
+}
+
+.question[open] i {
+  background: var(--navy);
+}
+
+.question[open] i::before,
+.question[open] i::after {
+  background: #fff;
+}
+
+.question[open] i::after {
+  transform: none;
+}
+
+.question p {
+  max-width: 40rem;
+  padding: 0 1.4rem 1.4rem;
+}
+
+@media (max-width: 1023px) {
+  .areas,
+  .visitSurface,
+  .questions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .areas li {
+    grid-template-columns: 2rem 1fr;
+    padding: 1.1rem 0.9rem;
+  }
+
+  .bead {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .visitSurface {
+    padding: 2rem 1.25rem 1.75rem;
+  }
+
+  .steps li {
+    grid-template-columns: 2.5rem 1fr;
+    column-gap: 0.9rem;
+  }
+
+  .steps li::before {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .steps h3 {
+    padding-top: 0.2rem;
+  }
+
+  .visitAction {
+    width: 100%;
+  }
+
+  .hours {
+    padding: 0.25rem 1.1rem;
+  }
+
+  .question summary {
+    padding: 1.1rem 1rem;
+  }
+
+  .question p {
+    padding: 0 1rem 1.2rem;
+  }
+}

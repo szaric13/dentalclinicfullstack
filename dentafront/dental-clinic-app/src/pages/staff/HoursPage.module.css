@@ -1,0 +1,91 @@
+.differs {
+  margin-bottom: 1.25rem;
+}
+
+.days {
+  margin-bottom: 1.5rem;
+}
+
+.days li {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem 1rem;
+  min-height: 4.25rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.works {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  color: var(--navy);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.works input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--navy);
+}
+
+.times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 2rem;
+}
+
+.period {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.period span:first-child {
+  min-width: 3rem;
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+
+.period select {
+  min-width: 5.5rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--field-line);
+  border-radius: 12px;
+  appearance: none;
+  background: #fff var(--chevron) no-repeat right 0.8rem center;
+  color: var(--navy);
+}
+
+.error {
+  grid-column: 2;
+  color: var(--danger);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 767px) {
+  .days li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+
+  .days li > p {
+    padding-left: 2rem;
+  }
+
+  .error {
+    grid-column: 1;
+  }
+
+  .period select {
+    flex: 1;
+  }
+
+  .times {
+    display: grid;
+  }
+}

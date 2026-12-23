@@ -1,83 +1,65 @@
-import { Link } from "react-router-dom"
-import { MapPin, Phone, Mail, Clock } from "lucide-react"
-import { CLINIC, SPECIALTIES } from "../lib/data"
+import { NavLink } from "react-router-dom"
+import logo from "../assets/logo.svg"
+import { CLINIC } from "../content/clinic.js"
+import { useLanguage } from "../i18n/LanguageContext.jsx"
+import { NAV_ROUTES } from "../i18n/routes.js"
+import { useAuth } from "../lib/AuthContext.jsx"
+import styles from "./Footer.module.css"
 
 export default function Footer() {
+  const { t, to } = useLanguage()
+  const { isPatient, isStaff } = useAuth()
   return (
-      <footer className="mt-auto border-t border-border bg-foreground text-background">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-3 lg:px-8">
-          {/* Brand */}
-          <div>
-            <div className="mb-4 flex items-center gap-2 font-heading text-xl font-bold">
-              <img
-                  src="/images/logonz.png"
-                  alt={CLINIC.name}
-                  className="h-9 w-9 object-contain"
-              />
-              {CLINIC.name}
-            </div>
-            <p className="max-w-xs text-sm leading-relaxed text-background/70">
-              {CLINIC.tagline}. Savremena stomatološka ordinacija posvećena vašem osmehu i udobnosti.
-            </p>
+    <footer className={styles.footer}>
+      <div className="wrap">
+        <div className={styles.brand}>
+          <img src={logo} alt="" width="85" height="68" />
+          <p>
+            {t.site.nameLines[0]}
+            <br />
+            {t.site.nameLines[1]}
+          </p>
+        </div>
+        <div className={styles.card}>
+          <div className={styles.address}>
+            <h2>{t.common.address}</h2>
+            <address>
+              {CLINIC.street}
+              <br />
+              {CLINIC.city}
+            </address>
+            <a href={CLINIC.maps} target="_blank" rel="noreferrer">{t.common.map}</a>
           </div>
-
-          {/* Links */}
-          <div>
-            <h4 className="mb-4 font-heading text-sm font-semibold uppercase tracking-wide text-background/60">
-              Usluge
-            </h4>
-            <ul className="space-y-2.5 text-sm">
-              {SPECIALTIES.map((s) => (
-                  <li key={s.slug}>
-                    <Link
-                        to={`/services/specialty/${s.slug}`}
-                        className="text-background/75 transition-colors hover:text-background"
-                    >
-                      {s.name}
-                    </Link>
-                  </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Contact */}
-          <div>
-            <h4 className="mb-4 font-heading text-sm font-semibold uppercase tracking-wide text-background/60">
-              Kontakt
-            </h4>
-            <ul className="space-y-3 text-sm text-background/75">
-              <li className="flex items-start gap-2.5">
-                <MapPin size={17} className="mt-0.5 shrink-0 text-primary" />
-                {CLINIC.address}
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Phone size={17} className="shrink-0 text-primary" />
-                <a href={`tel:${CLINIC.phoneHref}`} className="hover:text-background">
-                  {CLINIC.phone}
-                </a>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Mail size={17} className="shrink-0 text-primary" />
-                <a href={`mailto:${CLINIC.email}`} className="hover:text-background">
-                  {CLINIC.email}
-                </a>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Clock size={17} className="mt-0.5 shrink-0 text-primary" />
-                <span>
-                Pon–Pet: 08–19h
-                <br />
-                Sub: 08–12h · Ned: zatvoreno
-              </span>
-              </li>
-            </ul>
+          <a
+            className={styles.instagram}
+            href={CLINIC.instagram.href}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`Instagram ${CLINIC.instagram.handle}, ${t.common.newTab}`}
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="5" />
+              <circle cx="12" cy="12" r="4" />
+              <circle cx="17.2" cy="6.8" r="0.9" fill="currentColor" stroke="none" />
+            </svg>
+          </a>
+          <div className={styles.contact}>
+            <h2>{t.common.contact}</h2>
+            <a href={CLINIC.phoneHref} className="numbers">{CLINIC.phone}</a>
+            <a href={`mailto:${CLINIC.email}`}>{CLINIC.email}</a>
           </div>
         </div>
-        <div className="border-t border-background/10">
-          <div className="mx-auto max-w-7xl px-4 py-5 text-center text-xs text-background/60 sm:px-6 lg:px-8">
-            © {new Date().getFullYear()} {CLINIC.name}. Sva prava zadržana.
-          </div>
+        <div className={styles.base}>
+          <nav aria-label={t.site.name}>
+            {NAV_ROUTES.map((route) => (
+              <NavLink key={route} to={to(route)}>{t.nav[route]}</NavLink>
+            ))}
+            <NavLink to={to("privacy")}>{t.nav.privacy}</NavLink>
+            {!isPatient && !isStaff && <NavLink to="/doctor">{t.auth.login.staff}</NavLink>}
+          </nav>
+          <p>© {t.site.name}</p>
         </div>
-      </footer>
+      </div>
+    </footer>
   )
 }

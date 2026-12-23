@@ -1,0 +1,32 @@
+.list {
+  margin-bottom: 1rem;
+  font-size: 0.9375rem;
+}
+
+.list li {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.1rem 1.25rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.list li:first-child {
+  border-top: 0;
+}
+
+.list li > span:not(.action) {
+  color: var(--soft);
+}
+
+.action {
+  color: var(--navy);
+  font-weight: 500;
+}
+
+@media (max-width: 899px) {
+  .list li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

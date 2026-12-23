@@ -1,0 +1,95 @@
+.form {
+  max-width: 46rem;
+}
+
+.fields {
+  display: grid;
+  gap: 1.15rem;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.times {
+  border: 0;
+}
+
+.times legend {
+  margin-bottom: 0.5rem;
+  font: 500 0.875rem/1.4 var(--text);
+}
+
+.times legend span {
+  color: var(--soft);
+  font-weight: 400;
+}
+
+.times div {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.75rem, 1fr));
+  gap: 0.4rem;
+}
+
+.times label {
+  position: relative;
+}
+
+.times input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.times label span {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px #10365b38;
+  color: var(--navy);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.times input:checked + span {
+  background: var(--navy);
+  color: #fff;
+}
+
+.times input:focus-visible + span {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .times input:not(:checked):hover + span {
+    background: var(--mist);
+  }
+}
+
+.error {
+  margin-top: 0.5rem;
+  color: var(--danger);
+  font-size: 0.875rem;
+}
+
+.end {
+  display: grid;
+  justify-items: start;
+  gap: 0.9rem;
+  margin-top: 1.5rem;
+}
+
+@media (max-width: 479px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .end > button {
+    width: 100%;
+  }
+}

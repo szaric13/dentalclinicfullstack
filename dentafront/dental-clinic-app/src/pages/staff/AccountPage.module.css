@@ -1,0 +1,38 @@
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 1.1rem;
+  margin-bottom: 1.5rem;
+}
+
+.facts dt {
+  color: var(--soft);
+  font-size: 0.8125rem;
+}
+
+.facts dd {
+  color: var(--navy);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3rem;
+  border-top: 1px solid var(--line);
+  color: var(--navy);
+  font-weight: 500;
+}
+
+/* On a wide screen these are in the menu on the left. */
+.admin {
+  margin-top: 1.25rem;
+}
+
+@media (min-width: 900px) {
+  .admin {
+    display: none;
+  }
+}

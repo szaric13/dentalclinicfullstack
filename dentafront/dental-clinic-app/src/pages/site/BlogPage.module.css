@@ -1,0 +1,108 @@
+.tagline {
+  margin-top: 1.25rem;
+}
+
+.list {
+  margin-top: clamp(3.5rem, 7vw, 6rem);
+}
+
+.list li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 1.25rem clamp(2rem, 6vw, 6rem);
+  padding: clamp(2.25rem, 5vw, 4.5rem) 0;
+  border-top: 1px solid var(--line);
+}
+
+.list li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.area {
+  padding-top: 0.6rem;
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+
+.list h2 {
+  max-width: 46rem;
+  font: 600 clamp(1.75rem, 1.1rem + 1.9vw, 3.1rem) / 1.08 var(--display);
+  letter-spacing: -0.035em;
+  color: var(--navy);
+  text-wrap: balance;
+}
+
+.list a {
+  text-decoration: underline transparent 1px;
+  text-underline-offset: 0.16em;
+  transition: text-decoration-color 0.3s var(--ease);
+}
+
+.list a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.list a:focus-visible {
+  outline: none;
+}
+
+.list li:has(a:focus-visible) {
+  outline: 2px solid var(--navy);
+  outline-offset: 4px;
+  border-radius: var(--r-s);
+}
+
+.subtitle {
+  max-width: 38rem;
+  margin-top: 1.25rem;
+}
+
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 1.5rem;
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+.details > :not(:last-child)::after {
+  content: "·";
+  margin: 0 0.6rem;
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.75rem;
+  color: var(--navy);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.more svg {
+  transition: translate 0.4s var(--ease);
+}
+
+@media (hover: hover) {
+  .list li:hover a {
+    text-decoration-color: #10365b73;
+  }
+
+  .list li:hover .more svg {
+    translate: 0.3rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .list li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .area {
+    padding-top: 0;
+  }
+}

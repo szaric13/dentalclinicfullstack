@@ -1,0 +1,25 @@
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: var(--mist);
+  color: var(--navy);
+  font: 500 0.8125rem/1.4 var(--text);
+  white-space: nowrap;
+}
+
+.SCHEDULED {
+  background: var(--warn-surface);
+  color: var(--warn);
+}
+
+.COMPLETED {
+  background: #eef0ef;
+  color: #3f4a45;
+}
+
+.CANCELLED,
+.NO_SHOW {
+  background: #f4ecec;
+  color: #7a2a22;
+}

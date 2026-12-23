@@ -1,0 +1,510 @@
+[
+  {
+    "area": "diagnostics",
+    "published": "2026-12-11",
+    "sr": {
+      "slug": "5-znakova-da-je-vreme-za-stomatologa",
+      "title": "5 znakova da je vreme da posetite stomatologa – čak i kada Vas ništa ne boli",
+      "subtitle": "Problemi sa zubima i desnima često se razvijaju postepeno, bez izraženih simptoma. Pet znakova koje ne bi trebalo da ignorišete.",
+      "description": "Krvarenje desni, zadah koji ne prolazi, osetljivost, promena boje zuba i bol pri žvakanju: pet znakova da je vreme za stomatološki pregled.",
+      "minutes": 1,
+      "intro": [
+        "Mnogi ljudi odlazak kod stomatologa odlažu sve dok se ne pojavi bol. Međutim, problemi sa zubima i desnima često se razvijaju postepeno, bez izraženih simptoma. Upravo zato su redovni stomatološki pregledi važni za očuvanje zdravlja zuba i sprečavanje ozbiljnijih komplikacija.",
+        "U nastavku izdvajamo pet znakova koje ne bi trebalo da ignorišete."
+      ],
+      "sections": [
+        {
+          "title": "Krvarenje desni tokom pranja zuba",
+          "blocks": [
+            {
+              "p": "Ako primetite krv prilikom pranja zuba ili korišćenja konca, moguće je da se radi o upali desni (gingivitisu). Iako mnogi ovaj simptom smatraju bezazlenim, on može ukazivati na problem koji zahteva stomatološki pregled."
+            }
+          ]
+        },
+        {
+          "title": "Neprijatan zadah koji ne prolazi",
+          "blocks": [
+            {
+              "p": "Povremeni neprijatan zadah je sasvim uobičajen, ali ako traje uprkos redovnoj higijeni, može biti znak nakupljanja bakterija, karijesa ili oboljenja desni."
+            }
+          ]
+        },
+        {
+          "title": "Osetljivost zuba na hladno i toplo",
+          "blocks": [
+            {
+              "p": "Osećaj bola ili nelagodnosti prilikom konzumiranja hladnih i toplih napitaka može ukazivati na istrošenu gleđ, povlačenje desni ili prisustvo karijesa."
+            }
+          ]
+        },
+        {
+          "title": "Promena boje zuba",
+          "blocks": [
+            {
+              "p": "Tamne mrlje, bele promene na gleđi ili iznenadna promena boje pojedinačnog zuba mogu biti znak promena koje treba proveriti. Stomatolog može utvrditi uzrok i predložiti odgovarajući tretman."
+            }
+          ]
+        },
+        {
+          "title": "Bol ili nelagodnost prilikom žvakanja",
+          "blocks": [
+            {
+              "p": "Ako osećate bol prilikom žvakanja, nemojte čekati da problem postane intenzivniji. Uzrok može biti karijes, naprsnuće zuba ili upala zubnog živca."
+            }
+          ]
+        },
+        {
+          "title": "Zašto su redovni pregledi važni?",
+          "blocks": [
+            {
+              "p": "Preventivni pregledi omogućavaju stomatologu da na vreme uoči promene i reaguje pre nego što se razviju ozbiljniji problemi. Čak i kada nemate nikakve tegobe, preporučljivo je da redovno posećujete svog stomatologa, prema individualnom planu kontrola."
+            },
+            {
+              "quote": "Ne čekajte da se pojavi bol. Zakažite pregled i napravite prvi korak ka zdravom i lepom osmehu!"
+            }
+          ]
+        }
+      ]
+    },
+    "en": {
+      "slug": "5-signs-its-time-to-see-a-dentist",
+      "title": "5 signs it is time to see a dentist – even when nothing hurts",
+      "subtitle": "Problems with teeth and gums often develop gradually, without obvious symptoms. Five signs you should not ignore.",
+      "description": "Bleeding gums, bad breath that will not go away, sensitivity, a change in tooth colour and pain when chewing: five signs it is time for a dental check-up.",
+      "minutes": 2,
+      "intro": [
+        "Many people put off going to the dentist until they are in pain. Yet problems with teeth and gums often develop gradually, without obvious symptoms. That is exactly why regular dental check-ups matter for keeping teeth healthy and preventing more serious complications.",
+        "Below are five signs you should not ignore."
+      ],
+      "sections": [
+        {
+          "title": "Bleeding gums when brushing",
+          "blocks": [
+            {
+              "p": "If you notice blood when brushing or flossing, it may be inflammation of the gums (gingivitis). Although many people consider this symptom harmless, it can point to a problem that needs a dental examination."
+            }
+          ]
+        },
+        {
+          "title": "Bad breath that does not go away",
+          "blocks": [
+            {
+              "p": "Occasional bad breath is perfectly normal, but if it persists despite regular oral hygiene, it may be a sign of bacterial build-up, tooth decay or gum disease."
+            }
+          ]
+        },
+        {
+          "title": "Teeth sensitive to cold and heat",
+          "blocks": [
+            {
+              "p": "Pain or discomfort when having cold or hot drinks can point to worn enamel, receding gums or tooth decay."
+            }
+          ]
+        },
+        {
+          "title": "A change in tooth colour",
+          "blocks": [
+            {
+              "p": "Dark spots, white patches on the enamel or a sudden change in the colour of a single tooth can be signs of changes that should be checked. A dentist can find the cause and suggest the appropriate treatment."
+            }
+          ]
+        },
+        {
+          "title": "Pain or discomfort when chewing",
+          "blocks": [
+            {
+              "p": "If chewing hurts, do not wait for the problem to get worse. The cause may be tooth decay, a cracked tooth or inflammation of the dental nerve."
+            }
+          ]
+        },
+        {
+          "title": "Why are regular check-ups important?",
+          "blocks": [
+            {
+              "p": "Preventive check-ups allow the dentist to notice changes in time and act before more serious problems develop. Even when you have no complaints, it is advisable to see your dentist regularly, following an individual check-up plan."
+            },
+            {
+              "quote": "Do not wait for the pain. Book a check-up and take the first step towards a healthy, beautiful smile!"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "area": "aesthetic",
+    "published": "2026-11-19",
+    "sr": {
+      "slug": "izbeljivanje-zuba-mitovi-i-istine",
+      "title": "Izbeljivanje zuba – mitovi, istine i šta zaista daje rezultate",
+      "subtitle": "Najčešći mitovi o izbeljivanju i šta treba da znate pre nego što se odlučite za tretman.",
+      "description": "Da li izbeljivanje oštećuje gleđ, da li je soda bikarbona dobra zamena i kako održati rezultate: mitovi i istine o izbeljivanju zuba.",
+      "minutes": 2,
+      "intro": [
+        "Beli i blistavi zubi često se povezuju sa zdravim i negovanim osmehom. Nije iznenađujuće što je izbeljivanje zuba postalo jedan od popularnijih estetskih stomatoloških tretmana.",
+        "Ipak, oko ove procedure postoji mnogo nedoumica. Da li izbeljivanje oštećuje zube? Da li su kućni preparati efikasni? Koliko dugo traje rezultat?",
+        "U ovom tekstu razbijamo najčešće mitove i objašnjavamo šta treba da znate pre nego što se odlučite za tretman."
+      ],
+      "sections": [
+        {
+          "title": "Da li izbeljivanje oštećuje zubnu gleđ?",
+          "blocks": [
+            {
+              "p": "Kada se sprovodi pravilno, uz prethodnu procenu stomatologa i korišćenje odgovarajućih preparata, izbeljivanje zuba se smatra bezbednom estetskom procedurom. Ipak, neophodno je poštovati preporuke stručnjaka, jer nepravilna i preterana upotreba preparata može izazvati iritaciju desni i povećanu osetljivost zuba."
+            }
+          ]
+        },
+        {
+          "title": "Mit 1: Soda bikarbona je odlična za izbeljivanje zuba",
+          "blocks": [
+            {
+              "p": "Soda bikarbona može ukloniti deo površinskih naslaga, ali njena nepravilna ili preterana upotreba može biti štetna. Ona nije zamena za profesionalno izbeljivanje."
+            }
+          ]
+        },
+        {
+          "title": "Mit 2: Izbeljivanje daje iste rezultate kod svih ljudi",
+          "blocks": [
+            {
+              "p": "Nijansa zuba razlikuje se od osobe do osobe. Na rezultate utiču prirodna boja zuba, uzrok prebojenosti i stanje zubne gleđi. Zbog toga je važno prethodno obaviti stomatološki pregled."
+            }
+          ]
+        },
+        {
+          "title": "Mit 3: Što su zubi belji, to su zdraviji",
+          "blocks": [
+            {
+              "p": "Boja zuba nije pouzdan pokazatelj njihovog zdravlja. Zubi mogu biti potpuno zdravi iako nisu izrazito beli. Najvažnije je da su funkcionalni, bez karijesa i pravilno negovani."
+            }
+          ]
+        },
+        {
+          "title": "Koje metode izbeljivanja postoje?",
+          "blocks": [
+            {
+              "p": "Danas postoji nekoliko metoda, uključujući profesionalno izbeljivanje u stomatološkoj ordinaciji i izbeljivanje uz pomoć individualno izrađenih folija i preparata koje preporučuje stomatolog."
+            },
+            {
+              "p": "Izbor metode zavisi od stanja zuba, željenih rezultata i procene stomatologa."
+            }
+          ]
+        },
+        {
+          "title": "Kako održati rezultate izbeljivanja?",
+          "blocks": [
+            {
+              "list": [
+                "Redovno perite zube najmanje dva puta dnevno.",
+                "Koristite zubni konac ili interdentalne četkice.",
+                "Ograničite konzumaciju namirnica i napitaka koji prebojavaju zube.",
+                "Redovno posećujte stomatologa.",
+                "Izbegavajte samostalno korišćenje agresivnih preparata za izbeljivanje."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Zaključak",
+          "blocks": [
+            {
+              "p": "Lep osmeh ne mora biti nedostižan. Uz pravilnu procenu i odgovarajuću metodu izbeljivanja, moguće je postići prirodniji i svetliji izgled zuba."
+            },
+            {
+              "quote": "Pre nego što se odlučite za tretman, posavetujte se sa stomatologom i pronađite rešenje koje odgovara upravo Vašim zubima."
+            }
+          ]
+        }
+      ]
+    },
+    "en": {
+      "slug": "teeth-whitening-myths-and-facts",
+      "title": "Teeth whitening – myths, facts and what really works",
+      "subtitle": "The most common myths about whitening, and what you should know before deciding on treatment.",
+      "description": "Does whitening damage enamel, is baking soda a good substitute and how to keep the results: myths and facts about teeth whitening.",
+      "minutes": 2,
+      "intro": [
+        "White, bright teeth are often associated with a healthy, well-cared-for smile. It is no surprise that teeth whitening has become one of the more popular aesthetic dental treatments.",
+        "Still, there is a lot of uncertainty around it. Does whitening damage the teeth? Do home products work? How long does the result last?",
+        "In this article we clear up the most common myths and explain what you should know before deciding on treatment."
+      ],
+      "sections": [
+        {
+          "title": "Does whitening damage tooth enamel?",
+          "blocks": [
+            {
+              "p": "When it is done properly, after an assessment by a dentist and with suitable products, teeth whitening is considered a safe aesthetic procedure. Even so, it is essential to follow professional advice, because incorrect or excessive use of whitening products can irritate the gums and make teeth more sensitive."
+            }
+          ]
+        },
+        {
+          "title": "Myth 1: Baking soda is great for whitening teeth",
+          "blocks": [
+            {
+              "p": "Baking soda can remove some surface stains, but using it incorrectly or too often can do harm. It is not a substitute for professional whitening."
+            }
+          ]
+        },
+        {
+          "title": "Myth 2: Whitening gives everyone the same result",
+          "blocks": [
+            {
+              "p": "The shade of teeth differs from person to person. The result depends on the natural colour of the teeth, the cause of the discolouration and the condition of the enamel. That is why a dental examination beforehand is important."
+            }
+          ]
+        },
+        {
+          "title": "Myth 3: The whiter the teeth, the healthier they are",
+          "blocks": [
+            {
+              "p": "The colour of teeth is not a reliable indicator of their health. Teeth can be perfectly healthy without being especially white. What matters most is that they function well, are free of decay and are properly cared for."
+            }
+          ]
+        },
+        {
+          "title": "What whitening methods are there?",
+          "blocks": [
+            {
+              "p": "Today there are several methods, including professional whitening at the dental practice and whitening with custom-made trays and products recommended by the dentist."
+            },
+            {
+              "p": "The choice of method depends on the condition of the teeth, the result you want and the dentist's assessment."
+            }
+          ]
+        },
+        {
+          "title": "How to keep the results of whitening",
+          "blocks": [
+            {
+              "list": [
+                "Brush your teeth regularly, at least twice a day.",
+                "Use dental floss or interdental brushes.",
+                "Cut down on foods and drinks that stain teeth.",
+                "See your dentist regularly.",
+                "Avoid using aggressive whitening products on your own."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Conclusion",
+          "blocks": [
+            {
+              "p": "A beautiful smile does not have to be out of reach. With a proper assessment and the right whitening method, teeth can look more natural and brighter."
+            },
+            {
+              "quote": "Before you decide on treatment, talk to your dentist and find the solution that suits your teeth."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "area": "implantology",
+    "published": "2026-10-22",
+    "sr": {
+      "slug": "zubni-implanti-ili-mostovi",
+      "title": "Zubni implanti ili mostovi – koje rešenje je bolje za nadoknadu izgubljenog zuba?",
+      "subtitle": "Oba rešenja imaju isti cilj, ali postoje značajne razlike u načinu izrade, postavljanja i održavanja.",
+      "description": "Šta su zubni implanti, a šta zubni mostovi, koje su prednosti jednih i drugih i od čega zavisi izbor rešenja za nadoknadu izgubljenog zuba.",
+      "minutes": 2,
+      "intro": [
+        "Gubitak jednog ili više zuba može uticati ne samo na izgled osmeha već i na svakodnevno funkcionisanje, govor i žvakanje. Srećom, savremena stomatologija nudi više načina za nadoknadu izgubljenih zuba.",
+        "Među najčešćim rešenjima nalaze se zubni implanti i zubni mostovi. Iako oba rešenja imaju isti cilj, postoje značajne razlike u načinu izrade, postavljanja i održavanja."
+      ],
+      "sections": [
+        {
+          "title": "Šta su zubni implanti?",
+          "blocks": [
+            {
+              "p": "Zubni implant je veštačka zamena za koren zuba, najčešće izrađena od titanijuma. Postavlja se u viličnu kost, gde vremenom ostvaruje vezu sa koštanim tkivom."
+            },
+            {
+              "p": "Nakon perioda zarastanja, na implant se postavlja protetska nadoknada, odnosno krunica koja imitira prirodan zub."
+            },
+            {
+              "p": "Prednosti zubnih implantata:"
+            },
+            {
+              "list": [
+                "Ne zahtevaju brušenje susednih zdravih zuba.",
+                "Pružaju stabilnost prilikom žvakanja.",
+                "Mogu dugoročno nadoknaditi izgubljeni zub.",
+                "Izgledom i funkcijom mogu veoma dobro imitirati prirodan zub."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Šta su zubni mostovi?",
+          "blocks": [
+            {
+              "p": "Zubni most je protetska nadoknada kojom se popunjava prostor nastao gubitkom jednog ili više zuba. Najčešće se oslanja na susedne zube koji služe kao nosači."
+            },
+            {
+              "p": "Prednosti zubnih mostova:"
+            },
+            {
+              "list": [
+                "U određenim slučajevima predstavljaju brže rešenje.",
+                "Ne zahtevaju hirurško postavljanje implantata.",
+                "Mogu efikasno vratiti funkciju žvakanja i estetiku osmeha."
+              ]
+            },
+            {
+              "p": "Ipak, njihova izrada najčešće podrazumeva brušenje zuba nosača, što je važno uzeti u obzir prilikom izbora terapije."
+            }
+          ]
+        },
+        {
+          "title": "Koje rešenje je bolje?",
+          "blocks": [
+            {
+              "p": "Ne postoji univerzalan odgovor. Izbor zavisi od više faktora:"
+            },
+            {
+              "list": [
+                "stanja susednih zuba;",
+                "količine i kvaliteta vilične kosti;",
+                "opšteg i oralnog zdravlja;",
+                "broja zuba koji nedostaju;",
+                "finansijskih mogućnosti pacijenta;",
+                "individualnih potreba i očekivanja."
+              ]
+            },
+            {
+              "p": "U nekim situacijama implant može biti najbolje rešenje, dok u drugim zubni most može predstavljati praktičniju opciju."
+            }
+          ]
+        },
+        {
+          "title": "Koliko dugo traju implanti i mostovi?",
+          "blocks": [
+            {
+              "p": "Trajnost obe vrste nadoknada zavisi od kvaliteta izrade, oralne higijene, redovnih kontrola i individualnih faktora."
+            },
+            {
+              "p": "Zubni implanti mogu trajati veoma dugo uz pravilno održavanje, dok trajnost mostova zavisi i od stanja zuba nosača."
+            }
+          ]
+        },
+        {
+          "title": "Zaključak",
+          "blocks": [
+            {
+              "p": "Gubitak zuba ne mora trajno uticati na Vaš osmeh i kvalitet života. Zahvaljujući savremenim stomatološkim metodama, moguće je vratiti prirodan izgled i funkcionalnost zuba."
+            },
+            {
+              "p": "Najvažniji korak je detaljan pregled i konsultacija sa stomatologom, koji će na osnovu Vašeg stanja predložiti najadekvatnije rešenje."
+            },
+            {
+              "quote": "Vratite svom osmehu potpunost – zakažite konsultaciju i saznajte koja opcija je najbolja za Vas!"
+            }
+          ]
+        }
+      ]
+    },
+    "en": {
+      "slug": "dental-implants-or-bridges",
+      "title": "Dental implants or bridges – which is the better way to replace a lost tooth?",
+      "subtitle": "Both have the same goal, but they differ significantly in how they are made, placed and maintained.",
+      "description": "What dental implants and dental bridges are, the advantages of each and what the choice of replacement for a lost tooth depends on.",
+      "minutes": 2,
+      "intro": [
+        "Losing one or more teeth can affect not only the look of your smile but also everyday life, speech and chewing. Fortunately, modern dentistry offers several ways to replace lost teeth.",
+        "Among the most common solutions are dental implants and dental bridges. Although both have the same goal, they differ significantly in how they are made, placed and maintained."
+      ],
+      "sections": [
+        {
+          "title": "What are dental implants?",
+          "blocks": [
+            {
+              "p": "A dental implant is an artificial replacement for a tooth root, usually made of titanium. It is placed in the jawbone, where over time it bonds with the bone tissue."
+            },
+            {
+              "p": "After a healing period, a prosthetic restoration is fitted on the implant: a crown that imitates a natural tooth."
+            },
+            {
+              "p": "Advantages of dental implants:"
+            },
+            {
+              "list": [
+                "They do not require grinding down the healthy neighbouring teeth.",
+                "They give stability when chewing.",
+                "They can replace a lost tooth in the long term.",
+                "In look and function they can imitate a natural tooth very well."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "What are dental bridges?",
+          "blocks": [
+            {
+              "p": "A dental bridge is a prosthetic restoration that fills the gap left by one or more lost teeth. It usually rests on the neighbouring teeth, which serve as supports."
+            },
+            {
+              "p": "Advantages of dental bridges:"
+            },
+            {
+              "list": [
+                "In some cases they are a quicker solution.",
+                "They do not require surgical placement of an implant.",
+                "They can effectively restore chewing and the look of the smile."
+              ]
+            },
+            {
+              "p": "However, making a bridge usually means grinding down the supporting teeth, which is important to consider when choosing treatment."
+            }
+          ]
+        },
+        {
+          "title": "Which solution is better?",
+          "blocks": [
+            {
+              "p": "There is no universal answer. The choice depends on several factors:"
+            },
+            {
+              "list": [
+                "the condition of the neighbouring teeth;",
+                "the amount and quality of the jawbone;",
+                "general and oral health;",
+                "the number of missing teeth;",
+                "the patient's financial means;",
+                "individual needs and expectations."
+              ]
+            },
+            {
+              "p": "In some situations an implant may be the best solution, while in others a dental bridge may be the more practical option."
+            }
+          ]
+        },
+        {
+          "title": "How long do implants and bridges last?",
+          "blocks": [
+            {
+              "p": "How long either kind of restoration lasts depends on the quality of the work, oral hygiene, regular check-ups and individual factors."
+            },
+            {
+              "p": "With proper care dental implants can last a very long time, while the life of a bridge also depends on the condition of the supporting teeth."
+            }
+          ]
+        },
+        {
+          "title": "Conclusion",
+          "blocks": [
+            {
+              "p": "Losing a tooth does not have to affect your smile and quality of life for good. Thanks to modern dental methods, the natural look and function of the teeth can be restored."
+            },
+            {
+              "p": "The most important step is a thorough examination and consultation with a dentist, who will suggest the most suitable solution based on your condition."
+            },
+            {
+              "quote": "Make your smile complete again – book a consultation and find out which option is best for you!"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

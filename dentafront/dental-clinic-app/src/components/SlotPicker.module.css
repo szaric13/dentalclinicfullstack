@@ -1,0 +1,204 @@
+.picker {
+  display: grid;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+.week {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.step {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  color: var(--navy);
+  transition: background-color 0.2s;
+}
+
+.step:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .step:hover:not(:disabled) {
+    background: #10365b0f;
+  }
+}
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.35rem;
+  border: 0;
+}
+
+.days label,
+.part label {
+  position: relative;
+}
+
+.days input,
+.part input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.days span {
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+  padding: 0.6rem 0;
+  border-radius: var(--r-s);
+  color: var(--navy);
+  transition: background-color 0.2s;
+}
+
+.days small {
+  color: var(--soft);
+  font-size: 0.75rem;
+}
+
+.days b {
+  font: 600 1.25rem/1.2 var(--display);
+}
+
+.days input:disabled {
+  cursor: default;
+}
+
+.days input:disabled + span {
+  opacity: 0.35;
+}
+
+.days input:checked + span {
+  background: var(--navy);
+  color: #fff;
+}
+
+.days input:checked + span small {
+  color: #ffffffc2;
+}
+
+.days input:focus-visible + span,
+.part input:focus-visible + span {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+
+.times {
+  display: grid;
+  gap: 1.25rem;
+  /* The page should not jump while times of another day are loading. */
+  min-height: 11rem;
+  align-content: start;
+}
+
+.dayTitle {
+  color: var(--navy);
+  font-weight: 500;
+}
+
+.dayTitle span {
+  color: var(--soft);
+  font-weight: 400;
+}
+
+.part {
+  border: 0;
+}
+
+.part legend {
+  margin-bottom: 0.5rem;
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+.part div {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.75rem, 1fr));
+  gap: 0.45rem;
+}
+
+.part span {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #10365b38;
+  color: var(--navy);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  transition: background-color 0.2s;
+}
+
+.part input:checked + span {
+  background: var(--navy);
+  box-shadow: none;
+  color: #fff;
+}
+
+@media (hover: hover) {
+  .days input:not(:disabled):not(:checked):hover + span {
+    background: #10365b0f;
+  }
+
+  .part input:not(:checked):hover + span {
+    background: var(--mist);
+  }
+}
+
+.alternatives {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.alternatives div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.alternatives button {
+  min-height: 2.75rem;
+  padding: 0 1.1rem;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #10365b38;
+  color: var(--navy);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.alternatives button::first-letter {
+  text-transform: uppercase;
+}
+
+@media (hover: hover) {
+  .alternatives button:hover {
+    background: var(--mist);
+  }
+}
+
+@media (max-width: 479px) {
+  .week {
+    gap: 0;
+  }
+
+  .step {
+    width: 2.25rem;
+  }
+
+  .days {
+    gap: 0.15rem;
+  }
+}
