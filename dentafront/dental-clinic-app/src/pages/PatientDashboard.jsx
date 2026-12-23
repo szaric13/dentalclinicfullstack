@@ -123,7 +123,7 @@ export default function PatientDashboard() {
 
     // --- ICS Download ---
     const downloadICS = async (app) => {
-        const { default: ics } = await import("ics")
+        const ics = await import("ics")
         const start = new Date(app.start)
         const end = new Date(app.end)
         const event = {
@@ -148,7 +148,10 @@ export default function PatientDashboard() {
     if (loading) return <PageWrapper title="Moj profil"><div className="flex min-h-[60vh] items-center justify-center">Učitavanje…</div></PageWrapper>
     if (!profile) return <PageWrapper title="Moj profil"><div className="flex min-h-[60vh] items-center justify-center">Nije moguće učitati profil.</div></PageWrapper>
 
-    const nextApp = appointments.find(a => a.status === "SCHEDULED" || a.status === "CONFIRMED")
+    const isActive = (a) => a.status === "SCHEDULED" || a.status === "CONFIRMED"
+    const nextApp = appointments
+        .filter(a => isActive(a) && hoursUntil(a.start) > 0)
+        .sort((a, b) => a.start.localeCompare(b.start))[0]
 
     return (
         <PageWrapper title="Moj profil">
@@ -208,14 +211,16 @@ export default function PatientDashboard() {
                                     <StatusBadge status={app.status} />
                                 </div>
 
-                                {(app.status === "SCHEDULED" || app.status === "CONFIRMED") && (
+                                {isActive(app) && (
                                     <div className="mt-3 flex flex-wrap gap-2">
+                                        {hoursUntil(app.start) >= 24 ? <>
                                         <Button variant="outline" size="sm" onClick={() => setCancelId(app.id)}>
                                             <Trash2 size={14} /> Otkaži
                                         </Button>
                                         <Button variant="outline" size="sm" onClick={() => openReschedule(app)}>
                                             <CalendarRange size={14} /> Pomeri
                                         </Button>
+                                        </> : <p className="w-full text-xs text-muted-foreground">Za izmene manje od 24h pre termina pozovite ordinaciju.</p>}
                                         <Button variant="outline" size="sm" onClick={() => downloadICS(app)}>
                                             <Download size={14} /> Kalendar
                                         </Button>

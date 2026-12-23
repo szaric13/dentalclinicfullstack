@@ -25,12 +25,12 @@ export default function ResetPasswordPage() {
         setLoading(true)
         try {
             if (mode === "email") {
-                await authApi.patientResetEmail({ token, newPassword })
+                await authApi.resetByLink({ token, newPassword })
             } else {
                 await authApi.patientResetPhone({ phone, code, newPassword })
             }
             toast.success("Lozinka uspešno resetovana!")
-            setTimeout(() => navigate("/login", { replace: true }), 2000)
+            navigate("/login", { replace: true })
         } catch (err) {
             toast.error(apiError(err, "Reset lozinke nije uspeo"))
         } finally {
@@ -93,7 +93,8 @@ export default function ResetPasswordPage() {
                         value={newPassword}
                         onChange={e => setNewPassword(e.target.value)}
                         required
-                        placeholder="Min 6 karaktera"
+                        minLength={8}
+                        placeholder="Najmanje 8 karaktera"
                     />
                     <Button type="submit" className="w-full" loading={loading} size="lg">
                         Resetuj lozinku

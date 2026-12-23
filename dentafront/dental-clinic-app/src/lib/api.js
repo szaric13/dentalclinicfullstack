@@ -1,6 +1,6 @@
 import axios from "axios"
 
-export const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:8080/api"
+export const API_BASE = import.meta.env.VITE_API_BASE_URL || "/api"
 
 export const storage = {
   get accessToken() {
@@ -37,71 +37,59 @@ api.interceptors.request.use((config) => {
   return config
 })
 
-let isRefreshing = false
-let pendingQueue = []
-
-function processQueue(error, token = null) {
-  pendingQueue.forEach((p) => {
-    if (error) p.reject(error)
-    else p.resolve(token)
-  })
-  pendingQueue = []
-}
-
-function handleLogout() {
+function endSession() {
   storage.clear()
   if (window.location.pathname !== "/login") {
     window.location.href = "/login"
   }
 }
 
+let refreshInProgress = null
+
+/**
+ * A refresh token works once, so requests that fail together share one refresh. Another tab may have used the
+ * token first; then its result is already in localStorage and is taken from there.
+ */
+function refreshAccessToken() {
+  refreshInProgress ??= (async () => {
+    const refreshToken = storage.refreshToken
+    const role = (storage.role || "patient").toLowerCase()
+    try {
+      const { data } = await axios.post(`${API_BASE}/auth/${role}/refresh`, { refreshToken })
+      storage.set(data)
+      return data.accessToken
+    } catch (error) {
+      await new Promise((resolve) => setTimeout(resolve, 500))
+      if (storage.refreshToken && storage.refreshToken !== refreshToken) return storage.accessToken
+      throw error
+    }
+  })().finally(() => {
+    refreshInProgress = null
+  })
+  return refreshInProgress
+}
+
 api.interceptors.response.use(
-    (res) => res,
-    async (error) => {
-      const original = error.config
-      const status = error.response?.status
-      const isAuthEndpoint = original?.url?.includes("/auth/")
+  (res) => res,
+  async (error) => {
+    const original = error.config
+    const expired = error.response?.status === 401 && !original.url?.startsWith("/auth/")
+    if (!expired || original._retry) return Promise.reject(error)
 
-      if (status === 401 && !original._retry && !isAuthEndpoint) {
-        const role = (storage.role || "patient").toLowerCase()
-        const refreshToken = storage.refreshToken
-
-        if (!refreshToken) {
-          handleLogout()
-          return Promise.reject(error)
-        }
-
-        if (isRefreshing) {
-          return new Promise((resolve, reject) => {
-            pendingQueue.push({ resolve, reject })
-          })
-              .then((token) => {
-                original.headers.Authorization = `Bearer ${token}`
-                return api(original)
-              })
-              .catch((err) => Promise.reject(err))
-        }
-
-        original._retry = true
-        isRefreshing = true
-
-        try {
-          const { data } = await axios.post(`${API_BASE}/auth/${role}/refresh`, { refreshToken })
-          storage.set({ accessToken: data.accessToken, refreshToken: data.refreshToken })
-          processQueue(null, data.accessToken)
-          original.headers.Authorization = `Bearer ${data.accessToken}`
-          return api(original)
-        } catch (refreshErr) {
-          processQueue(refreshErr, null)
-          handleLogout()
-          return Promise.reject(refreshErr)
-        } finally {
-          isRefreshing = false
-        }
-      }
-
+    original._retry = true
+    if (!storage.refreshToken) {
+      endSession()
       return Promise.reject(error)
     }
+    try {
+      original.headers.Authorization = `Bearer ${await refreshAccessToken()}`
+    } catch (refreshError) {
+      // Only a rejected token ends the session; a network failure does not.
+      if (refreshError.response?.status === 401) endSession()
+      return Promise.reject(refreshError)
+    }
+    return api(original)
+  }
 )
 
 export default api

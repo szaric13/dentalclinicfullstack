@@ -152,7 +152,7 @@ export default function BookAppointment() {
                                 <div className="mb-4 flex items-center justify-between">
                                     <button
                                         onClick={() => {
-                                            const d = new Date(date)
+                                            const d = new Date(date + "T00:00")
                                             d.setDate(d.getDate() - 1)
                                             if (d >= new Date(new Date().toDateString())) setDate(toLocalDateInput(d))
                                         }}
@@ -169,7 +169,7 @@ export default function BookAppointment() {
                                     />
                                     <button
                                         onClick={() => {
-                                            const d = new Date(date)
+                                            const d = new Date(date + "T00:00")
                                             d.setDate(d.getDate() + 1)
                                             setDate(toLocalDateInput(d))
                                         }}

@@ -13,5 +13,6 @@ export default defineConfig({
     host: true,
     port: 3000,
     allowedHosts: true,
+    proxy: { "/api": process.env.API_PROXY_TARGET || "http://localhost:8080" },
   },
 })

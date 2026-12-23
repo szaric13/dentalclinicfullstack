@@ -37,6 +37,9 @@ export default function LoginPage() {
       const to = location.state?.from?.pathname || "/patient/dashboard"
       navigate(to, { replace: true })
     } catch (err) {
+      if (err.response?.data?.code === "PHONE_NOT_VERIFIED") {
+        navigate("/verify-phone", { state: { phone: form.phone } })
+      }
       toast.error(apiError(err, "Pogrešan broj telefona ili lozinka"))
     } finally {
       setLoading(false)

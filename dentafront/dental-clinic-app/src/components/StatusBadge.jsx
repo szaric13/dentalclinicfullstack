@@ -3,6 +3,7 @@ const badgeStyles = {
     CONFIRMED: "bg-success/15 text-success border border-success/40",
     CANCELLED: "bg-destructive/15 text-destructive border border-destructive/40",
     COMPLETED: "bg-secondary text-secondary-foreground border border-border",
+    NO_SHOW: "bg-destructive/15 text-destructive border border-destructive/40",
     default: "bg-secondary text-secondary-foreground border border-border",
 }
 
@@ -11,6 +12,7 @@ const badgeLabels = {
     CONFIRMED: "Potvrđeno",
     CANCELLED: "Otkazano",
     COMPLETED: "Završeno",
+    NO_SHOW: "Nije došao/la",
 }
 
 export function StatusBadge({ status }) {

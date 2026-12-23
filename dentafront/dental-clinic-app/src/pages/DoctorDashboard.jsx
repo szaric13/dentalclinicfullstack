@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { motion } from "framer-motion"
 import {
-    LogOut, CheckCircle, XCircle, Clock, CalendarPlus, Star, UserPlus, ChevronDown, ChevronUp, MessageSquare,
+    LogOut, CheckCircle, XCircle, Clock, CalendarPlus, Star, UserPlus, ChevronDown, ChevronUp, KeyRound, UserX,
 } from "lucide-react"
 import toast from "react-hot-toast"
 import PageWrapper from "../components/PageWrapper"
@@ -12,9 +12,10 @@ import Modal from "../components/Modal"
 import { useAuth } from "../context/AuthContext"
 import { doctorApi, publicApi } from "../lib/services"
 import { formatDateTime, formatTime, apiError } from "../lib/utils"    // <-- ISPRAVLJENO
-import { WORKING_HOURS_RULES } from "../lib/data"                     // <-- ISPRAVLJENO
+import DoctorAvailability from "../components/DoctorAvailability"
+import ChangePassword from "../components/ChangePassword"
 
-const DAYS = ["Ponedeljak", "Utorak", "Sreda", "Četvrtak", "Petak", "Subota"]
+const isPast = (iso) => new Date(iso) <= new Date()
 
 export default function DoctorDashboard() {
     const { user, logout } = useAuth()
@@ -28,11 +29,9 @@ export default function DoctorDashboard() {
 
     // Sections toggle
     const [showHours, setShowHours] = useState(false)
+    const [showPassword, setShowPassword] = useState(false)
     const [showReviews, setShowReviews] = useState(false)
     const [showManual, setShowManual] = useState(false)
-
-    // Working hours
-    const [workingHours, setWorkingHours] = useState([])
 
     // Reviews
     const [reviews, setReviews] = useState([])
@@ -88,6 +87,14 @@ export default function DoctorDashboard() {
         } catch (err) { toast.error(apiError(err)) }
     }
 
+    const handleNoShow = async (id) => {
+        try {
+            await doctorApi.noShow(id)
+            toast.success("Zabeleženo da pacijent nije došao")
+            fetchData()
+        } catch (err) { toast.error(apiError(err)) }
+    }
+
     const handleCancel = async () => {
         if (!cancelId) return
         try {
@@ -110,31 +117,8 @@ export default function DoctorDashboard() {
         } catch (err) { toast.error(apiError(err)) }
     }
 
-    const saveWorkingHours = async (dayData) => {
-        const day = dayData.dayOfWeek
-        const maxEnd = day === 6 ? WORKING_HOURS_RULES.saturday.end : WORKING_HOURS_RULES.weekday.end
-        const minStart = WORKING_HOURS_RULES.weekday.start
-        if (day === 7) { toast.error("Nedeljom se ne radi"); return }
-        if (dayData.startTime && dayData.startTime < minStart) { toast.error(`Početak ne može pre ${minStart}`); return }
-        if (dayData.endTime && dayData.endTime > maxEnd) { toast.error(`Kraj ne može posle ${maxEnd}`); return }
-        if (dayData.startTime && dayData.endTime && dayData.startTime >= dayData.endTime) { toast.error("Početak mora biti pre kraja"); return }
-        try {
-            await doctorApi.workingHours({
-                doctorId: profile.id,
-                dayOfWeek: day,
-                startTime: dayData.startTime || null,
-                endTime: dayData.endTime || null,
-                breakStart: dayData.breakStart || null,
-                breakEnd: dayData.breakEnd || null,
-            })
-            toast.success("Radno vreme sačuvano")
-        } catch (err) { toast.error(apiError(err)) }
-    }
-
     if (loading) return <PageWrapper title="Doktor panel"><div className="flex min-h-[60vh] items-center justify-center">Učitavanje…</div></PageWrapper>
     if (!profile) return null
-
-    const statusLabel = (s) => s === "SCHEDULED" ? "Zakazan" : s === "CONFIRMED" ? "Potvrđen" : s === "CANCELLED" ? "Otkazan" : s
 
     return (
         <PageWrapper title="Doktor panel">
@@ -147,7 +131,7 @@ export default function DoctorDashboard() {
                         </h1>
                         <p className="text-sm text-muted-foreground">{profile.specialization} | {profile.email}</p>
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                         <Button variant="outline" size="sm" onClick={() => setShowHours(!showHours)}>
                             <Clock size={14} /> Radno vreme {showHours ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                         </Button>
@@ -157,34 +141,15 @@ export default function DoctorDashboard() {
                         <Button variant="outline" size="sm" onClick={() => setShowManual(!showManual)}>
                             <UserPlus size={14} /> Dodaj termin
                         </Button>
-                        <Button variant="destructive" size="sm" onClick={logout}><LogOut size={14} /></Button>
+                        <Button variant="outline" size="sm" onClick={() => setShowPassword(!showPassword)}>
+                            <KeyRound size={14} /> Lozinka
+                        </Button>
+                        <Button variant="destructive" size="sm" onClick={logout} aria-label="Odjavi se"><LogOut size={14} /></Button>
                     </div>
                 </div>
 
-                {/* Working Hours */}
-                {showHours && (
-                    <Card className="mb-6">
-                        <h3 className="font-heading text-lg font-semibold mb-3">Radno vreme</h3>
-                        <p className="text-xs text-muted-foreground mb-4">Pon–Pet 08–19h, Sub 08–12h, Ned zatvoreno.</p>
-                        <div className="space-y-3">
-                            {DAYS.map((day, i) => {
-                                const wh = workingHours[i] || { dayOfWeek: i+1, startTime: "", endTime: "", breakStart: "", breakEnd: "" }
-                                return (
-                                    <div key={i} className="flex flex-wrap gap-2 items-end p-3 rounded-xl border border-border bg-background">
-                                        <span className="w-20 text-sm font-semibold">{day}</span>
-                                        <input type="time" className="h-10 rounded-xl border border-input bg-card px-2 text-sm w-28" value={wh.startTime || ""} onChange={e => {
-                                            const copy = [...workingHours]; copy[i] = {...wh, startTime: e.target.value}; setWorkingHours(copy)
-                                        }} />
-                                        <input type="time" className="h-10 rounded-xl border border-input bg-card px-2 text-sm w-28" value={wh.endTime || ""} onChange={e => {
-                                            const copy = [...workingHours]; copy[i] = {...wh, endTime: e.target.value}; setWorkingHours(copy)
-                                        }} />
-                                        <Button size="sm" onClick={() => saveWorkingHours(wh)}>Sačuvaj</Button>
-                                    </div>
-                                )
-                            })}
-                        </div>
-                    </Card>
-                )}
+                {showHours && <DoctorAvailability />}
+                {showPassword && <ChangePassword onDone={logout} />}
 
                 {/* Reviews */}
                 {showReviews && (
@@ -239,7 +204,8 @@ export default function DoctorDashboard() {
                                 <div className="flex flex-wrap items-start justify-between gap-3">
                                     <div>
                                         <h3 className="font-heading font-semibold text-foreground">{app.serviceName}</h3>
-                                        <p className="text-sm text-muted-foreground">Pacijent: {app.patientName}</p>
+                                        <p className="text-sm text-muted-foreground">Pacijent: {app.patientName} · {app.patientPhone}</p>
+                                        {app.patientNotes && <p className="text-sm text-muted-foreground">Napomena: {app.patientNotes}</p>}
                                         <p className="mt-1 text-sm text-muted-foreground flex items-center gap-1">
                                             <Clock size={13} /> {formatDateTime(app.start)} – {formatTime(app.end)}
                                         </p>
@@ -248,10 +214,15 @@ export default function DoctorDashboard() {
                                     <StatusBadge status={app.status} />
                                 </div>
                                 <div className="mt-3 flex gap-2">
-                                    {app.status === "SCHEDULED" && (
+                                    {app.status === "SCHEDULED" && !isPast(app.start) && (
                                         <Button size="sm" onClick={() => handleConfirm(app.id)}><CheckCircle size={14} /> Potvrdi</Button>
                                     )}
-                                    {(app.status === "SCHEDULED" || app.status === "CONFIRMED") && (
+                                    {isPast(app.start) && ["SCHEDULED", "CONFIRMED", "COMPLETED"].includes(app.status) && (
+                                        <Button size="sm" variant="outline" onClick={() => handleNoShow(app.id)}>
+                                            <UserX size={14} /> Nije došao/la
+                                        </Button>
+                                    )}
+                                    {!isPast(app.start) && (app.status === "SCHEDULED" || app.status === "CONFIRMED") && (
                                         <Button size="sm" variant="outline" onClick={() => { setCancelId(app.id); setCancelReason("") }}>
                                             <XCircle size={14} /> Otkaži
                                         </Button>

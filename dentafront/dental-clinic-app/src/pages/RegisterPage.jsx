@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
-import { Eye, EyeOff, ArrowLeft, ShieldCheck } from "lucide-react"
+import { Eye, EyeOff } from "lucide-react"
 import toast from "react-hot-toast"
 import PageWrapper from "../components/PageWrapper"
 import AuthLayout from "../components/AuthLayout"
@@ -10,7 +10,6 @@ import { apiError, isValidPhone, isValidEmail } from "../lib/utils"
 
 export default function RegisterPage() {
   const navigate = useNavigate()
-  const [step, setStep] = useState("form") // form | verify
   const [form, setForm] = useState({
     firstName: "",
     lastName: "",
@@ -23,8 +22,6 @@ export default function RegisterPage() {
   const [showPw, setShowPw] = useState(false)
   const [errors, setErrors] = useState({})
   const [loading, setLoading] = useState(false)
-  const [code, setCode] = useState("")
-  const [resending, setResending] = useState(false)
 
   const onChange = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }))
 
@@ -34,7 +31,7 @@ export default function RegisterPage() {
     if (!form.lastName.trim()) e.lastName = "Obavezno polje"
     if (!isValidPhone(form.phone)) e.phone = "Unesite ispravan broj (9–15 cifara)"
     if (!isValidEmail(form.email)) e.email = "Unesite ispravnu email adresu"
-    if (form.password.length < 6) e.password = "Najmanje 6 karaktera"
+    if (form.password.length < 8) e.password = "Najmanje 8 karaktera"
     setErrors(e)
     return Object.keys(e).length === 0
   }
@@ -56,85 +53,6 @@ export default function RegisterPage() {
     } finally {
       setLoading(false)
     }
-  }
-
-  // Legacy verify step – we keep it as fallback but we now redirect to /verify-phone
-  // We can keep it if you want, but it's redundant.
-  const onVerify = async (e) => {
-    e.preventDefault()
-    if (!code.trim()) return toast.error("Unesite kod iz SMS poruke")
-    setLoading(true)
-    try {
-      await authApi.patientVerify({ phone: form.phone, code: code.trim() })
-      toast.success("Nalog je verifikovan! Možete se prijaviti.")
-      navigate("/login", { replace: true })
-    } catch (err) {
-      toast.error(apiError(err, "Pogrešan ili istekao kod"))
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const onResend = async () => {
-    setResending(true)
-    try {
-      await authApi.patientResend(form.phone)
-      toast.success("Novi kod je poslat")
-    } catch (err) {
-      toast.error(apiError(err, "Slanje koda nije uspelo"))
-    } finally {
-      setResending(false)
-    }
-  }
-
-  // Show verify step if we're in that mode (kept for backward compatibility)
-  if (step === "verify") {
-    return (
-        <PageWrapper title="Verifikacija">
-          <AuthLayout
-              title="Potvrdite broj telefona"
-              subtitle={`Unesite šestocifreni kod koji smo poslali na ${form.phone}.`}
-          >
-            <form onSubmit={onVerify} className="space-y-5">
-              <div className="flex items-center justify-center">
-              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                <ShieldCheck size={28} />
-              </span>
-              </div>
-              <Input
-                  id="code"
-                  label="Verifikacioni kod"
-                  placeholder="123456"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                  inputMode="numeric"
-                  maxLength={6}
-                  className="text-center text-lg tracking-[0.5em]"
-              />
-              <Button type="submit" className="w-full" loading={loading} size="lg">
-                Potvrdi
-              </Button>
-              <div className="flex items-center justify-between text-sm">
-                <button
-                    type="button"
-                    onClick={() => setStep("form")}
-                    className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
-                >
-                  <ArrowLeft size={15} /> Nazad
-                </button>
-                <button
-                    type="button"
-                    onClick={onResend}
-                    disabled={resending}
-                    className="font-semibold text-primary hover:underline disabled:opacity-60"
-                >
-                  {resending ? "Slanje…" : "Pošalji ponovo"}
-                </button>
-              </div>
-            </form>
-          </AuthLayout>
-        </PageWrapper>
-    )
   }
 
   return (
@@ -165,7 +83,7 @@ export default function RegisterPage() {
                   name="password"
                   type={showPw ? "text" : "password"}
                   label="Lozinka"
-                  placeholder="Najmanje 6 karaktera"
+                  placeholder="Najmanje 8 karaktera"
                   value={form.password}
                   onChange={onChange}
                   error={errors.password}

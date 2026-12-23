@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { Eye, EyeOff, Lock, Mail } from "lucide-react"
 import toast from "react-hot-toast"
 import PageWrapper from "../components/PageWrapper"
@@ -70,6 +70,11 @@ export default function DoctorLoginPage() {
                         >
                             {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
                         </button>
+                    </div>
+                    <div className="flex justify-end">
+                        <Link to="/forgot-password?role=doctor" className="text-sm text-primary hover:underline">
+                            Zaboravili ste lozinku?
+                        </Link>
                     </div>
                     <Button type="submit" className="w-full" loading={loading} size="lg">
                         Prijavi se
