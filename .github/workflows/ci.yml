@@ -36,7 +36,7 @@ jobs:
           path: dental-clinic/dental-clinic/target/surefire-reports
 
   frontend:
-    name: Frontend build
+    name: Frontend checks
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -50,6 +50,8 @@ jobs:
           cache: npm
           cache-dependency-path: dentafront/dental-clinic-app/package-lock.json
       - run: npm ci
+      - run: npm run lint
+      - run: npm test
       - run: npm run build
 
   terraform:
@@ -71,10 +73,10 @@ jobs:
       - run: terraform test
 
   image:
-    name: Image and smoke test
+    name: Image and browser tests
     needs: [backend, frontend]
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - run: docker compose up --build --wait --wait-timeout 300 postgres mailpit app
@@ -84,5 +86,21 @@ jobs:
           curl -fsS http://localhost:8080/ | grep -q '<div id="root">'
           curl -fsS http://localhost:8080/api/auth/doctor/login -H 'Content-Type: application/json' \
             -d '{"email":"doktor@demo.local","password":"demo-lozinka"}' | grep -q accessToken
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: dentafront/dental-clinic-app/package-lock.json
+      - name: Use the site in a browser
+        working-directory: dentafront/dental-clinic-app
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-tests
+          path: dentafront/dental-clinic-app/playwright-report
       - if: failure()
         run: docker compose logs
