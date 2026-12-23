@@ -1,247 +1,169 @@
-# 🦷 Dental Clinic Management System
+# Dental Clinic Management Platform
 
-A full-stack web application developed to streamline dental clinic operations, including appointment scheduling, patient management, doctor workflows, and automated communication.
+[![CI](https://github.com/szaric13/dentalclinicfullstack/actions/workflows/ci.yml/badge.svg)](https://github.com/szaric13/dentalclinicfullstack/actions/workflows/ci.yml)
 
-The system provides secure authentication, intelligent appointment scheduling, role-based access control, and notification services for patients, doctors, and administrators.
+Online booking and calendar management for a dental clinic. Patients book, move and cancel appointments; doctors
+manage their hours, absences and appointments; both are notified of every change.
 
-🌐 **Live Demo:** dentalclinicfullstack.onrender.com
+**Backend:** Java 21, Spring Boot 4, Spring Security, JPA/Hibernate, MySQL 8, Flyway ·
+**Frontend:** React 18, Vite, Tailwind CSS (in Serbian) · **Demo:** [dentalclinicfullstack.onrender.com](https://dentalclinicfullstack.onrender.com)
 
----
+## Highlights
 
-# 🚀 Overview
+- **No double-booking, even under concurrency.** Bookings lock the doctor's calendar, and a unique index backs that up.
+  Tests fire simultaneous requests at real MySQL and require exactly one winner. [How and why](docs/adr/0002-double-booking.md)
+- **No lost notifications.** Messages are stored in the transaction that causes them, then sent in the background with
+  retries. [Transactional outbox](docs/adr/0004-notification-outbox.md)
+- **Sessions that resist theft.** Refresh tokens are hashed and single-use; reusing one ends every session of that user.
+  [Sessions](docs/adr/0005-sessions-and-secrets.md)
+- **Boundaries checked by the build.** A modular monolith whose module rules are ArchUnit tests.
+  [Architecture](TARGET_ARCHITECTURE.md)
+- **Upgraded in place.** The project began as a prototype with [serious flaws](CURRENT_STATE.md). Its database is
+  migrated without losing a row. [What was fixed](IMPROVEMENT_PLAN.md)
 
-Dental Clinic Management System is a production-oriented application designed to improve the workflow of a dental clinic by replacing manual scheduling and administration processes with a centralized digital platform.
+## Run it
 
-The application supports multiple user roles:
+You need Docker.
 
-- Patients
-- Doctors
-- Administrators
-
-Each role has dedicated functionality and access permissions.
-
----
-
-# ✨ Key Features
-
-## 🔐 Authentication & Security
-
-- JWT authentication with refresh tokens
-- Role-based access control
-- Separate authentication flows for patients and doctors
-- SMS verification
-- Email verification
-- Password reset via email or SMS
-- Secure password handling
-
----
-
-# 📅 Appointment Management
-
-The system provides an intelligent scheduling solution:
-
-- Real-time appointment booking
-- Automatic available slot calculation
-- Working hours management
-- Break time support
-- Holiday scheduling
-- Appointment rescheduling
-- Appointment cancellation
-- 24-hour cancellation policy
-- Alternative appointment suggestions
-
----
-
-# 👨‍⚕️ Doctor Portal
-
-Doctors can manage their daily workflow:
-
-- View and manage appointments
-- Configure availability
-- Manage patient interactions
-- Receive patient reviews
-- Track average ratings
-
----
-
-# 🛠️ Administration
-
-Administrators can manage:
-
-- Doctors
-- Dental services
-- Clinic holidays
-- Appointment statistics
-- Revenue statistics dashboard
-
----
-
-# 📩 Notifications
-
-The system provides automated communication:
-
-- Booking confirmations
-- Appointment confirmations
-- Cancellation notifications
-- SMS delivery
-- Email delivery
-
-Implemented using:
-
-- Twilio API
-- JavaMailSender
-- Thymeleaf email templates
-
----
-
-# 🧪 Testing
-
-The application includes automated testing for critical functionality.
-
-Covered areas:
-
-- Authentication flows
-- Appointment booking logic
-- Appointment cancellation
-- Reviews
-- Public API endpoints
-
-Testing stack:
-
-- JUnit 5
-- MockMvc
-
-Total:
-
-- 30+ automated integration tests
-
----
-
-# 🏗️ Architecture
-
-The project follows a modern full-stack architecture:
-
-```
-React Frontend
-       |
-       |
-REST API
-       |
-       |
-Spring Boot Backend
-       |
-----------------------
-|        |            |
-MySQL   Services   External APIs
-                 |
-        ----------------
-        |              |
-      Twilio      Email Service
+```bash
+docker compose up --build -d
 ```
 
----
+| | |
+|---|---|
+| Application | http://localhost:8080 |
+| API documentation (Swagger UI) | http://localhost:8080/swagger-ui.html |
+| Emails the application sent | http://localhost:8025 |
+| SMS codes | `docker compose logs app` |
 
-# 🛠️ Tech Stack
+Demo accounts, all with the password `demo-lozinka`:
 
-## Backend
+| Role | Sign in at | With |
+|---|---|---|
+| Patient | `/login` | `0640000001` |
+| Doctor | `/doctor` | `doktor@demo.local` |
+| Doctor and administrator | `/doctor` | `admin@demo.local` |
 
-- Java 21
-- Spring Boot 4
-- Spring Security
-- JWT Authentication
-- Refresh Tokens
-- Spring Data JPA
-- Hibernate
-- MySQL
-- Thymeleaf
-- Twilio API
-- JavaMailSender
+`docker compose down -v` removes everything, including the data.
 
----
+## How it works
 
-## Frontend
+```mermaid
+flowchart LR
+    Browser -->|"HTTPS, JWT"| App
+    subgraph App[Spring Boot application]
+        direction TB
+        Web[Controllers] --> Services --> Outbox[(Outbox)]
+        Job[Dispatcher job] --> Outbox
+    end
+    Services --> DB[(MySQL)]
+    Outbox --- DB
+    Job --> SMTP
+    Job --> Twilio
+```
 
-- React 19
-- Vite
-- React Router
-- Axios
-- React Big Calendar
-- Tailwind CSS
+Two patients request the same slot at once:
 
----
+```mermaid
+sequenceDiagram
+    participant A as Patient A
+    participant B as Patient B
+    participant S as AppointmentService
+    participant D as MySQL
+    A->>S: book 09:00
+    B->>S: book 09:00
+    S->>D: A: lock doctor row
+    S->>D: B: lock doctor row (waits)
+    S->>D: A: slot free, insert appointment and notifications, commit
+    S-->>A: 201 Created
+    D-->>S: B: lock acquired
+    S->>D: B: slot is taken
+    S-->>B: 409 SLOT_UNAVAILABLE
+```
 
-## Testing
+An appointment moves through these states, and every change is recorded in its history:
 
-- JUnit 5
-- MockMvc
-- Integration Testing
+```mermaid
+stateDiagram-v2
+    [*] --> SCHEDULED: booked by patient
+    [*] --> CONFIRMED: booked by doctor
+    SCHEDULED --> CONFIRMED: doctor confirms
+    CONFIRMED --> SCHEDULED: moved
+    SCHEDULED --> CANCELLED
+    CONFIRMED --> CANCELLED
+    SCHEDULED --> COMPLETED: time passed
+    CONFIRMED --> COMPLETED: time passed
+    SCHEDULED --> NO_SHOW
+    CONFIRMED --> NO_SHOW
+    COMPLETED --> NO_SHOW: doctor corrects
+```
 
----
+## API
 
-## DevOps & Deployment
+| Paths | Who | What |
+|---|---|---|
+| `/api/public/**`, `GET /api/reviews/doctors/**` | Everyone | Doctors, nurses, services, reviews |
+| `/api/auth/**` | Everyone | Registration, login, refresh, codes, password reset, logout |
+| `/api/patient/**` | Patients | Profile, free slots, own appointments |
+| `/api/doctor/**` | Doctors, administrators | Calendar, working hours, time off |
+| `/api/admin/**` | Administrators | Doctor accounts, clinic closures, audit log (no screens yet) |
 
-- Docker
-- Multi-stage Docker build
-- GitHub Actions
-- CI/CD Pipeline
-- Render Cloud Deployment
+Errors are [problem details](https://www.rfc-editor.org/rfc/rfc9457) with a stable code:
 
----
+```json
+{ "status": 409, "code": "SLOT_UNAVAILABLE", "detail": "Odabrani termin je zauzet ili nije dostupan." }
+```
 
-# 🐳 Docker
+## Develop
 
-The application is containerized using a multi-stage Docker build.
+You need Java 21, Maven, Node 22, and Docker for MySQL and the tests.
 
-The process includes:
+```bash
+docker compose up -d mysql mailpit
+```
 
-1. Building the React frontend
-2. Building the Spring Boot backend
-3. Creating an optimized production image
-4. Running the application in a containerized environment
+```bash
+(set -a && . ./.env.example && NOTIFICATION_LOG_CONTENT=true && cd dental-clinic/dental-clinic && mvn spring-boot:run)
+```
 
----
+Once it has started, add the demo accounts from another terminal:
 
-# ⚙️ CI/CD Pipeline
+```bash
+docker compose exec -T mysql mysql -udental -plocal-only dental_clinic < dev/seed.sql
+```
 
-GitHub Actions automatically:
+```bash
+(cd dentafront/dental-clinic-app && npm ci && npm run dev)
+```
 
-- Builds the application
-- Runs automated tests
-- Verifies changes before deployment
+The frontend runs at http://localhost:3000 and forwards `/api` to port 8080. Run the tests with:
 
-This ensures consistent and reliable delivery.
+```bash
+(cd dental-clinic/dental-clinic && mvn verify)
+```
 
----
+They use [Testcontainers](https://testcontainers.com) with the same MySQL version as production, never your own database.
+CI also builds the image, starts the Compose stack and signs in.
 
-# 📚 Concepts Demonstrated
+## Deploy
 
-- Full-stack application development
-- REST API design
-- Authentication & authorization
-- JWT security
-- Role-based access control
-- Database modeling
-- ORM with Hibernate
-- Automated testing
-- Cloud deployment
-- Containerization
-- CI/CD practices
+The root `Dockerfile` builds one image with backend and frontend. It needs a MySQL 8 database and the variables in
+[.env.example](.env.example); `JWT_SECRET` and `PUBLIC_URL` must be set, and **emails and SMS are not delivered until a
+provider is configured**. For an existing installation, read the [upgrade guide](docs/UPGRADE.md) first.
+[infra/aws](infra/aws) has an optional Terraform configuration, tested against a mocked provider and never applied.
 
----
+## Documentation
 
-# 🔮 Future Improvements
+[Architecture](TARGET_ARCHITECTURE.md) · [Decisions](docs/adr) · [Database](docs/DATABASE.md) ·
+[Upgrade guide](docs/UPGRADE.md) · [Original audit](CURRENT_STATE.md) · [Improvement plan](IMPROVEMENT_PLAN.md)
 
-- Swagger/OpenAPI documentation
-- Redis caching
-- Advanced admin dashboard
-- End-to-end testing
-- Improved monitoring and logging
+## Known limits
 
----
+- Login throttling is per instance ([why](docs/adr/0006-in-memory-throttling.md)).
+- The frontend keeps tokens in `localStorage`; an `HttpOnly` cookie would be safer.
+- Services and nurses are edited in the database; there is no administration for them.
+- No appointment reminders yet, and no metrics beyond health checks.
 
-# 👨‍💻 Author
+## Author
 
 **Strahinja Zarić**
-
-Full Stack Developer  
-Java • Spring Boot • React
