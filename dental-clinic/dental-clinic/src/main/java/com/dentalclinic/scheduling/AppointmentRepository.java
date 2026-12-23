@@ -37,4 +37,19 @@ interface AppointmentRepository extends JpaRepository<Appointment, Long> {
 
     @Query("select a.id from Appointment a where " + ACTIVE + " and a.endDateTime <= :now")
     List<Long> findFinishedIds(LocalDateTime now);
+
+    /**
+     * Whoever booked, moved or confirmed an appointment since the reminder became due has just heard of it, and
+     * whoever was reminded needs no second one. Both are in the history.
+     *
+     * @param since UTC, like everything in the history
+     */
+    @Query("""
+            select a.id from Appointment a
+            where a.status = com.dentalclinic.scheduling.Appointment.AppointmentStatus.CONFIRMED
+            and a.startDateTime >= :from and a.startDateTime < :to and a.patient.email is not null
+            and not exists (select h.id from AppointmentHistoryEntry h
+                            where h.appointmentId = a.id and h.occurredAt >= :since)
+            order by a.startDateTime""")
+    List<Long> findIdsToRemind(LocalDateTime from, LocalDateTime to, LocalDateTime since);
 }

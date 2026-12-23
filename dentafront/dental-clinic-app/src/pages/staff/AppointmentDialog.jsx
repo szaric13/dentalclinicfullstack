@@ -20,6 +20,7 @@ const ACTIONS = {
   CANCELLED: "Otkazan",
   COMPLETED: "Završen",
   NO_SHOW: "Pacijent nije došao",
+  REMINDED: "Poslat podsetnik",
 }
 const ACTORS = { PATIENT: "pacijent", DOCTOR: "doktor", ADMIN: "administrator", SYSTEM: "automatski" }
 

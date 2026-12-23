@@ -1,0 +1,21 @@
+# The free hosting stops the application when nobody visits it. Reminders for tomorrow are due from 10:00 in Belgrade,
+# so something has to wake it once a day after that. The second visit is for days when GitHub or Render fails.
+name: Wake the application
+
+on:
+  schedule:
+    - cron: "17 9 * * *"
+    - cron: "43 13 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Wait until it is ready
+        run: >
+          curl -fsS --retry 10 --retry-delay 15 --retry-all-errors --max-time 90
+          https://dentalclinicfullstack.onrender.com/actuator/health/readiness

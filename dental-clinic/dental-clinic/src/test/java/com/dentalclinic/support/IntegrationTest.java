@@ -25,6 +25,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 @SpringBootTest(properties = { // background jobs run only when a test calls them
         "notification.email.provider=smtp", // the mail server is a mock
         "clinic.scheduling.completion-initial-delay=1d",
+        "clinic.scheduling.reminder-initial-delay=1d",
         "notification.initial-delay=1d",
         "notification.cleanup-initial-delay=1d"})
 @AutoConfigureMockMvc

@@ -81,11 +81,15 @@ class Notification {
         return n;
     }
 
+    Notification uselessAfter(LocalDateTime expiry) {
+        expiresAt = expiry;
+        return this;
+    }
+
     /** Contains a code or a link that gives access to an account. */
     Notification sensitiveUntil(LocalDateTime expiry) {
         sensitive = true;
-        expiresAt = expiry;
-        return this;
+        return uselessAfter(expiry);
     }
 
     /** Written by a visitor of the site: the clinic answers them directly and nothing is kept once it is delivered. */

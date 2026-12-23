@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
-/** One change of an appointment. Rows are only ever added. */
+/** One change of an appointment, or a reminder of it. Rows are only ever added. */
 @Entity
 @Table(name = "appointment_history")
 @Getter
@@ -19,7 +19,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 class AppointmentHistoryEntry {
 
-    enum Action { BOOKED, CONFIRMED, RESCHEDULED, CANCELLED, COMPLETED, NO_SHOW }
+    enum Action { BOOKED, CONFIRMED, RESCHEDULED, CANCELLED, COMPLETED, NO_SHOW, REMINDED }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

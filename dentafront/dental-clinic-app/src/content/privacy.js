@@ -32,7 +32,7 @@ export const PRIVACY = {
       {
         title: "Zašto i na osnovu čega",
         blocks: [
-          { p: "Podatke iz naloga i termina koristimo da bismo zakazali i obavili pregled ili lečenje i obavestili Vas o terminu. Osnov je usluga koju ste zatražili." },
+          { p: "Podatke iz naloga i termina koristimo da bismo zakazali i obavili pregled ili lečenje, obavestili Vas o terminu i podsetili Vas na njega dan ranije. Osnov je usluga koju ste zatražili." },
           { p: "Podatke o zdravlju, u napomeni ili u poruci, koristi samo ordinacija, radi pripreme pregleda i odgovora. Upišite samo ono što je za to potrebno." },
           { p: "Poruke iz kontakt forme obrađujemo na osnovu Vaše izričite saglasnosti, koju dajete označavanjem polja ispod forme." },
           { p: "Podatke ne koristimo za reklamu i ne prodajemo ih." },
@@ -117,7 +117,7 @@ export const PRIVACY = {
       {
         title: "Why, and on what basis",
         blocks: [
-          { p: "We use account and appointment details to book and carry out your examination or treatment and to notify you about it. The basis is the service you requested." },
+          { p: "We use account and appointment details to book and carry out your examination or treatment, to notify you about it and to remind you the day before. The basis is the service you requested." },
           { p: "Health information, in a note or a message, is used only by the practice, to prepare for the examination and to reply. Please include only what is needed for that." },
           { p: "We process contact form messages on the basis of your explicit consent, which you give by ticking the box below the form." },
           { p: "We do not use your details for advertising and we do not sell them." },

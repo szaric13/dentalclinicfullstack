@@ -49,7 +49,9 @@ On a host that allows SMTP, `EMAIL_PROVIDER=smtp` with `MAIL_HOST`, `MAIL_USERNA
 ## Limits of the free plans
 
 - Render stops the service after 15 minutes without requests. The next visitor waits for the start, and queued messages
-  are sent only then.
+  are sent only then. [`wake.yml`](../.github/workflows/wake.yml) visits the site every day after 10:00, so that
+  [reminders](adr/0011-reminders.md) go out. GitHub switches such workflows off when a public repository has had no
+  commits for 60 days, and sends an email about it; they are switched on again under *Actions*.
 - Neon keeps six hours of history for restoring. Take your own backups with `pg_dump`.
 
 ## Changes for clients of the first version

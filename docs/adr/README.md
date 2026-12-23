@@ -12,3 +12,4 @@
 | [0008](0008-postgresql.md) | PostgreSQL instead of MySQL |
 | [0009](0009-frontend.md) | Frontend in the design of the clinic's site, without a UI library |
 | [0010](0010-accounts-by-email.md) | Accounts are confirmed by email instead of SMS |
+| [0011](0011-reminders.md) | Reminders on the day before, decided from the history |

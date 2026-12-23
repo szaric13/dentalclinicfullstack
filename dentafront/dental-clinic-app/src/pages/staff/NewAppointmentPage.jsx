@@ -158,7 +158,7 @@ function AppointmentForm({ services }) {
           <TextField
             label="Email"
             type="email"
-            hint="Na njega stižu obaveštenja o terminu, a pacijent preko njega može i da otvori nalog na sajtu."
+            hint="Na njega stižu obaveštenja o terminu i podsetnik dan ranije, a pacijent preko njega može i da otvori nalog na sajtu."
             autoComplete="off"
             maxLength={255}
             optional

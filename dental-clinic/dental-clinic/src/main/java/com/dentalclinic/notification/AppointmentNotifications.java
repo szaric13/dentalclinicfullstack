@@ -2,6 +2,7 @@ package com.dentalclinic.notification;
 
 import com.dentalclinic.scheduling.AppointmentEvent;
 import com.dentalclinic.scheduling.AppointmentEvent.Party;
+import com.dentalclinic.shared.time.ClinicClock;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
@@ -10,20 +11,26 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 
 /**
  * Queues messages in the transaction that changed the appointment: they exist exactly when the change does.
  * Whoever made the change already knows, so the other side is told; a patient's booking is acknowledged to both.
+ * A reminder is queued together with the record that it was sent.
  */
 @Component
 @RequiredArgsConstructor
 class AppointmentNotifications {
 
     private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("dd.MM.yyyy. 'u' HH:mm");
+    /** Cancelling on the site ends 24 hours before the start, about when a reminder arrives. */
+    private static final String CONTACT =
+            "Ako ne možete da dođete, molimo vas da nam javite na +381 60 5010 520.\nAdresa: Njegoševa 2a, Požega.";
 
     private final NotificationRepository notifications;
     private final Clock clock;
+    private final ClinicClock clinicClock;
 
     @EventListener
     @Transactional(propagation = Propagation.MANDATORY)
@@ -63,6 +70,10 @@ class AppointmentNotifications {
                             + " Možete zakazati novi na sajtu ili telefonom.");
                 }
             }
+            case REMINDER -> notifications.save(email(e.patient(), "Podsetnik za termin",
+                    "Podsećamo vas na termin kod " + doctor + ", " + when + " (" + e.serviceName() + ").\n\n"
+                            + CONTACT, LocalDateTime.now(clock))
+                    .uselessAfter(LocalDateTime.ofInstant(clinicClock.toInstant(e.start()), ZoneOffset.UTC)));
         }
     }
 
@@ -78,10 +89,14 @@ class AppointmentNotifications {
     private void enqueue(Party to, String subject, String text) {
         LocalDateTime now = LocalDateTime.now(clock);
         if (to.email() != null && !to.email().isBlank()) {
-            notifications.save(Notification.email(to.email(), subject + " – Ordinacija dr Zarić",
-                    "Poštovani " + to.name() + ",\n\n" + text + "\n\nOrdinacija dr Zarić", now));
+            notifications.save(email(to, subject, text, now));
         } else if (to.phone() != null && !to.phone().isBlank()) {
             notifications.save(Notification.sms(to.phone(), "Ordinacija dr Zarić: " + text, now));
         }
+    }
+
+    private static Notification email(Party to, String subject, String text, LocalDateTime now) {
+        return Notification.email(to.email(), subject + " – Ordinacija dr Zarić",
+                "Poštovani " + to.name() + ",\n\n" + text + "\n\nOrdinacija dr Zarić", now);
     }
 }

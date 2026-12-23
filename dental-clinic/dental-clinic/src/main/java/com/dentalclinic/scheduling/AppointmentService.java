@@ -19,8 +19,12 @@ import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -34,6 +38,9 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class AppointmentService {
+
+    /** Later than this before the start, a reminder is of no use. */
+    private static final Duration LATEST_REMINDER = Duration.ofHours(2);
 
     private final AppointmentRepository appointments;
     private final AppointmentHistoryRepository history;
@@ -122,6 +129,34 @@ public class AppointmentService {
         if (from.isActive() && !appointment.getEndDateTime().isAfter(clock.now())) {
             appointment.complete();
             record(appointment, Action.COMPLETED, from, null, null);
+        }
+    }
+
+    /**
+     * Confirmed appointments of tomorrow, once the time for reminders has come, and what is left of today: the
+     * application may not have been running yesterday. Only patients with an email address, because SMS is paid for.
+     */
+    @Transactional(readOnly = true)
+    List<Long> findIdsToRemind() {
+        LocalDateTime now = clock.now();
+        List<Long> ids = new ArrayList<>();
+        for (LocalDate day = clock.today(); !day.isAfter(clock.today().plusDays(1)); day = day.plusDays(1)) {
+            LocalDateTime due = day.minusDays(1).atTime(policy.reminderTime());
+            LocalDateTime from = Collections.max(List.of(day.atStartOfDay(), now.plus(LATEST_REMINDER)));
+            if (!now.isBefore(due)) {
+                ids.addAll(appointments.findIdsToRemind(from, day.plusDays(1).atStartOfDay(), utc(clock.toInstant(due))));
+            }
+        }
+        return ids;
+    }
+
+    /** Called by the background job. Does nothing if the appointment was changed since the job selected it. */
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    void remindIfDue(Long appointmentId) {
+        Appointment appointment = lock(appointmentId);
+        if (findIdsToRemind().contains(appointmentId)) {
+            record(appointment, Action.REMINDED, appointment.getStatus(), null, null);
+            publish(AppointmentEvent.Type.REMINDER, appointment, null, null);
         }
     }
 
@@ -223,12 +258,17 @@ public class AppointmentService {
                 .previousStart(previousStart).start(a.getStartDateTime())
                 .actorRole(user == null ? "SYSTEM" : user.role().name()).actorId(user == null ? null : user.id())
                 .reason(action == Action.CANCELLED ? a.getCancellationReason() : null)
-                .occurredAt(LocalDateTime.ofInstant(clock.instant(), ZoneOffset.UTC)).build());
+                .occurredAt(utc(clock.instant())).build());
     }
 
     private void publish(AppointmentEvent.Type type, Appointment a, LocalDateTime previousStart,
                          AuthenticatedUser user) {
-        events.publishEvent(AppointmentEvent.of(type, a, previousStart, user.role() == Role.PATIENT));
+        events.publishEvent(AppointmentEvent.of(type, a, previousStart,
+                user != null && user.role() == Role.PATIENT));
+    }
+
+    private static LocalDateTime utc(Instant instant) {
+        return LocalDateTime.ofInstant(instant, ZoneOffset.UTC);
     }
 
     private static BusinessException notFound() {
