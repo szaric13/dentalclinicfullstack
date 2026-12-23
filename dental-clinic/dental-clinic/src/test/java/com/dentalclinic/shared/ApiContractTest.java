@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -67,6 +68,22 @@ class ApiContractTest extends IntegrationTest {
         }
         mvc.perform(get("/assets/missing.js")).andExpect(status().isNotFound());
         mvc.perform(get("/")).andExpect(forwardedUrl("index.html"));
+    }
+
+    @Test
+    void hashedFilesAreCachedForGoodButPagesAreNot() throws Exception {
+        mvc.perform(get("/assets/app-1a2b3c.js")).andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", containsString("immutable")));
+        mvc.perform(get("/usluge")).andExpect(header().string("Cache-Control", containsString("no-store")));
+    }
+
+    @Test
+    void contactFormIsSwitchedOffWithoutAnEmailProvider() throws Exception {
+        mvc.perform(get("/api/public/contact")).andExpect(jsonPath("$.available").value(false));
+        mvc.perform(json(post("/api/public/contact"), """
+                {"name":"Mira","email":"mira@test.local","message":"Zdravo","consent":true}"""))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.code").value("CONTACT_UNAVAILABLE"));
     }
 
     @Test

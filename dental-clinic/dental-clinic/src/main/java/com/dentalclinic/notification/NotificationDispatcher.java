@@ -51,7 +51,7 @@ class NotificationDispatcher {
             return;
         }
         try {
-            senders.get(n.getChannel()).send(n.getRecipient(), n.getSubject(), n.getBody());
+            senders.get(n.getChannel()).send(n);
         } catch (RuntimeException e) {
             queue.markAttemptFailed(n.getId(), e.getClass().getSimpleName() + ": " + e.getMessage());
             return;

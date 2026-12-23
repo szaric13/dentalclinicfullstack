@@ -13,7 +13,7 @@ The demo runs on [Render](https://render.com) (Docker web service from the root 
    | `JWT_SECRET` (at least 32 bytes) | Users are signed out of their access token at every restart |
    | `PUBLIC_URL` | Links in emails point to Render's URL, or to localhost elsewhere |
    | `ADMIN_EMAIL` | The doctor with this address does not become administrator |
-   | `EMAIL_PROVIDER=smtp` and `MAIL_*` | No email is delivered |
+   | `EMAIL_PROVIDER=smtp` and `MAIL_*` | No email is delivered, and the site shows no contact form |
    | `SMS_PROVIDER=twilio` and `TWILIO_*` | No code is delivered, so **new patients cannot register** |
 
    Do not set `SPRING_JPA_HIBERNATE_DDL_AUTO`: Flyway owns the schema.

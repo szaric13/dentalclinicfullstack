@@ -7,5 +7,5 @@ interface MessageSender {
 
     Channel channel();
 
-    void send(String recipient, String subject, String body);
+    void send(Notification message);
 }

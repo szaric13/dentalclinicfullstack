@@ -30,6 +30,10 @@ class Notification {
     @Column(nullable = false)
     private String recipient;
 
+    /** Where an answer to an email should go, if not to its sender. */
+    @Column(name = "reply_to")
+    private String replyTo;
+
     private String subject;
 
     @Column(columnDefinition = "TEXT")
@@ -84,6 +88,13 @@ class Notification {
         return this;
     }
 
+    /** Written by a visitor of the site: the clinic answers them directly and nothing is kept once it is delivered. */
+    Notification onBehalfOf(String visitorEmail) {
+        replyTo = visitorEmail;
+        sensitive = true;
+        return this;
+    }
+
     /** If the process dies while sending, the message becomes due again after the lease. */
     void claim(LocalDateTime now, Duration lease) {
         attempts++;
@@ -109,7 +120,10 @@ class Notification {
     void markFailed(String error) {
         status = Status.FAILED;
         lastError = shorten(error);
-        eraseSecrets();
+        // A code is worthless by now; a visitor's message is not, and can still be delivered by hand.
+        if (expiresAt != null) {
+            eraseSecrets();
+        }
     }
 
     private void eraseSecrets() {

@@ -30,8 +30,8 @@ class TwilioSmsSender implements MessageSender {
     }
 
     @Override
-    public void send(String recipient, String subject, String body) {
-        Message.creator(new PhoneNumber(toInternational(recipient)), from, body).create(client);
+    public void send(Notification sms) {
+        Message.creator(new PhoneNumber(toInternational(sms.getRecipient())), from, sms.getBody()).create(client);
     }
 
     /** Patients enter Serbian numbers as 064...; Twilio only accepts +38164... */

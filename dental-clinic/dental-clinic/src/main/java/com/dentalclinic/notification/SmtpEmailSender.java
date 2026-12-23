@@ -21,12 +21,13 @@ class SmtpEmailSender implements MessageSender {
     }
 
     @Override
-    public void send(String recipient, String subject, String body) {
+    public void send(Notification email) {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom(properties.email().from());
-        message.setTo(recipient);
-        message.setSubject(subject);
-        message.setText(body);
+        message.setTo(email.getRecipient());
+        message.setReplyTo(email.getReplyTo());
+        message.setSubject(email.getSubject());
+        message.setText(email.getBody());
         mailSender.send(message);
     }
 }

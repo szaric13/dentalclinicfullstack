@@ -31,9 +31,10 @@ class LogSenders {
         }
 
         @Override
-        public void send(String recipient, String subject, String body) {
+        public void send(Notification message) {
             if (logContent) {
-                log.info("{} to {}: {}\n{}", channel, recipient, subject == null ? "" : subject, body);
+                log.info("{} to {}: {}\n{}", channel, message.getRecipient(),
+                        message.getSubject() == null ? "" : message.getSubject(), message.getBody());
             }
         }
     }

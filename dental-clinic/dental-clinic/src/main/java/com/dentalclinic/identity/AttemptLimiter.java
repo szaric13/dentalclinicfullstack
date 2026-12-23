@@ -23,7 +23,7 @@ public class AttemptLimiter {
     private final Map<String, Window> windows = new ConcurrentHashMap<>();
     private final Clock clock;
 
-    enum Limit {
+    public enum Limit {
         /** Stops guessing from one place... */
         LOGIN_FROM_ADDRESS(5, Duration.ofMinutes(15)),
         /** ...and from many places, high enough that a stranger cannot easily lock somebody out. */
@@ -32,7 +32,9 @@ public class AttemptLimiter {
         CODE_TO_RECIPIENT(5, Duration.ofHours(1)),
         CODE_FROM_ADDRESS(20, Duration.ofHours(1)),
         /** Guesses of codes and reset tokens across accounts. */
-        GUESS_FROM_ADDRESS(30, Duration.ofMinutes(15));
+        GUESS_FROM_ADDRESS(30, Duration.ofMinutes(15)),
+        /** Messages from the contact form. */
+        MESSAGE_FROM_ADDRESS(5, Duration.ofHours(1));
 
         private final int max;
         private final Duration period;
@@ -61,7 +63,7 @@ public class AttemptLimiter {
     }
 
     /** Counts this attempt and refuses it if there were too many before it. */
-    void require(Limit limit, String key) {
+    public void require(Limit limit, String key) {
         if (isExhausted(limit, key)) {
             throw tooMany();
         }

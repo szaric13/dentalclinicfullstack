@@ -20,7 +20,9 @@ record NotificationProperties(
         @DefaultValue Email email,
         @DefaultValue Twilio twilio) {
 
-    record Email(@DefaultValue("noreply@localhost") String from) {
+    /** @param clinicInbox receives messages from the contact form; without it the form is switched off */
+    record Email(@DefaultValue("log") String provider, @DefaultValue("noreply@localhost") String from,
+                 @DefaultValue("") String clinicInbox) {
     }
 
     record Twilio(@DefaultValue("") String accountSid, @DefaultValue("") String authToken,

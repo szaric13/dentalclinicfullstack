@@ -9,7 +9,7 @@ import lombok.Getter;
 @Getter
 public class BusinessException extends RuntimeException {
 
-    public enum Kind { INVALID, UNAUTHENTICATED, FORBIDDEN, NOT_FOUND, CONFLICT, RATE_LIMITED }
+    public enum Kind { INVALID, UNAUTHENTICATED, FORBIDDEN, NOT_FOUND, CONFLICT, RATE_LIMITED, UNAVAILABLE }
 
     private final Kind kind;
     private final String code;
@@ -42,5 +42,10 @@ public class BusinessException extends RuntimeException {
 
     public static BusinessException rateLimited(String code, String message) {
         return new BusinessException(Kind.RATE_LIMITED, code, message);
+    }
+
+    /** A part of the clinic's setup, such as an email provider, is missing. */
+    public static BusinessException unavailable(String code, String message) {
+        return new BusinessException(Kind.UNAVAILABLE, code, message);
     }
 }
