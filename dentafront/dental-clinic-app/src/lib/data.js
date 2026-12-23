@@ -19,13 +19,13 @@ export const WORKING_HOURS = [
   { day: "Sreda", hours: "08:00 – 19:00" },
   { day: "Četvrtak", hours: "08:00 – 19:00" },
   { day: "Petak", hours: "08:00 – 19:00" },
-  { day: "Subota", hours: "08:00 – 19:00" },
+  { day: "Subota", hours: "08:00 – 12:00" },
   { day: "Nedelja", hours: "Zatvoreno", closed: true },
 ];
 
 export const WORKING_HOURS_RULES = {
   weekday: { start: "08:00", end: "19:00" },
-  saturday: { start: "08:00", end: "19:00" },
+  saturday: { start: "08:00", end: "12:00" },
 };
 
 // SAMO PROTETIKA – dr Zarić radi samo ovo

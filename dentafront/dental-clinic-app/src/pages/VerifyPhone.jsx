@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react"
 import { useNavigate, useLocation, Link } from "react-router-dom"
 import api from "../lib/api"
+import { apiError } from "../lib/utils"
 import PageWrapper from "../components/PageWrapper"
 import { Button, Card, Input } from "../components/ui"
 import toast from "react-hot-toast"
@@ -22,7 +23,7 @@ export default function VerifyPhone() {
             toast.success("Telefon uspešno verifikovan!")
             navigate("/login")
         } catch (err) {
-            toast.error(err.response?.data || "Verifikacija nije uspela.")
+            toast.error(apiError(err, "Verifikacija nije uspela."))
         } finally {
             setLoading(false)
         }
@@ -34,7 +35,7 @@ export default function VerifyPhone() {
             await api.post("/auth/patient/resend-phone", { phone })
             toast.success("Kod je ponovo poslat.")
         } catch (err) {
-            toast.error(err.response?.data || "Nije moguće ponovo poslati kod.")
+            toast.error(apiError(err, "Nije moguće ponovo poslati kod."))
         } finally {
             setResending(false)
         }

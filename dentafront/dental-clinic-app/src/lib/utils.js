@@ -82,7 +82,7 @@ export function slugify(str) {
 export function apiError(err, fallback = "Došlo je do greške. Pokušajte ponovo.") {
   const data = err?.response?.data
   if (typeof data === "string" && data) return data
-  return data?.message || data?.error || err?.message || fallback
+  return data?.detail || data?.message || data?.error || fallback
 }
 
 export function isValidPhone(phone) {

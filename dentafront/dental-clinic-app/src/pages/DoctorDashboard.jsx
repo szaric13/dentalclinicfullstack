@@ -59,15 +59,11 @@ export default function DoctorDashboard() {
             setAppointments(a)
             setServices(s)
         } catch (err) {
-            if (err.response?.status === 403) {
-                logout()
-            } else {
-                toast.error(apiError(err))
-            }
+            toast.error(apiError(err))
         } finally {
             setLoading(false)
         }
-    }, [logout])
+    }, [])
 
     useEffect(() => { fetchData() }, [fetchData])
 

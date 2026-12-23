@@ -219,12 +219,13 @@ export default function PatientDashboard() {
                                         <Button variant="outline" size="sm" onClick={() => downloadICS(app)}>
                                             <Download size={14} /> Kalendar
                                         </Button>
-                                        {app.status === "CONFIRMED" && (
-                                            <Button variant="outline" size="sm" onClick={() => { setReviewId(app.id); setRating(5); setComment("") }}>
-                                                <Star size={14} /> Oceni
-                                            </Button>
-                                        )}
                                     </div>
+                                )}
+
+                                {app.status === "COMPLETED" && (
+                                    <Button className="mt-3" variant="outline" size="sm" onClick={() => { setReviewId(app.id); setRating(5); setComment("") }}>
+                                        <Star size={14} /> Oceni
+                                    </Button>
                                 )}
 
                                 {/* Reschedule form */}

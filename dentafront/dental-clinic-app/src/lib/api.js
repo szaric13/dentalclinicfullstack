@@ -62,7 +62,7 @@ api.interceptors.response.use(
       const status = error.response?.status
       const isAuthEndpoint = original?.url?.includes("/auth/")
 
-      if (status === 403 && !original._retry && !isAuthEndpoint) {
+      if (status === 401 && !original._retry && !isAuthEndpoint) {
         const role = (storage.role || "patient").toLowerCase()
         const refreshToken = storage.refreshToken
 
