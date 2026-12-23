@@ -5,6 +5,8 @@ import com.dentalclinic.support.IntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -74,5 +76,11 @@ class ApiContractTest extends IntegrationTest {
                     .andExpect(jsonPath("$.status").value("UP"))
                     .andExpect(jsonPath("$.components").doesNotExist());
         }
+    }
+
+    @Test
+    void apiDocumentationIsOffUnlessEnabled() throws Exception {
+        // Falls through to the frontend, like any path the server does not know.
+        mvc.perform(get("/v3/api-docs")).andExpect(content().string(not(containsString("\"openapi\""))));
     }
 }

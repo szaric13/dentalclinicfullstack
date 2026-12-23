@@ -35,6 +35,8 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-local-only}
       JWT_SECRET: ${JWT_SECRET:-local-development-secret-do-not-use-anywhere-else}
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
+      # http://localhost:8080/swagger-ui.html
+      API_DOCS_ENABLED: "true"
       EMAIL_PROVIDER: smtp
       MAIL_HOST: mailpit
       MAIL_PORT: 1025
