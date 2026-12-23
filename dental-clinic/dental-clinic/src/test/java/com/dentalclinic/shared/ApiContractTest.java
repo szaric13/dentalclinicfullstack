@@ -66,4 +66,13 @@ class ApiContractTest extends IntegrationTest {
         mvc.perform(get("/assets/missing.js")).andExpect(status().isNotFound());
         mvc.perform(get("/")).andExpect(forwardedUrl("index.html"));
     }
+
+    @Test
+    void healthProbesArePublicAndRevealNoDetails() throws Exception {
+        for (String probe : new String[]{"/actuator/health/liveness", "/actuator/health/readiness"}) {
+            mvc.perform(get(probe)).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.status").value("UP"))
+                    .andExpect(jsonPath("$.components").doesNotExist());
+        }
+    }
 }
