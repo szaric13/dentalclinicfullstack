@@ -3,10 +3,13 @@
 [![CI](https://github.com/szaric13/dentalclinicfullstack/actions/workflows/ci.yml/badge.svg)](https://github.com/szaric13/dentalclinicfullstack/actions/workflows/ci.yml)
 
 Online booking and calendar management for a dental clinic. Patients book, move and cancel appointments; doctors
-manage their hours, absences and appointments; both are notified of every change.
+manage their hours, absences and appointments; both are notified of every change. The site is in Serbian and English
+and carries the design of the clinic it is made for, [drzaric.rs](https://drzaric.rs).
+
+![Home page: a tooth under a dark lens, with the headline and the booking button](docs/images/home.webp)
 
 **Backend:** Java 21, Spring Boot 4, Spring Security, JPA/Hibernate, PostgreSQL 17, Flyway ·
-**Frontend:** React 18, Vite, Tailwind CSS (in Serbian) · **Demo:** [dentalclinicfullstack.onrender.com](https://dentalclinicfullstack.onrender.com)
+**Frontend:** React 18, Vite, CSS Modules, WebGL · **Demo:** [dentalclinicfullstack.onrender.com](https://dentalclinicfullstack.onrender.com)
 
 ## Highlights
 
@@ -18,6 +21,8 @@ manage their hours, absences and appointments; both are notified of every change
   [Sessions](docs/adr/0005-sessions-and-secrets.md)
 - **Boundaries checked by the build.** A modular monolith whose module rules are ArchUnit tests.
   [Architecture](TARGET_ARCHITECTURE.md)
+- **Accessible on every screen.** Browser tests go through booking and the doctor's panel, and check every page against
+  WCAG 2.2 AA with axe, on a desktop and on a phone. [Frontend](docs/adr/0009-frontend.md)
 - **Rebuilt from a prototype.** The project began with [serious flaws](CURRENT_STATE.md), including double bookings and
   public password hashes. [What was fixed](IMPROVEMENT_PLAN.md)
 
@@ -102,11 +107,11 @@ stateDiagram-v2
 
 | Paths | Who | What |
 |---|---|---|
-| `/api/public/**`, `GET /api/reviews/doctors/**` | Everyone | Doctors, nurses, services, reviews |
+| `/api/public/**`, `GET /api/reviews/doctors/**` | Everyone | Doctors, nurses, services, reviews, contact form |
 | `/api/auth/**` | Everyone | Registration, login, refresh, codes, password reset, logout |
 | `/api/patient/**` | Patients | Profile, free slots, own appointments |
 | `/api/doctor/**` | Doctors, administrators | Calendar, working hours, time off |
-| `/api/admin/**` | Administrators | Doctor accounts, clinic closures, audit log (no screens yet) |
+| `/api/admin/**` | Administrators | Doctor accounts, clinic closures, audit log |
 
 Errors are [problem details](https://www.rfc-editor.org/rfc/rfc9457) with a stable code:
 
@@ -136,20 +141,33 @@ docker compose exec -T postgres psql -U dental dental_clinic < dev/seed.sql
 (cd dentafront/dental-clinic-app && npm ci && npm run dev)
 ```
 
-The frontend runs at http://localhost:3000 and forwards `/api` to port 8080. Run the tests with:
+The frontend runs at http://localhost:3000 and forwards `/api` to port 8080. Test the backend with:
 
 ```bash
 (cd dental-clinic/dental-clinic && mvn verify)
 ```
 
-They use [Testcontainers](https://testcontainers.com) with the same PostgreSQL version as production, never your own database.
-CI also builds the image, starts the Compose stack and signs in.
+These tests use [Testcontainers](https://testcontainers.com) with the same PostgreSQL version as production, never your own database.
+Check the frontend with:
+
+```bash
+(cd dentafront/dental-clinic-app && npm run lint && npm test)
+```
+
+The browser tests need the whole stack, started with `docker compose up --build -d`, and a browser, installed once with
+`npx playwright install chromium`:
+
+```bash
+(cd dentafront/dental-clinic-app && npm run test:e2e)
+```
+
+CI runs all of them.
 
 ## Deploy
 
 The root `Dockerfile` builds one image with backend and frontend. It needs a PostgreSQL 17 database, such as a free [Neon](https://neon.com) project, and the variables in
 [.env.example](.env.example); `JWT_SECRET` and `PUBLIC_URL` must be set, and **emails and SMS are not delivered until a
-provider is configured**. The [deployment guide](docs/DEPLOYMENT.md) has the steps.
+provider is configured**, and until then the site has no contact form. The [deployment guide](docs/DEPLOYMENT.md) has the steps.
 [infra/aws](infra/aws) has an optional Terraform configuration, tested against a mocked provider and never applied.
 
 ## Documentation

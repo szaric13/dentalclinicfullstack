@@ -12,7 +12,7 @@ else can be verified without them. **All ten are done.** Finding numbers refer t
 | 5 | **Appointment engine**: slots, locking, lifecycle, reschedule, history, time zone, time off | C3 C4 H1–H4 M4 M5 | Concurrent booking test yields exactly one winner | `ConcurrentBookingTest`, `BookingTest`, `AppointmentLifecycleTest`, `SlotCalculatorTest` |
 | 6 | Identity: JWT config, token rotation, codes, throttling, roles, audit | C5–C7 H6–H12 | Role matrix and abuse tests pass | `SessionTest`, `PasswordTest`, `RegistrationTest`, `AdministrationTest` |
 | 7 | Notifications: outbox, retry, providers | M9 | Provider outage loses no message | `NotificationDeliveryTest`, `TwilioSmsSenderTest` |
-| 8 | Frontend aligned with the API | M6 M7 M11 | Build passes and main flows work in a browser | Checked with a one-off browser script; no automated frontend tests yet |
+| 8 | Frontend aligned with the API | M6 M7 M11 | Build passes and main flows work in a browser | Checked with a one-off browser script; automated browser tests came with the [new frontend](docs/adr/0009-frontend.md) |
 | 9 | Compose, health checks, CI, Terraform (never applied) | M2 | Compose stack is healthy; Terraform validates | CI smoke test; `terraform test` with a mocked provider |
 | 10 | README, diagrams, API docs, ADRs, deployment guide | — | Setup works from the README | [README](README.md), [decisions](docs/adr) |
 

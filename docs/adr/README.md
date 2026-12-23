@@ -10,3 +10,4 @@
 | [0006](0006-in-memory-throttling.md) | Login throttling in memory |
 | [0007](0007-flyway-on-existing-data.md) | Introducing Flyway on a database with real data (superseded by 8) |
 | [0008](0008-postgresql.md) | PostgreSQL instead of MySQL |
+| [0009](0009-frontend.md) | Frontend in the design of the clinic's site, without a UI library |
