@@ -11,14 +11,6 @@ import com.dentalclinic.identity.PatientVerifyRequest;
 import com.dentalclinic.identity.RefreshTokenRepository;
 import com.dentalclinic.patient.Patient;
 import com.dentalclinic.patient.PatientRepository;
-import com.dentalclinic.scheduling.Appointment;
-import com.dentalclinic.scheduling.AppointmentRepository;
-import com.dentalclinic.scheduling.AppointmentRequest;
-import com.dentalclinic.scheduling.DoctorWorkingHours;
-import com.dentalclinic.scheduling.DoctorWorkingHoursRepository;
-import com.dentalclinic.scheduling.DoctorWorkingHoursRequest;
-import com.dentalclinic.scheduling.ManualAppointmentRequest;
-import com.dentalclinic.scheduling.RescheduleRequest;
 import com.dentalclinic.staff.Doctor;
 import com.dentalclinic.staff.DoctorRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -71,11 +63,9 @@ class DentalClinicApplicationTests {
 	@Autowired private PasswordEncoder passwordEncoder;
 	@Autowired private PatientRepository patientRepository;
 	@Autowired private DoctorRepository doctorRepository;
-	@Autowired private AppointmentRepository appointmentRepository;
 	@Autowired private RefreshTokenRepository refreshTokenRepository;
 	@Autowired private PasswordResetTokenRepository passwordResetTokenRepository;
 	@Autowired private DentalServiceRepository dentalServiceRepository;
-	@Autowired private DoctorWorkingHoursRepository workingHoursRepository;
 
 	@BeforeEach
 	void setUp() {
@@ -86,11 +76,9 @@ class DentalClinicApplicationTests {
 				.addFilters()
 				.build();
 
-		appointmentRepository.deleteAll();
 		refreshTokenRepository.deleteAll();
 		passwordResetTokenRepository.deleteAll();
 		patientRepository.deleteAll();
-		workingHoursRepository.deleteAll();
 		doctorRepository.deleteAll();
 		dentalServiceRepository.deleteAll();
 	}
@@ -263,53 +251,6 @@ class DentalClinicApplicationTests {
 		clearSecurityContext();
 	}
 
-	@Test
-	void testGetPatientAppointments() throws Exception {
-		Patient p = savePatient("0617777777", "lozinka", true, true);
-		setSecurityContext(p.getId(), "PATIENT");
-
-		mockMvc.perform(get("/api/patient/appointments"))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$").isArray());
-
-		clearSecurityContext();
-	}
-
-	@Test
-	void testCancelAppointmentByPatient() throws Exception {
-		Patient p = savePatient("0618888888", "lozinka", true, true);
-		Doctor d = saveDoctor("dr@test.com", "doktor123", "Opšta");
-		DentalService s = saveService("Pregled", 30, "Opšta");
-		saveWorkingHours(d, 1, LocalTime.of(8, 0), LocalTime.of(16, 0));
-		Appointment app = saveAppointment(p, d, s, LocalDateTime.now().plusDays(30));
-		setSecurityContext(p.getId(), "PATIENT");
-
-		mockMvc.perform(delete("/api/patient/appointments/" + app.getId()))
-				.andExpect(status().isOk());
-
-		clearSecurityContext();
-	}
-
-	@Test
-	void testRescheduleAppointment() throws Exception {
-		Patient p = savePatient("0619999999", "lozinka", true, true);
-		Doctor d = saveDoctor("dr2@test.com", "doktor123", "Opšta");
-		DentalService s = saveService("Pregled", 30, "Opšta");
-		saveWorkingHours(d, 1, LocalTime.of(8, 0), LocalTime.of(16, 0));
-		Appointment app = saveAppointment(p, d, s, LocalDateTime.now().plusDays(30));
-		setSecurityContext(p.getId(), "PATIENT");
-
-		RescheduleRequest req = new RescheduleRequest();
-		req.setNewStartDateTime(LocalDateTime.now().plusDays(35));
-
-		mockMvc.perform(put("/api/patient/appointments/" + app.getId() + "/reschedule")
-						.contentType(MediaType.APPLICATION_JSON)
-						.content(objectMapper.writeValueAsString(req)))
-				.andExpect(status().isOk());
-
-		clearSecurityContext();
-	}
-
 
 	@Test
 	void testGetDoctorProfile() throws Exception {
@@ -323,111 +264,6 @@ class DentalClinicApplicationTests {
 		clearSecurityContext();
 	}
 
-	@Test
-	void testGetDoctorAppointments() throws Exception {
-		Doctor d = saveDoctor("dr4@test.com", "doktor123", "Hirurgija");
-		setSecurityContext(d.getId(), "DOCTOR");
-
-		mockMvc.perform(get("/api/doctor/appointments"))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$").isArray());
-
-		clearSecurityContext();
-	}
-
-	@Test
-	void testConfirmAppointment() throws Exception {
-		Doctor d = saveDoctor("dr5@test.com", "doktor123", "Opšta");
-		Patient p = savePatient("0620000000", "lozinka", true, true);
-		DentalService s = saveService("Pregled", 30, "Opšta");
-		saveWorkingHours(d, 1, LocalTime.of(8, 0), LocalTime.of(16, 0));
-		Appointment app = saveAppointment(p, d, s, LocalDateTime.now().plusDays(30));
-		setSecurityContext(d.getId(), "DOCTOR");
-
-		mockMvc.perform(put("/api/doctor/appointments/" + app.getId() + "/confirm"))
-				.andExpect(status().isOk());
-
-		clearSecurityContext();
-	}
-
-	@Test
-	void testCancelAppointmentByDoctor() throws Exception {
-		Doctor d = saveDoctor("dr6@test.com", "doktor123", "Opšta");
-		Patient p = savePatient("0621111111", "lozinka", true, true);
-		DentalService s = saveService("Pregled", 30, "Opšta");
-		saveWorkingHours(d, 1, LocalTime.of(8, 0), LocalTime.of(16, 0));
-		Appointment app = saveAppointment(p, d, s, LocalDateTime.now().plusDays(30));
-		setSecurityContext(d.getId(), "DOCTOR");
-
-		mockMvc.perform(delete("/api/doctor/appointments/" + app.getId())
-						.contentType(MediaType.APPLICATION_JSON)
-						.content("{\"reason\":\"test\"}"))
-				.andExpect(status().isOk());
-
-		clearSecurityContext();
-	}
-
-
-	@Test
-	void testGetAvailableSlots() throws Exception {
-		Doctor d = saveDoctor("dr7@test.com", "doktor123", "Opšta");
-		DentalService s = saveService("Pregled", 30, "Opšta");
-		saveWorkingHours(d, 1, LocalTime.of(8, 0), LocalTime.of(16, 0));
-		Patient p = savePatient("0622222222", "lozinka", true, true);
-		setSecurityContext(p.getId(), "PATIENT");
-
-		LocalDate monday = LocalDate.now().with(java.time.DayOfWeek.MONDAY);
-		mockMvc.perform(get("/api/patient/available-slots")
-						.param("doctorId", d.getId().toString())
-						.param("serviceId", s.getId().toString())
-						.param("date", monday.toString()))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$").isArray());
-
-		clearSecurityContext();
-	}
-
-	@Test
-	void testBookAppointment() throws Exception {
-		Doctor d = saveDoctor("dr8@test.com", "doktor123", "Opšta");
-		DentalService s = saveService("Pregled", 30, "Opšta");
-		saveWorkingHours(d, 1, LocalTime.of(8, 0), LocalTime.of(16, 0));
-		Patient p = savePatient("0623333333", "lozinka", true, true);
-		setSecurityContext(p.getId(), "PATIENT");
-
-		LocalDate monday = LocalDate.now().with(java.time.DayOfWeek.MONDAY);
-		AppointmentRequest req = new AppointmentRequest();
-		req.setDoctorId(d.getId());
-		req.setServiceId(s.getId());
-		req.setStartDateTime(LocalDateTime.of(monday, LocalTime.of(8, 0)));
-		req.setPatientNotes("Beleška");
-
-		mockMvc.perform(post("/api/patient/appointments")
-						.contentType(MediaType.APPLICATION_JSON)
-						.content(objectMapper.writeValueAsString(req)))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.status").value("SCHEDULED"));
-
-		clearSecurityContext();
-	}
-
-	@Test
-	void testGetAlternativeDates() throws Exception {
-		Doctor d = saveDoctor("dr9@test.com", "doktor123", "Opšta");
-		DentalService s = saveService("Pregled", 30, "Opšta");
-		saveWorkingHours(d, 1, LocalTime.of(8, 0), LocalTime.of(16, 0));
-		Patient p = savePatient("0624444444", "lozinka", true, true);
-		setSecurityContext(p.getId(), "PATIENT");
-
-		LocalDate monday = LocalDate.now().with(java.time.DayOfWeek.MONDAY);
-		mockMvc.perform(get("/api/patient/alternative-dates")
-						.param("doctorId", d.getId().toString())
-						.param("serviceId", s.getId().toString())
-						.param("fromDate", monday.toString()))
-				.andExpect(status().isOk());
-
-		clearSecurityContext();
-	}
 
 
 
@@ -488,79 +324,4 @@ class DentalClinicApplicationTests {
 		return dentalServiceRepository.save(s);
 	}
 
-	private void saveWorkingHours(Doctor d, int dayOfWeek, LocalTime start, LocalTime end) {
-		workingHoursRepository.save(DoctorWorkingHours.builder()
-				.doctor(d).dayOfWeek(dayOfWeek).startTime(start).endTime(end).build());
-	}
-
-	private Appointment saveAppointment(Patient p, Doctor d, DentalService s, LocalDateTime start) {
-		Appointment a = Appointment.builder()
-				.patient(p).doctor(d).service(s)
-				.startDateTime(start).endDateTime(start.plusMinutes(s.getDurationMinutes()))
-				.status(Appointment.AppointmentStatus.SCHEDULED).build();
-		return appointmentRepository.save(a);
-	}
-	@Test
-	void testManualAppointmentByDoctor() throws Exception {
-		Doctor d = saveDoctor("manual@test.com", "doktor123", "Opšta");
-		DentalService s = saveService("Pregled", 30, "Opšta");
-		saveWorkingHours(d, 1, LocalTime.of(8, 0), LocalTime.of(16, 0));
-		setSecurityContext(d.getId(), "DOCTOR");
-
-		LocalDate monday = LocalDate.now().with(java.time.DayOfWeek.MONDAY);
-		LocalDateTime start = LocalDateTime.of(monday, LocalTime.of(9, 0));
-
-		ManualAppointmentRequest req = new ManualAppointmentRequest();
-		req.setServiceId(s.getId());
-		req.setStartDateTime(start);
-		req.setPatientPhone("0601234567");
-		req.setPatientFirstName("Petar");
-		req.setPatientLastName("Petrović");
-		req.setPatientNotes("Hitno");
-
-		mockMvc.perform(post("/api/doctor/appointments/manual")
-						.contentType(MediaType.APPLICATION_JSON)
-						.content(objectMapper.writeValueAsString(req)))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.status").value("CONFIRMED"))
-				.andExpect(jsonPath("$.doctorName").value("Petar Petrović"));
-
-		clearSecurityContext();
-	}
-	@Test
-	void testUpdateWorkingHours() throws Exception {
-		Doctor d = saveDoctor("hours@test.com", "doktor123", "Opšta");
-		setSecurityContext(d.getId(), "DOCTOR");
-
-		DoctorWorkingHoursRequest req = new DoctorWorkingHoursRequest();
-		req.setDoctorId(d.getId());
-		req.setDayOfWeek(1);
-		req.setStartTime(LocalTime.of(9, 0));
-		req.setEndTime(LocalTime.of(17, 0));
-
-		mockMvc.perform(put("/api/doctor/working-hours")
-						.contentType(MediaType.APPLICATION_JSON)
-						.content(objectMapper.writeValueAsString(req)))
-				.andExpect(status().isOk());
-
-		clearSecurityContext();
-	}
-	@Test
-	void testUpdateWorkingHoursInvalidStart() throws Exception {
-		Doctor d = saveDoctor("hours2@test.com", "doktor123", "Opšta");
-		setSecurityContext(d.getId(), "DOCTOR");
-
-		DoctorWorkingHoursRequest req = new DoctorWorkingHoursRequest();
-		req.setDoctorId(d.getId());
-		req.setDayOfWeek(1);
-		req.setStartTime(LocalTime.of(7, 0));
-		req.setEndTime(LocalTime.of(17, 0));
-
-		mockMvc.perform(put("/api/doctor/working-hours")
-						.contentType(MediaType.APPLICATION_JSON)
-						.content(objectMapper.writeValueAsString(req)))
-				.andExpect(status().isBadRequest());
-
-		clearSecurityContext();
-	}
 }

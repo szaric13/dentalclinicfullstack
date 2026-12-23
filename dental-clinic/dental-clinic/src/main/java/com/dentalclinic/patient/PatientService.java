@@ -4,12 +4,14 @@ import com.dentalclinic.shared.error.BusinessException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.Random;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -39,7 +41,7 @@ public class PatientService {
             Patient existing = patientRepository.findByPhone(phone)
                     .orElseThrow(() -> BusinessException.invalid("ACCOUNT_RULE", "Nalog postoji ali nije pronađen."));
             if (!existing.getPhoneVerified()) {
-                throw BusinessException.invalid("ACCOUNT_RULE", "Nalog postoji ali nije verifikovan. Zatražite novi kod.");
+                throw BusinessException.invalid("ACCOUNT_RULE", "Nalog sa ovim brojem već postoji, ali nije potvrđen. Postavite lozinku preko opcije „Zaboravljena lozinka“.");
             } else {
                 throw BusinessException.invalid("ACCOUNT_RULE", "Broj telefona već postoji. Prijavite se.");
             }
@@ -117,5 +119,25 @@ public class PatientService {
 
     public Patient updatePatient(Patient patient) {
         return patientRepository.save(patient);
+    }
+
+    /** Serialises bookings of one patient until the caller's transaction ends. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Patient lock(Long id) {
+        return patientRepository.findAndLockById(id)
+                .orElseThrow(() -> BusinessException.notFound("PATIENT_NOT_FOUND", "Pacijent nije pronađen."));
+    }
+
+    /**
+     * A walk-in has no usable password and an unverified phone. To sign in, the patient sets a password with
+     * "forgot password", which proves that the phone is theirs.
+     */
+    @Transactional
+    public Patient findOrCreateWalkIn(String phone, String firstName, String lastName) {
+        return patientRepository.findByPhone(phone).orElseGet(() -> patientRepository.save(Patient.builder()
+                .phone(phone).firstName(firstName).lastName(lastName)
+                .password(passwordEncoder.encode(UUID.randomUUID().toString()))
+                .active(true).deleted(false).emailVerified(false).phoneVerified(false)
+                .build()));
     }
 }

@@ -239,7 +239,7 @@ export default function DoctorDashboard() {
                                 <div className="flex flex-wrap items-start justify-between gap-3">
                                     <div>
                                         <h3 className="font-heading font-semibold text-foreground">{app.serviceName}</h3>
-                                        <p className="text-sm text-muted-foreground">Pacijent: {app.doctorName}</p>
+                                        <p className="text-sm text-muted-foreground">Pacijent: {app.patientName}</p>
                                         <p className="mt-1 text-sm text-muted-foreground flex items-center gap-1">
                                             <Clock size={13} /> {formatDateTime(app.start)} – {formatTime(app.end)}
                                         </p>

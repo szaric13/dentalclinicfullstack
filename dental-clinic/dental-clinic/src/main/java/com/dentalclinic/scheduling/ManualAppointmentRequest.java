@@ -1,14 +1,18 @@
 package com.dentalclinic.scheduling;
 
-import lombok.Data;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+
 import java.time.LocalDateTime;
 
-@Data
-public class ManualAppointmentRequest {
-    private Long serviceId;
-    private LocalDateTime startDateTime;
-    private String patientPhone;
-    private String patientFirstName;
-    private String patientLastName;
-    private String patientNotes;
+record ManualAppointmentRequest(
+        @NotNull(message = "Usluga je obavezna") Long serviceId,
+        @NotNull(message = "Datum i vreme su obavezni") LocalDateTime startDateTime,
+        @NotNull(message = "Broj telefona je obavezan")
+        @Pattern(regexp = "[0-9]{9,15}", message = "Broj telefona nije validan") String patientPhone,
+        @NotBlank(message = "Ime je obavezno") @Size(max = 100, message = "Ime je predugačko") String patientFirstName,
+        @NotBlank(message = "Prezime je obavezno") @Size(max = 100, message = "Prezime je predugačko") String patientLastName,
+        @Size(max = 500, message = "Napomena može imati najviše 500 karaktera") String patientNotes) {
 }

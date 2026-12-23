@@ -1,383 +1,236 @@
 package com.dentalclinic.scheduling;
 
-import com.dentalclinic.shared.error.BusinessException;
 import com.dentalclinic.catalog.DentalService;
 import com.dentalclinic.catalog.ServiceCatalogService;
-import com.dentalclinic.notification.EmailService;
-import com.dentalclinic.notification.SmsService;
 import com.dentalclinic.patient.Patient;
-import com.dentalclinic.patient.PatientRepository;
 import com.dentalclinic.patient.PatientService;
+import com.dentalclinic.scheduling.Appointment.AppointmentStatus;
+import com.dentalclinic.scheduling.AppointmentHistoryEntry.Action;
+import com.dentalclinic.shared.error.BusinessException;
+import com.dentalclinic.shared.security.AuthenticatedUser;
+import com.dentalclinic.shared.security.Role;
+import com.dentalclinic.shared.time.ClinicClock;
 import com.dentalclinic.staff.Doctor;
 import com.dentalclinic.staff.DoctorService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
+import java.time.Duration;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.util.ArrayList;
+import java.time.ZoneOffset;
 import java.util.List;
-import java.util.Optional;
 
+/**
+ * Books and changes appointments.
+ *
+ * <p>Every write first locks the doctor's row, so all changes to one doctor's calendar happen one after another
+ * and the availability check cannot be overtaken by another booking. Locks are always taken in the order doctor,
+ * patient, which rules out deadlocks. READ_COMMITTED is required: under MySQL's default REPEATABLE_READ a
+ * transaction that waited for the lock could still see the calendar as it was before the wait.
+ */
 @Service
 @RequiredArgsConstructor
 public class AppointmentService {
 
-    private final AppointmentRepository appointmentRepository;
+    private final AppointmentRepository appointments;
+    private final AppointmentHistoryRepository history;
+    private final AvailabilityService availability;
     private final PatientService patientService;
     private final DoctorService doctorService;
-    private final ServiceCatalogService serviceCatalogService;
-    private final DoctorWorkingHoursService workingHoursService;
-    private static final long CANCELLATION_DEADLINE_HOURS = 24;
-    private final PatientRepository patientRepository;
-    private final PasswordEncoder passwordEncoder;
-    private final EmailService emailService;
-    private final SmsService smsService;
+    private final ServiceCatalogService catalog;
+    private final SchedulingPolicy policy;
+    private final ClinicClock clock;
+    private final ApplicationEventPublisher events;
 
-    public List<LocalDateTime> getAvailableSlots(Long doctorId, Long serviceId, LocalDate date) {
-        Doctor doctor = doctorService.getActive(doctorId);
-        DentalService service = serviceCatalogService.getBookable(serviceId);
-        int duration = service.getDurationMinutes();
-
-        Optional<DoctorWorkingHours> optWH = workingHoursService.getWorkingHoursForDay(doctorId, date.getDayOfWeek());
-        if (optWH.isEmpty()) {
-            return List.of();
-        }
-
-        DoctorWorkingHours wh = optWH.get();
-        LocalTime workStart = wh.getStartTime();
-        LocalTime workEnd = wh.getEndTime();
-
-        LocalDateTime dayStart = LocalDateTime.of(date, LocalTime.MIN);
-        LocalDateTime dayEnd = LocalDateTime.of(date, LocalTime.MAX);
-        List<Appointment> existing = appointmentRepository.findByDoctorAndStatusAndStartDateTimeBetween(
-                doctor, Appointment.AppointmentStatus.SCHEDULED, dayStart, dayEnd);
-
-        List<LocalDateTime> freeSlots = new ArrayList<>();
-        LocalTime current = workStart;
-
-        while (current.plusMinutes(duration).isBefore(workEnd) || current.plusMinutes(duration).equals(workEnd)) {
-            if (wh.getBreakStart() != null && wh.getBreakEnd() != null) {
-                if (!current.isBefore(wh.getBreakStart()) && current.isBefore(wh.getBreakEnd())) {
-                    current = wh.getBreakEnd();
-                    continue;
-                }
-            }
-
-            LocalDateTime slotStart = LocalDateTime.of(date, current);
-            LocalDateTime slotEnd = slotStart.plusMinutes(duration);
-
-            boolean overlap = existing.stream().anyMatch(app ->
-                    slotStart.isBefore(app.getEndDateTime()) && slotEnd.isAfter(app.getStartDateTime())
-            );
-
-            if (!overlap) {
-                freeSlots.add(slotStart);
-            }
-
-            current = current.plusMinutes(30);
-        }
-
-        return freeSlots;
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    AppointmentResponse book(AuthenticatedUser patientUser, AppointmentRequest request) {
+        Doctor doctor = doctorService.lockActive(request.doctorId());
+        Patient patient = patientService.lock(patientUser.id());
+        requireNoOtherVisitThatDay(patient.getId(), request.startDateTime(), null);
+        return create(patientUser, doctor, patient, request.serviceId(), request.startDateTime(),
+                request.patientNotes(), AppointmentStatus.SCHEDULED);
     }
 
-    @Transactional
-    public void rescheduleAppointment(Long patientId, Long appointmentId, LocalDateTime newStart) {
-        Appointment app = getAppointmentById(appointmentId);
-        if (!app.getPatient().getId().equals(patientId)) throw BusinessException.invalid("APPOINTMENT_RULE", "Nije vaš termin");
-        app.setStartDateTime(newStart);
-        app.setEndDateTime(newStart.plusMinutes(app.getService().getDurationMinutes()));
-        app.setStatus(Appointment.AppointmentStatus.SCHEDULED);
-        appointmentRepository.save(app);
+    /** Booked by the doctor for someone who called or walked in; needs no confirmation. */
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    AppointmentResponse bookManually(AuthenticatedUser doctorUser, ManualAppointmentRequest request) {
+        Doctor doctor = doctorService.lockActive(doctorUser.id());
+        Patient patient = patientService.findOrCreateWalkIn(
+                request.patientPhone(), request.patientFirstName(), request.patientLastName());
+        return create(doctorUser, doctor, patient, request.serviceId(), request.startDateTime(),
+                request.patientNotes(), AppointmentStatus.CONFIRMED);
     }
 
-    @Transactional
-    public Appointment createAppointment(Long patientId, Long doctorId, Long serviceId,
-                                         LocalDateTime startDateTime, String patientNotes) {
-        Patient patient = patientService.getById(patientId);
-        Doctor doctor = doctorService.getActive(doctorId);
-        DentalService service = serviceCatalogService.getBookable(serviceId);
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    AppointmentResponse reschedule(AuthenticatedUser user, Long appointmentId, LocalDateTime newStart) {
+        Appointment appointment = lock(user, appointmentId);
+        appointment.requireActive();
+        requireNotice(user, appointment);
+        doctorService.getActive(appointment.getDoctor().getId());
+        Long patientId = patientService.lock(appointment.getPatient().getId()).getId();
+        requireNoOtherVisitThatDay(patientId, newStart, appointmentId);
+        int duration = appointment.getService().getDurationMinutes();
+        requireFree(appointment.getDoctor().getId(), duration, newStart, appointmentId);
 
-        if (doctor.getSpecialization() == null || service.getSpecialization() == null) {
-            throw BusinessException.invalid("APPOINTMENT_RULE", "Doktor ili usluga nemaju definisanu specijalizaciju.");
+        AppointmentStatus from = appointment.getStatus();
+        LocalDateTime previousStart = appointment.getStartDateTime();
+        appointment.moveTo(newStart);
+        record(appointment, Action.RESCHEDULED, from, previousStart, user);
+        publish(AppointmentEvent.Type.RESCHEDULED, appointment, previousStart, user);
+        return AppointmentResponse.from(appointment);
+    }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    void cancel(AuthenticatedUser user, Long appointmentId, String reason) {
+        Appointment appointment = lock(user, appointmentId);
+        appointment.requireActive();
+        requireNotice(user, appointment);
+        AppointmentStatus from = appointment.getStatus();
+        appointment.cancel(reason == null || reason.isBlank() ? null : reason.strip());
+        record(appointment, Action.CANCELLED, from, null, user);
+        publish(AppointmentEvent.Type.CANCELLED, appointment, null, user);
+    }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    AppointmentResponse confirm(AuthenticatedUser user, Long appointmentId) {
+        Appointment appointment = lock(user, appointmentId);
+        AppointmentStatus from = appointment.getStatus();
+        appointment.confirm(clock.now());
+        record(appointment, Action.CONFIRMED, from, null, user);
+        publish(AppointmentEvent.Type.CONFIRMED, appointment, null, user);
+        return AppointmentResponse.from(appointment);
+    }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    AppointmentResponse markNoShow(AuthenticatedUser user, Long appointmentId) {
+        Appointment appointment = lock(user, appointmentId);
+        AppointmentStatus from = appointment.getStatus();
+        appointment.markNoShow(clock.now());
+        record(appointment, Action.NO_SHOW, from, null, user);
+        return AppointmentResponse.from(appointment);
+    }
+
+    /** Called by the background job. Does nothing if the appointment was changed since the job selected it. */
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    void completeIfFinished(Long appointmentId) {
+        Appointment appointment = lock(appointmentId);
+        AppointmentStatus from = appointment.getStatus();
+        if (from.isActive() && !appointment.getEndDateTime().isAfter(clock.now())) {
+            appointment.complete();
+            record(appointment, Action.COMPLETED, from, null, null);
         }
-        String[] doctorSpecs = doctor.getSpecialization().split(",");
-        boolean specMatch = false;
-        for (String spec : doctorSpecs) {
-            if (spec.trim().equalsIgnoreCase(service.getSpecialization().trim())) {
-                specMatch = true;
-                break;
-            }
-        }
-        if (!specMatch) {
-            throw BusinessException.invalid("APPOINTMENT_RULE", "Doktor nema odgovarajuću specijalizaciju za ovu uslugu.");
-        }
-
-        LocalDate date = startDateTime.toLocalDate();
-        LocalDateTime dayStart = LocalDateTime.of(date, LocalTime.MIN);
-        LocalDateTime dayEnd = LocalDateTime.of(date, LocalTime.MAX);
-        boolean hasAppointment = appointmentRepository.existsByPatientAndStartDateTimeBetweenAndStatus(
-                patient, dayStart, dayEnd, Appointment.AppointmentStatus.SCHEDULED);
-        if (hasAppointment) {
-            throw BusinessException.invalid("APPOINTMENT_RULE", "Već imate zakazan termin za ovaj dan.");
-        }
-
-        List<LocalDateTime> freeSlots = getAvailableSlots(doctorId, serviceId, date);
-        if (!freeSlots.contains(startDateTime)) {
-            throw BusinessException.invalid("APPOINTMENT_RULE", "Odabrani termin je zauzet ili nije dostupan.");
-        }
-
-        Appointment appointment = Appointment.builder()
-                .patient(patient)
-                .doctor(doctor)
-                .service(service)
-                .startDateTime(startDateTime)
-                .endDateTime(startDateTime.plusMinutes(service.getDurationMinutes()))
-                .status(Appointment.AppointmentStatus.SCHEDULED)
-                .patientNotes(patientNotes)
-                .build();
-
-        appointment = appointmentRepository.save(appointment);
-
-
-        String patientMessage = "Vaš termin je zakazan i čeka potvrdu doktora.";
-        System.out.println("NOTIFICATION (simulacija): " + patientMessage + " za pacijenta " + patient.getPhone());
-        /*
-        if (patient.getEmail() != null && !patient.getEmail().isBlank()) {
-            emailService.sendSimpleMessage(patient.getEmail(), "Termin na čekanju", patientMessage);
-        } else if (patient.getPhone() != null && !patient.getPhone().isBlank()) {
-            smsService.sendSms(patient.getPhone(), patientMessage);
-        }
-        */
-
-        return appointment;
     }
 
     @Transactional(readOnly = true)
-    public List<Appointment> getAppointmentsForPatient(Patient patient) {
-        return appointmentRepository.findByPatient(patient);
-    }
-
-    @Transactional
-    public void cancelAppointmentByPatient(Long patientId, Long appointmentId) {
-        Appointment app = appointmentRepository.findById(appointmentId)
-                .orElseThrow(() -> BusinessException.invalid("APPOINTMENT_RULE", "Termin nije pronađen"));
-        if (!app.getPatient().getId().equals(patientId)) {
-            throw BusinessException.invalid("APPOINTMENT_RULE", "Nije vaš termin");
-        }
-        if (app.getStatus() != Appointment.AppointmentStatus.SCHEDULED &&
-                app.getStatus() != Appointment.AppointmentStatus.CONFIRMED) {
-            throw BusinessException.invalid("APPOINTMENT_RULE", "Termin nije aktivan");
-        }
-        if (LocalDateTime.now().isAfter(app.getStartDateTime().minusHours(CANCELLATION_DEADLINE_HOURS))) {
-            throw BusinessException.invalid("APPOINTMENT_RULE", "Otkazivanje nije moguće manje od " + CANCELLATION_DEADLINE_HOURS + "h pre termina.");
-        }
-        app.setStatus(Appointment.AppointmentStatus.CANCELLED);
-        appointmentRepository.save(app);
-
-        System.out.println("NOTIFICATION: Pacijent otkazao termin za doktora " + app.getDoctor().getFirstName());
-        /*
-        Doctor doctor = app.getDoctor();
-        String patientName = app.getPatient().getFirstName() + " " + app.getPatient().getLastName();
-        if (doctor.getEmail() != null && !doctor.getEmail().isBlank()) {
-            emailService.sendCancellationNotice(doctor.getEmail(),
-                    doctor.getFirstName() + " " + doctor.getLastName(),
-                    patientName,
-                    app.getStartDateTime(),
-                    "Pacijent otkazao");
-        } else if (doctor.getPhone() != null && !doctor.getPhone().isBlank()) {
-            smsService.sendSms(doctor.getPhone(),
-                    "Termin za pacijenta " + patientName + " (" + app.getStartDateTime() + ") je otkazan.");
-        }
-        */
-    }
-
-    @Transactional
-    public void cancelAppointmentByDoctor(Long doctorId, Long appointmentId, String reason) {
-        Appointment app = appointmentRepository.findById(appointmentId)
-                .orElseThrow(() -> BusinessException.invalid("APPOINTMENT_RULE", "Termin nije pronađen"));
-        if (!app.getDoctor().getId().equals(doctorId)) {
-            throw BusinessException.invalid("APPOINTMENT_RULE", "Nije vaš termin");
-        }
-        if (app.getStatus() != Appointment.AppointmentStatus.SCHEDULED &&
-                app.getStatus() != Appointment.AppointmentStatus.CONFIRMED) {
-            throw BusinessException.invalid("APPOINTMENT_RULE", "Termin nije aktivan");
-        }
-        if (LocalDateTime.now().isAfter(app.getStartDateTime().minusHours(CANCELLATION_DEADLINE_HOURS))) {
-            throw BusinessException.invalid("APPOINTMENT_RULE", "Otkazivanje nije moguće manje od " + CANCELLATION_DEADLINE_HOURS + "h pre termina.");
-        }
-        app.setStatus(Appointment.AppointmentStatus.CANCELLED);
-        app.setCancellationReason(reason);
-        appointmentRepository.save(app);
-
-
-        System.out.println("NOTIFICATION: Doktor otkazao termin pacijentu " + app.getPatient().getFirstName());
-        /*
-        Patient patient = app.getPatient();
-        String doctorName = app.getDoctor().getFirstName() + " " + app.getDoctor().getLastName();
-        if (patient.getEmail() != null && !patient.getEmail().isBlank()) {
-            emailService.sendCancellationNotice(patient.getEmail(),
-                    patient.getFirstName() + " " + patient.getLastName(),
-                    doctorName,
-                    app.getStartDateTime(),
-                    reason);
-        } else if (patient.getPhone() != null && !patient.getPhone().isBlank()) {
-            smsService.sendSms(patient.getPhone(),
-                    "Vaš termin kod dr " + doctorName + " (" + app.getStartDateTime() + ") je otkazan. Razlog: " + reason);
-        }
-        */
+    List<AppointmentResponse> getForPatient(Long patientId) {
+        return appointments.findByPatientIdOrderByStartDateTimeDesc(patientId).stream()
+                .map(AppointmentResponse::from).toList();
     }
 
     @Transactional(readOnly = true)
-    public List<Appointment> getAppointmentsForDoctorOnDate(Doctor doctor, LocalDate date) {
-        LocalDateTime start = LocalDateTime.of(date, LocalTime.MIN);
-        LocalDateTime end = LocalDateTime.of(date, LocalTime.MAX);
-        return appointmentRepository.findByDoctorAndStartDateTimeBetween(doctor, start, end);
+    List<AppointmentResponse> getForDoctor(Long doctorId) {
+        return appointments.findByDoctorIdOrderByStartDateTimeDesc(doctorId).stream()
+                .map(AppointmentResponse::from).toList();
     }
 
     @Transactional(readOnly = true)
-    public List<Appointment> getAppointmentsForDoctor(Doctor doctor) {
-        return appointmentRepository.findByDoctor(doctor);
+    List<AppointmentHistoryResponse> getHistory(AuthenticatedUser user, Long appointmentId) {
+        requireAccess(user, appointments.findById(appointmentId).orElseThrow(AppointmentService::notFound));
+        return history.findByAppointmentIdOrderById(appointmentId).stream()
+                .map(AppointmentHistoryResponse::from).toList();
     }
 
-    @Transactional
-    public void confirmAppointmentByDoctor(Long doctorId, Long appointmentId) {
-        Appointment app = appointmentRepository.findById(appointmentId)
-                .orElseThrow(() -> BusinessException.invalid("APPOINTMENT_RULE", "Termin nije pronađen"));
-        if (!app.getDoctor().getId().equals(doctorId)) {
-            throw BusinessException.invalid("APPOINTMENT_RULE", "Nije vaš termin");
-        }
-        if (app.getStatus() != Appointment.AppointmentStatus.SCHEDULED) {
-            throw BusinessException.invalid("APPOINTMENT_RULE", "Termin nije u statusu za potvrdu");
-        }
-        app.setStatus(Appointment.AppointmentStatus.CONFIRMED);
-        appointmentRepository.save(app);
-
-
-        System.out.println("NOTIFICATION: Termin potvrđen za pacijenta " + app.getPatient().getFirstName());
-        /*
-        Patient patient = app.getPatient();
-        String doctorName = app.getDoctor().getFirstName() + " " + app.getDoctor().getLastName();
-        String message = "Vaš termin kod dr " + doctorName + " (" + app.getStartDateTime() + ") je potvrđen.";
-        if (patient.getEmail() != null && !patient.getEmail().isBlank()) {
-            emailService.sendSimpleMessage(patient.getEmail(), "Termin potvrđen", message);
-        } else if (patient.getPhone() != null && !patient.getPhone().isBlank()) {
-            smsService.sendSms(patient.getPhone(), message);
-        }
-        */
-    }
-
+    /** For other modules; the entity is only usable inside the caller's transaction. */
+    @Transactional(readOnly = true)
     public Appointment getForPatient(Long appointmentId, Long patientId) {
-        Appointment appointment = getAppointmentById(appointmentId);
-        if (!appointment.getPatient().getId().equals(patientId)) {
-            throw BusinessException.notFound("APPOINTMENT_NOT_FOUND", "Termin nije pronađen.");
-        }
+        Appointment appointment = appointments.findById(appointmentId).orElseThrow(AppointmentService::notFound);
+        requireAccess(new AuthenticatedUser(patientId, Role.PATIENT), appointment);
         return appointment;
     }
 
-    public Appointment getAppointmentById(Long id) {
-        return appointmentRepository.findById(id)
-                .orElseThrow(() -> BusinessException.invalid("APPOINTMENT_RULE", "Termin nije pronađen"));
+    private AppointmentResponse create(AuthenticatedUser user, Doctor doctor, Patient patient, Long serviceId,
+                                       LocalDateTime start, String notes, AppointmentStatus status) {
+        DentalService service = catalog.getBookable(serviceId);
+        if (!doctor.covers(service.getSpecialization())) {
+            throw BusinessException.invalid("SERVICE_NOT_OFFERED",
+                    "Doktor nema odgovarajuću specijalizaciju za ovu uslugu.");
+        }
+        requireFree(doctor.getId(), service.getDurationMinutes(), start, null);
+        Appointment appointment = appointments.save(Appointment.builder()
+                .patient(patient).doctor(doctor).service(service)
+                .startDateTime(start).endDateTime(start.plusMinutes(service.getDurationMinutes()))
+                .patientNotes(notes).status(status).build());
+        record(appointment, Action.BOOKED, null, null, user);
+        publish(AppointmentEvent.Type.BOOKED, appointment, null, user);
+        return AppointmentResponse.from(appointment);
     }
 
-    @Transactional(readOnly = true)
-    public List<LocalDate> getAlternativeDates(Long doctorId, Long serviceId, LocalDate fromDate, int maxDays) {
-        List<LocalDate> alternatives = new ArrayList<>();
-        LocalDate current = fromDate.plusDays(1);
-        int checked = 0;
-        while (alternatives.size() < 3 && checked < maxDays) {
-            List<LocalDateTime> slots = getAvailableSlots(doctorId, serviceId, current);
-            if (!slots.isEmpty()) {
-                alternatives.add(current);
-            }
-            current = current.plusDays(1);
-            checked++;
-        }
-        return alternatives;
-    }
-
-    @Scheduled(fixedRate = 3600000) // svakih sat vremena
-    @Transactional
-    public void autoCompletePastAppointments() {
-        List<Appointment> past = appointmentRepository
-                .findByStatusAndEndDateTimeBefore(Appointment.AppointmentStatus.SCHEDULED, LocalDateTime.now());
-        past.addAll(appointmentRepository
-                .findByStatusAndEndDateTimeBefore(Appointment.AppointmentStatus.CONFIRMED, LocalDateTime.now()));
-        for (Appointment a : past) {
-            a.setStatus(Appointment.AppointmentStatus.COMPLETED);
-            appointmentRepository.save(a);
-        }
-    }
-
-    @Transactional
-    public Appointment createManualAppointment(Long doctorId, ManualAppointmentRequest request) {
-        Doctor doctor = doctorService.getActive(doctorId);
-        DentalService service = serviceCatalogService.getBookable(request.getServiceId());
-
-        Patient patient = patientService.findByPhone(request.getPatientPhone())
-                .orElseGet(() -> {
-                    Patient newPatient = Patient.builder()
-                            .phone(request.getPatientPhone())
-                            .firstName(request.getPatientFirstName())
-                            .lastName(request.getPatientLastName())
-                            .email(request.getPatientPhone() + "@temp.com")
-                            .password(passwordEncoder.encode("temp123"))
-                            .active(true)
-                            .emailVerified(true)
-                            .phoneVerified(true)
-                            .deleted(false)
-                            .build();
-                    return patientRepository.save(newPatient);
-                });
-
-        if (doctor.getSpecialization() == null || service.getSpecialization() == null) {
-            throw BusinessException.invalid("APPOINTMENT_RULE", "Doktor ili usluga nemaju definisanu specijalizaciju.");
-        }
-        String[] doctorSpecs = doctor.getSpecialization().split(",");
-        boolean specMatch = false;
-        for (String spec : doctorSpecs) {
-            if (spec.trim().equalsIgnoreCase(service.getSpecialization().trim())) {
-                specMatch = true;
-                break;
-            }
-        }
-        if (!specMatch) {
-            throw BusinessException.invalid("APPOINTMENT_RULE", "Doktor nema odgovarajuću specijalizaciju za ovu uslugu.");
-        }
-
-        LocalDate date = request.getStartDateTime().toLocalDate();
-        List<LocalDateTime> freeSlots = getAvailableSlots(doctorId, request.getServiceId(), date);
-        if (!freeSlots.contains(request.getStartDateTime())) {
-            throw BusinessException.invalid("APPOINTMENT_RULE", "Odabrani termin je zauzet ili nije dostupan.");
-        }
-
-        Appointment appointment = Appointment.builder()
-                .patient(patient)
-                .doctor(doctor)
-                .service(service)
-                .startDateTime(request.getStartDateTime())
-                .endDateTime(request.getStartDateTime().plusMinutes(service.getDurationMinutes()))
-                .status(Appointment.AppointmentStatus.CONFIRMED)
-                .patientNotes(request.getPatientNotes())
-                .build();
-
-        appointment = appointmentRepository.save(appointment);
-
-        String message = "Vaš termin kod dr " + doctor.getFirstName() + " " + doctor.getLastName() +
-                " je zakazan za " + appointment.getStartDateTime() + ".";
-        System.out.println("NOTIFICATION (manual): " + message + " za pacijenta " + patient.getPhone());
-
-        /*
-        if (patient.getEmail() != null && !patient.getEmail().isBlank()) {
-            emailService.sendSimpleMessage(patient.getEmail(), "Termin zakazan", message);
-        }
-        smsService.sendSms(patient.getPhone(), message);
-        */
-
+    private Appointment lock(AuthenticatedUser user, Long appointmentId) {
+        Appointment appointment = lock(appointmentId);
+        requireAccess(user, appointment);
         return appointment;
+    }
+
+    private Appointment lock(Long appointmentId) {
+        doctorService.lock(appointments.findDoctorId(appointmentId).orElseThrow(AppointmentService::notFound));
+        return appointments.findById(appointmentId).orElseThrow(AppointmentService::notFound);
+    }
+
+    /** Someone else's appointment is reported as missing, so that ids cannot be probed. */
+    private static void requireAccess(AuthenticatedUser user, Appointment appointment) {
+        boolean allowed = switch (user.role()) {
+            case PATIENT -> appointment.getPatient().getId().equals(user.id());
+            case DOCTOR -> appointment.getDoctor().getId().equals(user.id());
+            case ADMIN -> true;
+        };
+        if (!allowed) {
+            throw notFound();
+        }
+    }
+
+    private void requireFree(Long doctorId, int duration, LocalDateTime start, Long movedAppointmentId) {
+        if (!availability.isFree(doctorId, duration, start, movedAppointmentId)) {
+            throw BusinessException.conflict("SLOT_UNAVAILABLE", "Odabrani termin je zauzet ili nije dostupan.");
+        }
+    }
+
+    private void requireNoOtherVisitThatDay(Long patientId, LocalDateTime start, Long movedAppointmentId) {
+        LocalDateTime dayStart = start.toLocalDate().atStartOfDay();
+        boolean hasVisit = appointments.findActiveOfPatient(patientId, dayStart, dayStart.plusDays(1)).stream()
+                .anyMatch(a -> !a.getId().equals(movedAppointmentId));
+        if (hasVisit) {
+            throw BusinessException.conflict("PATIENT_ALREADY_BOOKED", "Već imate zakazan termin za ovaj dan.");
+        }
+    }
+
+    private void requireNotice(AuthenticatedUser user, Appointment appointment) {
+        Duration notice = user.role() == Role.PATIENT ? policy.patientNotice() : policy.doctorNotice();
+        if (clock.instant().isAfter(clock.toInstant(appointment.getStartDateTime()).minus(notice))) {
+            throw BusinessException.conflict("NOTICE_TOO_SHORT", notice.isZero()
+                    ? "Termin je već počeo."
+                    : "Izmena nije moguća manje od " + notice.toHours() + "h pre termina.");
+        }
+    }
+
+    private void record(Appointment a, Action action, AppointmentStatus from, LocalDateTime previousStart,
+                        AuthenticatedUser user) {
+        history.save(AppointmentHistoryEntry.builder()
+                .appointmentId(a.getId()).action(action).fromStatus(from).toStatus(a.getStatus())
+                .previousStart(previousStart).start(a.getStartDateTime())
+                .actorRole(user == null ? "SYSTEM" : user.role().name()).actorId(user == null ? null : user.id())
+                .reason(action == Action.CANCELLED ? a.getCancellationReason() : null)
+                .occurredAt(LocalDateTime.ofInstant(clock.instant(), ZoneOffset.UTC)).build());
+    }
+
+    private void publish(AppointmentEvent.Type type, Appointment a, LocalDateTime previousStart,
+                         AuthenticatedUser user) {
+        events.publishEvent(AppointmentEvent.of(type, a, previousStart, user.role() == Role.PATIENT));
+    }
+
+    private static BusinessException notFound() {
+        return BusinessException.notFound("APPOINTMENT_NOT_FOUND", "Termin nije pronađen.");
     }
 }

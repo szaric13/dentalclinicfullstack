@@ -1,18 +1,40 @@
 package com.dentalclinic.scheduling;
 
-import com.dentalclinic.patient.Patient;
-import com.dentalclinic.staff.Doctor;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
-public interface AppointmentRepository extends JpaRepository<Appointment, Long> {
-    List<Appointment> findByDoctorAndStartDateTimeBetween(Doctor doctor, LocalDateTime start, LocalDateTime end);
-    List<Appointment> findByPatientAndStartDateTimeBetween(Patient patient, LocalDateTime start, LocalDateTime end);
-    List<Appointment> findByDoctorAndStatusAndStartDateTimeBetween(Doctor doctor, Appointment.AppointmentStatus status, LocalDateTime start, LocalDateTime end);
-    boolean existsByPatientAndStartDateTimeBetweenAndStatus(Patient patient, LocalDateTime start, LocalDateTime end, Appointment.AppointmentStatus status);
-    List<Appointment> findByPatient(Patient patient);
-    List<Appointment> findByDoctor(Doctor doctor);
-    List<Appointment> findByStatusAndEndDateTimeBefore(Appointment.AppointmentStatus status, LocalDateTime dateTime);
+interface AppointmentRepository extends JpaRepository<Appointment, Long> {
 
+    String ACTIVE = "a.status in (com.dentalclinic.scheduling.Appointment.AppointmentStatus.SCHEDULED, "
+            + "com.dentalclinic.scheduling.Appointment.AppointmentStatus.CONFIRMED)";
+
+    /** Reads only the id: loading the entity before the doctor is locked would cache a stale copy of it. */
+    @Query("select a.doctor.id from Appointment a where a.id = :id")
+    Optional<Long> findDoctorId(Long id);
+
+    @EntityGraph(attributePaths = {"patient", "doctor", "service"})
+    List<Appointment> findByPatientIdOrderByStartDateTimeDesc(Long patientId);
+
+    @EntityGraph(attributePaths = {"patient", "doctor", "service"})
+    List<Appointment> findByDoctorIdOrderByStartDateTimeDesc(Long doctorId);
+
+    @Query("select a from Appointment a where a.doctor.id = :doctorId and " + ACTIVE
+            + " and a.startDateTime < :to and a.endDateTime > :from")
+    List<Appointment> findActiveOfDoctor(Long doctorId, LocalDateTime from, LocalDateTime to);
+
+    @Query("select a from Appointment a where a.patient.id = :patientId and " + ACTIVE
+            + " and a.startDateTime >= :from and a.startDateTime < :to")
+    List<Appointment> findActiveOfPatient(Long patientId, LocalDateTime from, LocalDateTime to);
+
+    @Query("select count(a) from Appointment a where " + ACTIVE
+            + " and a.startDateTime < :to and a.endDateTime > :from")
+    long countActive(LocalDateTime from, LocalDateTime to);
+
+    @Query("select a.id from Appointment a where " + ACTIVE + " and a.endDateTime <= :now")
+    List<Long> findFinishedIds(LocalDateTime now);
 }

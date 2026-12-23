@@ -6,6 +6,7 @@ import com.dentalclinic.staff.Doctor;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 
 @Entity
 @Table(name = "doctor_reviews")
@@ -41,6 +42,6 @@ public class DoctorReview {
 
     @PrePersist
     protected void onCreate() {
-        createdAt = LocalDateTime.now();
+        createdAt = LocalDateTime.now(ZoneOffset.UTC);
     }
 }
