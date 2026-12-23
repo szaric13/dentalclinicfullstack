@@ -39,6 +39,16 @@ class ReviewTest extends IntegrationTest {
     }
 
     @Test
+    void patientSeesWhichOwnVisitsAreReviewed() throws Exception {
+        Appointment visit = visit(AppointmentStatus.COMPLETED);
+        mvc.perform(as(patient, get("/api/patient/reviewed-appointments"))).andExpect(content().json("[]"));
+        review(patient, doctor, visit, 5).andExpect(status().isCreated());
+        mvc.perform(as(patient, get("/api/patient/reviewed-appointments")))
+                .andExpect(content().json("[" + visit.getId() + "]"));
+        mvc.perform(as(fixtures.patient(), get("/api/patient/reviewed-appointments"))).andExpect(content().json("[]"));
+    }
+
+    @Test
     void publicReviewsDoNotIdentifyThePatient() throws Exception {
         review(patient, doctor, visit(AppointmentStatus.COMPLETED), 5).andExpect(status().isCreated());
         String body = mvc.perform(get(url(doctor))).andExpect(status().isOk())

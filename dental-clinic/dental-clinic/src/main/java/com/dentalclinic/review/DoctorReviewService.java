@@ -45,6 +45,11 @@ class DoctorReviewService {
     }
 
     @Transactional(readOnly = true)
+    List<Long> getReviewedAppointmentIds(Long patientId) {
+        return reviews.findReviewedAppointmentIds(patientId);
+    }
+
+    @Transactional(readOnly = true)
     double getAverageRating(Long doctorId) {
         Double average = reviews.averageRating(doctorId);
         return average == null ? 0 : average;
