@@ -7,7 +7,6 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -15,10 +14,6 @@ import java.util.Optional;
 public class DoctorService {
 
     private final DoctorRepository doctors;
-
-    public Optional<Doctor> findByEmail(String email) {
-        return doctors.findByEmail(email);
-    }
 
     public List<Doctor> getActiveDoctors() {
         return doctors.findByDeletedFalseAndActiveTrue();

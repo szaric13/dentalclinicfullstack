@@ -22,4 +22,6 @@ public interface DoctorRepository extends JpaRepository<Doctor, Long> {
     boolean existsByEmail(String email);
 
     List<Doctor> findByDeletedFalseAndActiveTrue();
+
+    List<Doctor> findByDeletedFalseOrderById();
 }

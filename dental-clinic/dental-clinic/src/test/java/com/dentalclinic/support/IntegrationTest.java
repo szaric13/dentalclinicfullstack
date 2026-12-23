@@ -1,7 +1,10 @@
 package com.dentalclinic.support;
 
-import com.dentalclinic.identity.JwtUtil;
+import com.dentalclinic.identity.AttemptLimiter;
+import com.dentalclinic.identity.JwtService;
 import com.dentalclinic.patient.Patient;
+import com.dentalclinic.shared.security.AuthenticatedUser;
+import com.dentalclinic.shared.security.Role;
 import com.dentalclinic.staff.Doctor;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,25 +33,27 @@ public abstract class IntegrationTest {
     @Autowired protected MockMvc mvc;
     @Autowired protected Fixtures fixtures;
     @Autowired protected TestClock clock;
-    @Autowired private JwtUtil jwt;
+    @Autowired private JwtService jwt;
+    @Autowired private AttemptLimiter limiter;
     @MockitoBean protected JavaMailSender mailSender;
 
     @BeforeEach
     void cleanDatabase() {
         fixtures.deleteEverything();
         clock.reset();
+        limiter.reset();
     }
 
     protected MockHttpServletRequestBuilder as(Patient patient, MockHttpServletRequestBuilder request) {
-        return bearer(request, jwt.generateAccessToken(patient.getId(), "PATIENT", patient.getPhone()));
+        return bearer(request, jwt.issue(new AuthenticatedUser(patient.getId(), Role.PATIENT)));
     }
 
     protected MockHttpServletRequestBuilder as(Doctor doctor, MockHttpServletRequestBuilder request) {
-        return bearer(request, jwt.generateAccessToken(doctor.getId(), "DOCTOR", doctor.getEmail()));
+        return bearer(request, jwt.issue(new AuthenticatedUser(doctor.getId(), Role.DOCTOR)));
     }
 
     protected MockHttpServletRequestBuilder asAdmin(Doctor admin, MockHttpServletRequestBuilder request) {
-        return bearer(request, jwt.generateAccessToken(admin.getId(), "ADMIN", admin.getEmail()));
+        return bearer(request, jwt.issue(new AuthenticatedUser(admin.getId(), Role.ADMIN)));
     }
 
     protected static MockHttpServletRequestBuilder json(MockHttpServletRequestBuilder request, String body) {

@@ -54,11 +54,16 @@ public class Patient {
     @Column(name = "phone_verified")
     private Boolean phoneVerified = false;
 
+    /** A bcrypt hash of the code that was sent. */
     @Column(name = "phone_verification_code")
     private String phoneVerificationCode;
 
     @Column(name = "phone_verification_code_expiry")
     private LocalDateTime phoneVerificationCodeExpiry;
+
+    /** Wrong guesses of the current code. */
+    @Column(name = "phone_code_attempts", nullable = false)
+    private int phoneCodeAttempts;
 
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;

@@ -3,15 +3,18 @@ package com.dentalclinic.identity;
 import com.dentalclinic.patient.Patient;
 import com.dentalclinic.staff.Doctor;
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
 import java.time.LocalDateTime;
 
+/** Belongs to either a patient or a doctor. Times are UTC. */
 @Entity
 @Table(name = "password_reset_tokens")
-@Getter @Setter
-@NoArgsConstructor @AllArgsConstructor
-@Builder
-public class PasswordResetToken {
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+class PasswordResetToken {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -25,8 +28,9 @@ public class PasswordResetToken {
     @JoinColumn(name = "doctor_id")
     private Doctor doctor;
 
-    @Column(nullable = false, unique = true, length = 255)
-    private String token;
+    /** SHA-256 of the token that was sent by email. */
+    @Column(name = "token", nullable = false, unique = true)
+    private String tokenHash;
 
     @Column(name = "expiry_date", nullable = false)
     private LocalDateTime expiryDate;
@@ -37,8 +41,15 @@ public class PasswordResetToken {
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
-    @PrePersist
-    protected void onCreate() {
-        createdAt = LocalDateTime.now();
+    PasswordResetToken(Patient patient, Doctor doctor, String tokenHash, LocalDateTime now, LocalDateTime expiryDate) {
+        this.patient = patient;
+        this.doctor = doctor;
+        this.tokenHash = tokenHash;
+        this.createdAt = now;
+        this.expiryDate = expiryDate;
+    }
+
+    boolean isUsable(LocalDateTime now) {
+        return !used && expiryDate.isAfter(now);
     }
 }

@@ -12,9 +12,11 @@ public interface PatientRepository extends JpaRepository<Patient, Long> {
     @Query("select p from Patient p where p.id = :id")
     Optional<Patient> findAndLockById(Long id);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from Patient p where p.phone = :phone")
+    Optional<Patient> findAndLockByPhone(String phone);
+
     Optional<Patient> findByPhone(String phone);
     Optional<Patient> findByEmail(String email);
-    Optional<Patient> findByVerificationToken(String token);
-    boolean existsByPhone(String phone);
     boolean existsByEmail(String email);
 }

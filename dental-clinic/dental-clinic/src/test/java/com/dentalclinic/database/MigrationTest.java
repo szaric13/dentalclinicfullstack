@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.mysql.MySQLContainer;
@@ -65,6 +66,25 @@ class MigrationTest {
         upgrade();
         assertThat(jdbc.queryForList("SELECT email FROM patients ORDER BY id", String.class))
                 .containsExactly("ana@example.com", null);
+    }
+
+    @Test
+    void sessionsSurviveTheMoveToHashedTokens() {
+        jdbc.update("INSERT INTO refresh_tokens (expiry_date, revoked, token, patient_id) VALUES (NOW(), 0, 'abc', 1)");
+        upgrade();
+        assertThat(jdbc.queryForObject("SELECT token FROM refresh_tokens", String.class))
+                .isEqualTo("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+    }
+
+    @Test
+    void onlyWalkInsWithTheKnownDefaultPasswordAreLocked() {
+        BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(4);
+        jdbc.update("UPDATE patients SET password = ?", encoder.encode("temp123"));
+        jdbc.update("INSERT INTO patients (id, active, deleted, email, password, phone, phone_verified) "
+                + "VALUES (3, 1, 0, '0603@temp.com', ?, '0603', 1)", encoder.encode("sopstvena"));
+        upgrade();
+        assertThat(jdbc.queryForList("SELECT id FROM patients WHERE phone_verified = 1 AND password <> '' ORDER BY id",
+                Long.class)).containsExactly(1L, 3L);
     }
 
     private void appointment(long id, String time, String status) {

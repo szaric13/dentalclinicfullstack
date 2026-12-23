@@ -40,4 +40,13 @@ class DataExposureTest extends IntegrationTest {
                 .andExpect(jsonPath("$.email").value(doctor.getEmail()))
                 .andExpect(jsonPath("$.password").doesNotExist());
     }
+
+    @Test
+    void retiredServicesAreNotListed() throws Exception {
+        fixtures.service(30);
+        fixtures.save(com.dentalclinic.catalog.DentalService.builder().name("Staro").durationMinutes(30)
+                .active(false).deleted(false).build());
+        mvc.perform(get("/api/public/services")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1));
+    }
 }

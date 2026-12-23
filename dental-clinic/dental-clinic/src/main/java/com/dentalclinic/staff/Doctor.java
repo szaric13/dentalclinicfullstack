@@ -40,6 +40,9 @@ public class Doctor {
     @Column(nullable = false)
     private Boolean deleted = false;
 
+    @Column(nullable = false)
+    private boolean admin;
+
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
