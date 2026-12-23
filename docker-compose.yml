@@ -1,0 +1,63 @@
+# Local development stack. Nothing here is meant for production: the credentials are public.
+#   docker compose up --build -d     http://localhost:8080, emails at http://localhost:8025
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-local-root}
+      MYSQL_DATABASE: dental_clinic
+      MYSQL_USER: dental
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-local-only}
+    ports:
+      - "127.0.0.1:${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      # Over TCP: while the image initialises, MySQL answers only on the socket.
+      test: ["CMD-SHELL", "mysql -h127.0.0.1 -udental -p$$MYSQL_PASSWORD -e 'SELECT 1' dental_clinic"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
+
+  app:
+    build: .
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/dental_clinic?allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_USERNAME: dental
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-local-only}
+      JWT_SECRET: ${JWT_SECRET:-local-development-secret-do-not-use-anywhere-else}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
+      EMAIL_PROVIDER: smtp
+      MAIL_HOST: mailpit
+      MAIL_PORT: 1025
+      MAIL_FROM: ordinacija@demo.local
+      MAIL_SMTP_AUTH: "false"
+      MAIL_STARTTLS: "false"
+      # SMS codes appear in: docker compose logs app
+      SMS_PROVIDER: log
+      NOTIFICATION_LOG_CONTENT: "true"
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+
+  # Adds demo accounts once the application has created the schema.
+  seed:
+    image: mysql:8.0
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      MYSQL_PWD: ${MYSQL_PASSWORD:-local-only}
+    volumes:
+      - ./dev/seed.sql:/seed.sql:ro
+    entrypoint: ["sh", "-c", "mysql -hmysql -udental dental_clinic < /seed.sql"]
+
+volumes:
+  mysql-data:
