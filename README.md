@@ -19,7 +19,8 @@ and carries the design of the clinic it is made for, [drzaric.rs](https://drzari
   retries. [Transactional outbox](docs/adr/0004-notification-outbox.md)
 - **Reminders without a second system.** The history of an appointment decides whether its patient still needs one, so
   nobody is reminded twice or minutes after booking. [Reminders](docs/adr/0011-reminders.md)
-- **Sessions that resist theft.** Refresh tokens are hashed and single-use; reusing one ends every session of that user.
+- **Sessions that resist theft.** Refresh tokens are out of reach of scripts, hashed and single-use; reusing one ends
+  every session of that user.
   [Sessions](docs/adr/0005-sessions-and-secrets.md)
 - **Boundaries checked by the build.** A modular monolith whose module rules are ArchUnit tests.
   [Architecture](TARGET_ARCHITECTURE.md)
@@ -179,7 +180,6 @@ is configured**, and until then the site offers neither new accounts nor the con
 ## Known limits
 
 - Login throttling is per instance ([why](docs/adr/0006-in-memory-throttling.md)).
-- The frontend keeps tokens in `localStorage`; an `HttpOnly` cookie would be safer.
 - Nurses are edited in the database; there is no administration for them.
 - Reminders go out by email only, and there are no metrics beyond health checks.
 

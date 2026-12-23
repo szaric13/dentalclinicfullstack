@@ -57,7 +57,7 @@ Rules that can be pure Java are pure Java, so slot calculation is testable witho
 | Notifications | Transactional outbox with retry and backoff; no message broker |
 | Errors | RFC 9457 `ProblemDetail` with a stable `code` |
 | Schema | Flyway; Hibernate only validates |
-| Tokens | 15-minute access JWT, rotating refresh tokens stored as hashes |
+| Tokens | 15-minute access JWT, rotating refresh tokens in an `HttpOnly` cookie, stored as hashes |
 
 The full reasoning is in [docs/adr](docs/adr).
 

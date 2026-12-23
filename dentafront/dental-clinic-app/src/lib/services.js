@@ -21,7 +21,7 @@ export const authApi = {
   doctorLogin: (email, password) => data(api.post("/auth/doctor/login", { email, password })),
   doctorResetByEmail: (email) => data(api.post("/auth/doctor/forgot-password", { email })),
   /** The session is over for the user even if the server cannot be told. */
-  logout: (refreshToken) => api.post("/auth/logout", { refreshToken }).catch(() => {}),
+  logout: () => api.post("/auth/logout").catch(() => {}),
 }
 
 export const patientApi = {

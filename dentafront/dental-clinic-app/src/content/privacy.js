@@ -74,7 +74,7 @@ export const PRIVACY = {
       {
         title: "Kolačići i spoljni linkovi",
         blocks: [
-          { p: "Sajt ne postavlja kolačiće za praćenje i ne koristi analitiku ni oglašavanje. Kada se prijavite, Vaš pregledač čuva podatak o prijavi dok se ne odjavite." },
+          { p: "Sajt ne postavlja kolačiće za praćenje i ne koristi analitiku ni oglašavanje. Kada se prijavite, Vaš pregledač čuva podatak o prijavi i jedan kolačić koji je za nju neophodan, dok se ne odjavite, a najduže 7 dana od poslednjeg korišćenja naloga." },
           { p: "Linkovi ka Google mapama i Instagramu vode na spoljne sajtove, koji imaju svoja pravila privatnosti. Sa njih se ništa ne učitava dok ne kliknete link." },
         ],
       },
@@ -159,7 +159,7 @@ export const PRIVACY = {
       {
         title: "Cookies and external links",
         blocks: [
-          { p: "The website sets no tracking cookies and uses no analytics or advertising. When you sign in, your browser stores your session until you sign out." },
+          { p: "The website sets no tracking cookies and uses no analytics or advertising. When you sign in, your browser stores your session and one cookie that it needs, until you sign out or for at most 7 days after you last used the account." },
           { p: "Links to Google Maps and Instagram lead to external websites with their own privacy rules. Nothing is loaded from them until you click a link." },
         ],
       },

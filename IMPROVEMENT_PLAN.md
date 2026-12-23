@@ -25,5 +25,4 @@ else can be verified without them. **All ten are done.** Finding numbers refer t
 
 ## Left for later
 
-Next candidates: refresh token in an `HttpOnly` cookie, administration
-of services and nurses, appointment reminders, automated browser tests, metrics.
+Next candidates: administration of nurses, automatic database backups, metrics.

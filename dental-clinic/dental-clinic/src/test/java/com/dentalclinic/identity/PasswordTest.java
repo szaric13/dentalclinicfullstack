@@ -79,7 +79,7 @@ class PasswordTest extends IdentityTest {
                 .andExpect(jsonPath("$.code").value("WRONG_PASSWORD"));
         change(doctor, NEW_PASSWORD, "treca-lozinka").andExpect(status().isNoContent());
         loginDoctor(doctor.getEmail(), "treca-lozinka").andExpect(status().isOk());
-        auth("/doctor/refresh", "{'refreshToken':'" + session + "'}").andExpect(status().isUnauthorized());
+        withSession("/doctor/refresh", session).andExpect(status().isUnauthorized());
         assertThat(auditedActions()).contains("PASSWORD_RESET", "PASSWORD_CHANGED");
     }
 

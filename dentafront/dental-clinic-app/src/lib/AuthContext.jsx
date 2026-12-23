@@ -33,14 +33,14 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener("storage", sync)
   }, [])
 
-  const signIn = useCallback((tokens, kind) => {
-    session.set({ ...tokens, role: kind })
+  const signIn = useCallback(({ accessToken }, kind) => {
+    session.set({ accessToken, role: kind })
     setRole(tokenRole())
   }, [])
 
   /** Offered only on pages that need an account, so leaving is the job of their guard. */
   const signOut = useCallback((destination) => {
-    authApi.logout(session.refreshToken)
+    authApi.logout()
     session.clear()
     setSignedOutTo(destination)
     setRole(null)

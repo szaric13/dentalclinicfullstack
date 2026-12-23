@@ -61,5 +61,7 @@ On a host that allows SMTP, `EMAIL_PROVIDER=smtp` with `MAIL_HOST`, `MAIL_USERNA
 - New passwords need at least 8 characters.
 - Patients can change appointments up to 24 hours before the start, doctors up to the start.
 - New accounts are confirmed with a code from an email: `POST /api/auth/patient/verify-email` with phone, password and
-  code answers with the tokens. The endpoints that sent codes by SMS are gone.
+  code signs the patient in. The endpoints that sent codes by SMS are gone.
+- Signing in answers with the access token only. The refresh token is in an `HttpOnly` cookie, which
+  `POST /api/auth/*/refresh` and `/api/auth/logout` take instead of a body.
 - The backend sends no CORS headers. A frontend on another origin must proxy `/api`.

@@ -1,15 +1,17 @@
 import axios from "axios"
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "/api"
-const KEYS = ["accessToken", "refreshToken", "role"]
+const KEYS = ["accessToken", "role"]
+// Left by earlier versions; nothing reads it, and it does not belong here.
+localStorage.removeItem("refreshToken")
 
-/** The tokens and the kind of account ("PATIENT" or "DOCTOR") of this browser, shared by all its tabs. */
+/**
+ * The access token, valid for minutes, and the kind of account ("PATIENT" or "DOCTOR") of this browser, shared by
+ * all its tabs. The token that renews it is in a cookie that scripts cannot read.
+ */
 export const session = {
   get accessToken() {
     return localStorage.getItem("accessToken")
-  },
-  get refreshToken() {
-    return localStorage.getItem("refreshToken")
   },
   get role() {
     return localStorage.getItem("role")
@@ -45,20 +47,19 @@ function endSession() {
 let refreshInProgress = null
 
 /**
- * A refresh token works once, so requests that fail together share one refresh. Another tab may have used the
- * token first; then its result is already in localStorage and is taken from there.
+ * A session cookie works once, so requests that fail together share one refresh. Another tab may have used it
+ * first; then its result is already in localStorage and is taken from there.
  */
 function refreshAccessToken() {
   refreshInProgress ??= (async () => {
-    const refreshToken = session.refreshToken
-    const role = (session.role || "patient").toLowerCase()
+    const expired = session.accessToken
     try {
-      const { data } = await axios.post(`${API_BASE}/auth/${role}/refresh`, { refreshToken })
+      const { data } = await axios.post(`${API_BASE}/auth/${session.role.toLowerCase()}/refresh`)
       session.set(data)
       return data.accessToken
     } catch (error) {
       await new Promise((resolve) => setTimeout(resolve, 500))
-      if (session.refreshToken && session.refreshToken !== refreshToken) return session.accessToken
+      if (session.accessToken && session.accessToken !== expired) return session.accessToken
       throw error
     }
   })().finally(() => {
@@ -75,7 +76,7 @@ api.interceptors.response.use(
     if (!expired || original._retry) return Promise.reject(error)
 
     original._retry = true
-    if (!session.refreshToken) {
+    if (!session.role) {
       endSession()
       return Promise.reject(error)
     }

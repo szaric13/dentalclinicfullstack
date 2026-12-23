@@ -63,11 +63,40 @@ test("an appointment is booked, confirmed by the doctor, moved and cancelled", a
   await doctor.context().close()
 })
 
-test("signing out ends at the home page and closes the account", async ({ page }) => {
+test("an expired access token is renewed with a cookie that scripts cannot read", async ({ page, context }) => {
+  await signInAs(page, "patient")
+  await page.goto("/patient/dashboard")
+  await expect(page.getByRole("button", { name: "Odjavite se" })).toBeVisible()
+  const visible = await page.evaluate(() => document.cookie + Object.keys(localStorage).join())
+  expect(visible).not.toContain("refresh")
+  const [before] = await context.cookies(`${new URL(page.url()).origin}/api/auth`)
+  expect(before).toMatchObject({ name: "refresh_token", httpOnly: true, sameSite: "Strict" })
+
+  // Two tabs notice at the same time that the access token has expired.
+  const other = await context.newPage()
+  await other.goto("/")
+  await page.evaluate(() => {
+    const [header, payload] = localStorage.getItem("accessToken").split(".")
+    localStorage.setItem("accessToken", `${header}.${payload}.expired`)
+  })
+  await Promise.all([page.reload(), other.goto("/patient/dashboard")])
+  for (const tab of [page, other]) {
+    await expect(tab.getByRole("heading", { level: 1 })).toBeVisible()
+    await tab.waitForLoadState("networkidle")
+    await expect(tab).toHaveURL("/patient/dashboard")
+    await expect(tab.getByRole("alert")).toHaveCount(0)
+  }
+  expect(await page.evaluate(() => localStorage.getItem("accessToken"))).not.toContain(".expired")
+  const [after] = await context.cookies(`${new URL(page.url()).origin}/api/auth`)
+  expect(after.value).not.toBe(before.value)
+})
+
+test("signing out ends at the home page and closes the account", async ({ page, context }) => {
   await signInAs(page, "patient")
   await page.goto("/patient/dashboard")
   await page.getByRole("button", { name: "Odjavite se" }).click()
   await expect(page).toHaveURL("/")
+  await expect.poll(async () => (await context.cookies()).length).toBe(0)
   await page.goBack()
   await page.goto("/patient/dashboard")
   await expect(page).toHaveURL("/login")

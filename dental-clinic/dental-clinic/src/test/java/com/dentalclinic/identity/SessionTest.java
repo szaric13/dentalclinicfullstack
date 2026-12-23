@@ -17,6 +17,7 @@ import java.util.concurrent.Future;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 class SessionTest extends IdentityTest {
@@ -31,6 +32,30 @@ class SessionTest extends IdentityTest {
 
         var refreshed = refreshPatient(refreshToken(login)).andExpect(status().isOk());
         mvc.perform(bearer(get("/api/patient/profile"), accessToken(refreshed))).andExpect(status().isOk());
+    }
+
+    @Test
+    void refreshTokenIsKeptFromScriptsAndOtherSites() throws Exception {
+        String login = "{\"phone\":\"%s\",\"password\":\"%s\"}".formatted(fixtures.patient().getPhone(), Fixtures.PASSWORD);
+        mvc.perform(json(post("/api/auth/patient/login"), login).secure(true)).andExpect(status().isOk())
+                .andExpect(cookie().httpOnly(SessionCookie.NAME, true))
+                .andExpect(cookie().secure(SessionCookie.NAME, true))
+                .andExpect(cookie().sameSite(SessionCookie.NAME, "Strict"))
+                .andExpect(cookie().path(SessionCookie.NAME, "/api/auth"))
+                .andExpect(cookie().maxAge(SessionCookie.NAME, (int) Duration.ofDays(7).toSeconds()))
+                .andExpect(jsonPath("$.accessToken").exists())
+                .andExpect(jsonPath("$.length()").value(1));
+        // Development on localhost has no HTTPS.
+        mvc.perform(json(post("/api/auth/patient/login"), login)).andExpect(cookie().secure(SessionCookie.NAME, false));
+    }
+
+    @Test
+    void signingOutRemovesTheCookieButARefusedRefreshDoesNot() throws Exception {
+        String token = refreshToken(loginPatient(fixtures.patient().getPhone(), Fixtures.PASSWORD));
+        withSession("/logout", token).andExpect(status().isNoContent()).andExpect(cookie().maxAge(SessionCookie.NAME, 0));
+        refreshPatient(token).andExpect(status().isUnauthorized()).andExpect(cookie().doesNotExist(SessionCookie.NAME));
+        mvc.perform(post("/api/auth/patient/refresh")).andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/auth/logout")).andExpect(status().isNoContent());
     }
 
     @Test
@@ -89,8 +114,8 @@ class SessionTest extends IdentityTest {
     void signedOutTokenIsUselessAndItsReuseHarmless() throws Exception {
         String phone = fixtures.patient().getPhone();
         String old = refreshToken(loginPatient(phone, Fixtures.PASSWORD));
-        auth("/logout", "{'refreshToken':'" + old + "'}").andExpect(status().isNoContent());
-        auth("/logout", "{'refreshToken':'unknown'}").andExpect(status().isNoContent());
+        withSession("/logout", old).andExpect(status().isNoContent());
+        withSession("/logout", "unknown").andExpect(status().isNoContent());
         String current = refreshToken(loginPatient(phone, Fixtures.PASSWORD));
         clock.advance(Duration.ofMinutes(1));
         refreshPatient(old).andExpect(status().isUnauthorized());
@@ -107,7 +132,7 @@ class SessionTest extends IdentityTest {
     @Test
     void patientTokenCannotOpenADoctorSession() throws Exception {
         String token = refreshToken(loginPatient(fixtures.patient().getPhone(), Fixtures.PASSWORD));
-        auth("/doctor/refresh", "{'refreshToken':'" + token + "'}").andExpect(status().isUnauthorized());
+        withSession("/doctor/refresh", token).andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -116,7 +141,7 @@ class SessionTest extends IdentityTest {
         String token = refreshToken(loginDoctor(doctor.getEmail(), Fixtures.PASSWORD).andExpect(status().isOk()));
         mvc.perform(asAdmin(fixtures.doctor(), org.springframework.test.web.servlet.request.MockMvcRequestBuilders
                 .put("/api/admin/doctors/" + doctor.getId() + "/deactivate"))).andExpect(status().isOk());
-        auth("/doctor/refresh", "{'refreshToken':'" + token + "'}").andExpect(status().isUnauthorized());
+        withSession("/doctor/refresh", token).andExpect(status().isUnauthorized());
         loginDoctor(doctor.getEmail(), Fixtures.PASSWORD).andExpect(status().isForbidden());
     }
 

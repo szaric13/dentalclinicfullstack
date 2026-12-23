@@ -16,9 +16,6 @@ final class AuthRequests {
                        @NotBlank(message = "Lozinka je obavezna") String password) {
     }
 
-    record Refresh(@NotBlank(message = "Nedostaje refreshToken") String refreshToken) {
-    }
-
     record EmailCode(@NotBlank(message = "Broj telefona je obavezan") String phone,
                      @NotBlank(message = "Lozinka je obavezna") String password,
                      @NotBlank(message = "Kod je obavezan") String code) {

@@ -1,9 +1,11 @@
 package com.dentalclinic.identity;
 
+import com.dentalclinic.identity.SessionCookie.AccessToken;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -20,6 +22,9 @@ class AuthController {
     private final SessionService sessionService;
     private final PatientAccountService patientAccounts;
     private final PasswordService passwordService;
+    private final SessionCookie sessionCookie;
+
+    // A refused refresh leaves the cookie alone: another tab may have just received a new one.
 
     // --- patients
 
@@ -37,8 +42,9 @@ class AuthController {
 
     /** Finishes the registration and signs the patient in. */
     @PostMapping("/patient/verify-email")
-    TokenPair verifyEmail(@Valid @RequestBody AuthRequests.EmailCode body, HttpServletRequest http) {
-        return patientAccounts.verifyEmail(body.phone(), body.password(), body.code(), http.getRemoteAddr());
+    ResponseEntity<AccessToken> verifyEmail(@Valid @RequestBody AuthRequests.EmailCode body, HttpServletRequest http) {
+        return sessionCookie.signIn(patientAccounts.verifyEmail(body.phone(), body.password(), body.code(),
+                http.getRemoteAddr()), http);
     }
 
     @PostMapping("/patient/resend-code")
@@ -48,13 +54,14 @@ class AuthController {
     }
 
     @PostMapping("/patient/login")
-    TokenPair loginPatient(@Valid @RequestBody AuthRequests.PatientLogin body, HttpServletRequest http) {
-        return loginService.loginPatient(body.phone(), body.password(), http.getRemoteAddr());
+    ResponseEntity<AccessToken> loginPatient(@Valid @RequestBody AuthRequests.PatientLogin body, HttpServletRequest http) {
+        return sessionCookie.signIn(loginService.loginPatient(body.phone(), body.password(), http.getRemoteAddr()), http);
     }
 
     @PostMapping("/patient/refresh")
-    TokenPair refreshPatient(@Valid @RequestBody AuthRequests.Refresh body) {
-        return sessionService.refreshPatient(body.refreshToken());
+    ResponseEntity<AccessToken> refreshPatient(
+            @CookieValue(name = SessionCookie.NAME, defaultValue = "") String refreshToken, HttpServletRequest http) {
+        return sessionCookie.signIn(sessionService.refreshPatient(refreshToken), http);
     }
 
     @PostMapping("/patient/forgot-password")
@@ -66,13 +73,14 @@ class AuthController {
     // --- doctors
 
     @PostMapping("/doctor/login")
-    TokenPair loginDoctor(@Valid @RequestBody AuthRequests.DoctorLogin body, HttpServletRequest http) {
-        return loginService.loginDoctor(body.email(), body.password(), http.getRemoteAddr());
+    ResponseEntity<AccessToken> loginDoctor(@Valid @RequestBody AuthRequests.DoctorLogin body, HttpServletRequest http) {
+        return sessionCookie.signIn(loginService.loginDoctor(body.email(), body.password(), http.getRemoteAddr()), http);
     }
 
     @PostMapping("/doctor/refresh")
-    TokenPair refreshDoctor(@Valid @RequestBody AuthRequests.Refresh body) {
-        return sessionService.refreshDoctor(body.refreshToken());
+    ResponseEntity<AccessToken> refreshDoctor(
+            @CookieValue(name = SessionCookie.NAME, defaultValue = "") String refreshToken, HttpServletRequest http) {
+        return sessionCookie.signIn(sessionService.refreshDoctor(refreshToken), http);
     }
 
     @PostMapping("/doctor/forgot-password")
@@ -92,8 +100,10 @@ class AuthController {
 
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void logout(@Valid @RequestBody AuthRequests.Refresh body) {
-        sessionService.close(body.refreshToken());
+    ResponseEntity<Void> logout(@CookieValue(name = SessionCookie.NAME, defaultValue = "") String refreshToken,
+                                HttpServletRequest http) {
+        sessionService.close(refreshToken);
+        return sessionCookie.signOut(http);
     }
 
     /** @param available false while codes cannot be delivered, so that nobody fills in the form for nothing */

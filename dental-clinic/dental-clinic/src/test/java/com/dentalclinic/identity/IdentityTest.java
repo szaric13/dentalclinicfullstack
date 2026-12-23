@@ -2,6 +2,7 @@ package com.dentalclinic.identity;
 
 import com.dentalclinic.support.IntegrationTest;
 import com.jayway.jsonpath.JsonPath;
+import jakarta.servlet.http.Cookie;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.ResultActions;
@@ -29,11 +30,16 @@ abstract class IdentityTest extends IntegrationTest {
     }
 
     ResultActions refreshPatient(String token) throws Exception {
-        return auth("/patient/refresh", "{'refreshToken':'%s'}".formatted(token));
+        return withSession("/patient/refresh", token);
+    }
+
+    /** What a browser does with the cookie it has been given. */
+    ResultActions withSession(String path, String refreshToken) throws Exception {
+        return mvc.perform(post("/api/auth" + path).cookie(new Cookie(SessionCookie.NAME, refreshToken)));
     }
 
     static String refreshToken(ResultActions login) throws Exception {
-        return JsonPath.read(login.andReturn().getResponse().getContentAsString(), "$.refreshToken");
+        return login.andReturn().getResponse().getCookie(SessionCookie.NAME).getValue();
     }
 
     static String accessToken(ResultActions login) throws Exception {

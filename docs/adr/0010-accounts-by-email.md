@@ -12,7 +12,8 @@ clinic books appointments under a phone number, and whoever signs in with that n
   address, but the owner's code then does not activate the stranger's password.
 - Until the code is entered, the registration may be repeated, because a mistyped address is the most likely mistake.
 - A phone number that the clinic has booked for cannot be registered. The doctor writes down the patient's email with the
-  appointment or later under "Pacijenti", and "forgot password" sends the link there. The clinic vouches for what the SMS used to prove.
+  appointment or later under "Pacijenti", and "forgot password" sends the link there. The clinic vouches for what the
+  SMS used to prove.
 - Once an account exists, the clinic can correct the name but neither the phone number nor the address, because whoever
   controls the address controls the account. Correcting the address of a patient without an account makes links that
   were sent to the old one useless.

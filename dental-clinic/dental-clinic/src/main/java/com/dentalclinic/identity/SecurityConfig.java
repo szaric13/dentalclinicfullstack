@@ -25,7 +25,8 @@ class SecurityConfig {
         String doctor = Role.DOCTOR.name();
         String admin = Role.ADMIN.name();
         return http
-                // Tokens travel in the Authorization header, never in cookies, so CSRF does not apply.
+                // Access is granted by the Authorization header, which other sites cannot send. The only cookie renews
+                // or ends a session; it is SameSite=Strict and its answers cannot be read from elsewhere.
                 .csrf(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)

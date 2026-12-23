@@ -1,6 +1,6 @@
 const PASSWORD = "demo-lozinka"
 
-/** Signs in through the API and hands the session to the browser before the first page opens. */
+/** Signs in through the API, which sets the cookie, and hands over the rest before the first page opens. */
 export async function signInAs(page, who) {
   const doctor = who !== "patient"
   const response = await page.request.post(`/api/auth/${doctor ? "doctor" : "patient"}/login`, {
