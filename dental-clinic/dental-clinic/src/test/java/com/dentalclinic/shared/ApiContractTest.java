@@ -74,7 +74,8 @@ class ApiContractTest extends IntegrationTest {
     void hashedFilesAreCachedForGoodButPagesAreNot() throws Exception {
         mvc.perform(get("/assets/app-1a2b3c.js")).andExpect(status().isOk())
                 .andExpect(header().string("Cache-Control", containsString("immutable")));
-        mvc.perform(get("/usluge")).andExpect(header().string("Cache-Control", containsString("no-store")));
+        mvc.perform(get("/usluge")).andExpect(header().string("Cache-Control", "no-cache"));
+        mvc.perform(get("/api/public/services")).andExpect(header().string("Cache-Control", containsString("no-store")));
     }
 
     @Test
