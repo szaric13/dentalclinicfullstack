@@ -15,3 +15,7 @@ target/
 
 # Logs
 *.log
+# Terraform
+.terraform/
+*.tfstate*
+*.tfvars
