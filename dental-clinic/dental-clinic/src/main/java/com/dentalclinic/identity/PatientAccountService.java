@@ -14,7 +14,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Registration, which the patient finishes with a code sent to the email address. */
+/**
+ * Registration, which the patient finishes with a code sent to the email address. While no email can be sent, the
+ * account is open at once and nothing proves that the address is right.
+ */
 @Service
 @RequiredArgsConstructor
 class PatientAccountService {
@@ -28,18 +31,17 @@ class PatientAccountService {
     private final AttemptLimiter limiter;
     private final ApplicationEventPublisher events;
 
-    boolean isRegistrationAvailable() {
+    boolean isCodeRequired() {
         return emailDelivery.isAvailable();
     }
 
     /** May be repeated until the code is entered, because the address could have been mistyped. */
     @Transactional
     void register(RegistrationRequest request, String address) {
-        requireEmailDelivery();
         PasswordRules.check(request.password());
         limiter.require(Limit.CODE_FROM_ADDRESS, address);
         Patient patient = patients.findAndLockByPhone(request.phone())
-                .map(PatientAccountService::requireUnfinished).orElseGet(Patient::new);
+                .map(this::requireUnfinished).orElseGet(Patient::new);
         patientService.assignEmail(patient, request.email());
         limiter.require(Limit.CODE_TO_RECIPIENT, request.email());
         patient.setPhone(request.phone());
@@ -48,8 +50,11 @@ class PatientAccountService {
         patient.setLastName(request.lastName().strip());
         patient.setDateOfBirth(request.dateOfBirth());
         patient.setNotes(request.notes());
+        patient.setActive(!isCodeRequired());
         Patient saved = patients.save(patient);
-        codes.issue(saved);
+        if (isCodeRequired()) {
+            codes.issue(saved);
+        }
         events.publishEvent(new AuditEvent(Action.PATIENT_REGISTERED, SessionService.userOf(saved), null));
     }
 
@@ -92,18 +97,19 @@ class PatientAccountService {
 
     private void requireEmailDelivery() {
         if (!emailDelivery.isAvailable()) {
-            throw BusinessException.unavailable("REGISTRATION_UNAVAILABLE",
-                    "Otvaranje naloga trenutno nije moguće. Termin možete zakazati telefonom.");
+            throw BusinessException.unavailable("EMAIL_UNAVAILABLE",
+                    "Trenutno ne možemo da pošaljemo email. Pozovite nas telefonom.");
         }
     }
 
-    private static Patient requireUnfinished(Patient existing) {
-        if (existing.isVerified() || existing.getDeleted()) {
+    private Patient requireUnfinished(Patient existing) {
+        if (existing.hasAccount() || existing.getDeleted()) {
             throw BusinessException.conflict("PHONE_TAKEN", "Broj telefona već postoji. Prijavite se.");
         }
         if (existing.isUnfinishedRegistration()) {
             return existing;
         }
+        requireEmailDelivery(); // the only way into a record of the clinic is a link to the address it knows
         // Entered by the clinic: only the address that the clinic wrote down leads to these appointments.
         throw existing.getEmail() == null
                 ? BusinessException.conflict("ACCOUNT_WITHOUT_EMAIL", "Ordinacija već ima Vaše podatke, ali ne i Vaš "

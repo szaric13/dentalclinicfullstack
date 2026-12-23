@@ -169,7 +169,7 @@ CI runs all of them.
 
 The root `Dockerfile` builds one image with backend and frontend. It needs a PostgreSQL 17 database, such as a free [Neon](https://neon.com) project, and the variables in
 [.env.example](.env.example); `JWT_SECRET` and `PUBLIC_URL` must be set, and **emails are not delivered until a provider
-is configured**, and until then the site offers neither new accounts nor the contact form. The [deployment guide](docs/DEPLOYMENT.md) has the steps.
+is configured**, and until then new accounts need no code, passwords cannot be reset and there is no contact form. The [deployment guide](docs/DEPLOYMENT.md) has the steps.
 [infra/aws](infra/aws) has an optional Terraform configuration, tested against a mocked provider and never applied.
 
 ## Documentation

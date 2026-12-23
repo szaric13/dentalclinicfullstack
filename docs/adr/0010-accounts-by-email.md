@@ -18,13 +18,17 @@ clinic books appointments under a phone number, and whoever signs in with that n
   controls the address controls the account. Correcting the address of a patient without an account makes links that
   were sent to the old one useless.
 - Booking for a number ends an unfinished registration with the same number.
-- Without an email provider the site does not offer registration at all.
+- Without an email provider an account is open at once, without a code, so that patients can book before the clinic has
+  set up email. Such accounts keep working afterwards. Records that the clinic made stay closed, because only a link
+  to the known address opens them, and links for a new password are refused instead of promised.
 - Emails go through Brevo's HTTPS API, because Render's free plan blocks SMTP. SMTP remains for other hosts.
 
 **Alternatives.** Paying for SMS. Signing in with Google, which needs no code but leaves out patients without such an
 account and would make the site depend on Google.
 
-**Consequences.** Nothing proves the phone number of somebody who registers before their first visit. If a stranger does
+**Consequences.** Accounts opened without a code prove nothing: the address may be mistyped or somebody else's, and
+messages go there once email works. The clinic can correct the address and number of such an account in the panel.
+Nothing proves the phone number of somebody who registers before their first visit. If a stranger does
 so with another person's number and the clinic later books for that number, the stranger sees that appointment. The
 doctor would notice: the schedule shows the name from the account, not the one just typed. Accounts confirmed by SMS
 earlier keep working.

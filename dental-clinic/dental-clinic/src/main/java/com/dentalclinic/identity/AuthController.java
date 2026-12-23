@@ -30,14 +30,14 @@ class AuthController {
 
     @GetMapping("/patient/registration")
     RegistrationStatus registration() {
-        return new RegistrationStatus(patientAccounts.isRegistrationAvailable());
+        return new RegistrationStatus(patientAccounts.isCodeRequired());
     }
 
     @PostMapping("/patient/register")
     @ResponseStatus(HttpStatus.CREATED)
-    MessageResponse register(@Valid @RequestBody RegistrationRequest body, HttpServletRequest http) {
+    RegistrationStatus register(@Valid @RequestBody RegistrationRequest body, HttpServletRequest http) {
         patientAccounts.register(body, http.getRemoteAddr());
-        return new MessageResponse("Poslali smo kod na email.");
+        return registration();
     }
 
     /** Finishes the registration and signs the patient in. */
@@ -106,7 +106,7 @@ class AuthController {
         return sessionCookie.signOut(http);
     }
 
-    /** @param available false while codes cannot be delivered, so that nobody fills in the form for nothing */
-    record RegistrationStatus(boolean available) {
+    /** @param codeRequired false while codes cannot be delivered; the patient can then sign in at once */
+    record RegistrationStatus(boolean codeRequired) {
     }
 }

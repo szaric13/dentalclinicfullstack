@@ -77,6 +77,11 @@ public class Patient {
         return Boolean.TRUE.equals(emailVerified) || Boolean.TRUE.equals(phoneVerified);
     }
 
+    /** Can sign in. While no email could be sent, accounts were opened without a code; walk-ins have no password. */
+    public boolean hasAccount() {
+        return isVerified() || (active && !password.isBlank());
+    }
+
     /** Somebody filled in the form but never entered the code. Patients entered by the clinic are active at once. */
     public boolean isUnfinishedRegistration() {
         return !isVerified() && !active;

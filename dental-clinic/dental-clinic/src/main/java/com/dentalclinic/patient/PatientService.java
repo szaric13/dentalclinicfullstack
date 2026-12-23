@@ -43,7 +43,7 @@ public class PatientService {
     @Transactional
     public Patient findOrCreateWalkIn(String phone, String firstName, String lastName, String email) {
         Optional<Patient> known = patients.findAndLockByPhone(phone);
-        if (known.isPresent() && known.get().isVerified()) {
+        if (known.isPresent() && known.get().hasAccount()) {
             return known.get();
         }
         Patient patient = known.orElseGet(Patient::new);

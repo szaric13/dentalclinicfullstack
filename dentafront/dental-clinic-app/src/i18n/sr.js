@@ -264,6 +264,7 @@ export default {
       lastName: "Prezime",
       email: "Email",
       emailHint: "Na ovu adresu šaljemo kod za potvrdu i obaveštenja o terminima.",
+      emailHintNoCode: "Na nju Vam pišemo u vezi sa terminima.",
       birthDate: "Datum rođenja",
       notes: "Šta treba da znamo",
       notesHint: "Na primer alergije, hronične bolesti ili terapija koju uzimate.",
@@ -272,8 +273,6 @@ export default {
       submit: "Otvorite nalog",
       haveAccount: "Već imate nalog?",
       login: "Prijavite se",
-      unavailable: "Nalog trenutno ne možete da otvorite",
-      unavailableText: "Radimo na tome. Do tada termin zakažite telefonom ili lično u ordinaciji.",
     },
     verify: {
       title: "Upišite kod iz emaila",

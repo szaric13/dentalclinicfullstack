@@ -42,7 +42,7 @@ class LoginService {
     @Transactional(noRollbackFor = BusinessException.class)
     TokenPair loginPatient(String phone, String password, String address) {
         Patient patient = authenticate(patients.findByPhone(phone), phone, password, address);
-        if (!patient.isVerified()) {
+        if (!patient.hasAccount()) {
             throw BusinessException.forbidden("EMAIL_NOT_VERIFIED", "Email nije potvrđen.");
         }
         return open(patient);

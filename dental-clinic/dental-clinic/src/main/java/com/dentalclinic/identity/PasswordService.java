@@ -6,6 +6,7 @@ import com.dentalclinic.patient.PatientEmailChanged;
 import com.dentalclinic.patient.PatientRepository;
 import com.dentalclinic.shared.audit.AuditEvent;
 import com.dentalclinic.shared.audit.AuditEvent.Action;
+import com.dentalclinic.shared.email.EmailDelivery;
 import com.dentalclinic.shared.error.BusinessException;
 import com.dentalclinic.shared.security.AuthenticatedUser;
 import com.dentalclinic.shared.security.Role;
@@ -38,6 +39,7 @@ class PasswordService {
     private final SessionService sessions;
     private final PasswordEncoder passwordEncoder;
     private final AttemptLimiter limiter;
+    private final EmailDelivery emailDelivery;
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
@@ -143,6 +145,10 @@ class PasswordService {
     }
 
     private void limitRequests(String email, String address) {
+        if (!emailDelivery.isAvailable()) {
+            throw BusinessException.unavailable("EMAIL_UNAVAILABLE",
+                    "Trenutno ne možemo da pošaljemo email. Pozovite nas telefonom.");
+        }
         limiter.require(Limit.CODE_FROM_ADDRESS, address);
         limiter.require(Limit.CODE_TO_RECIPIENT, email);
     }
