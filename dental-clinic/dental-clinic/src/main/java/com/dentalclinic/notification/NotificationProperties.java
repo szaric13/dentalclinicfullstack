@@ -18,11 +18,19 @@ record NotificationProperties(
         @DefaultValue({"1m", "5m", "30m", "2h"}) List<Duration> retryDelays,
         @DefaultValue("90d") Duration retention,
         @DefaultValue Email email,
+        @DefaultValue Brevo brevo,
         @DefaultValue Twilio twilio) {
 
     /** @param clinicInbox receives messages from the contact form; without it the form is switched off */
     record Email(@DefaultValue("log") String provider, @DefaultValue("noreply@localhost") String from,
                  @DefaultValue("") String clinicInbox) {
+
+        boolean isConfigured() {
+            return !"log".equals(provider);
+        }
+    }
+
+    record Brevo(@DefaultValue("") String apiKey, @DefaultValue("https://api.brevo.com") String url) {
     }
 
     record Twilio(@DefaultValue("") String accountSid, @DefaultValue("") String authToken,

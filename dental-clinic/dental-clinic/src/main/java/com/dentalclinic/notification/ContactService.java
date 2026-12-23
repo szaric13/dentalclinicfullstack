@@ -21,7 +21,7 @@ class ContactService {
     private final Clock clock;
 
     boolean isAvailable() {
-        return "smtp".equals(properties.email().provider()) && !properties.email().clinicInbox().isBlank();
+        return properties.email().isConfigured() && !properties.email().clinicInbox().isBlank();
     }
 
     @Transactional
