@@ -11,7 +11,6 @@ export const ROUTES = {
   privacy: { sr: "/politika-privatnosti", en: "/en/privacy-policy" },
   login: { sr: "/login", en: "/en/login" },
   register: { sr: "/register", en: "/en/register" },
-  verifyPhone: { sr: "/verify-phone", en: "/en/verify-phone" },
   forgotPassword: { sr: "/forgot-password", en: "/en/forgot-password" },
   resetPassword: { sr: "/reset-password", en: "/en/reset-password" },
   appointments: { sr: "/patient/dashboard", en: "/en/patient/dashboard" },
@@ -31,6 +30,7 @@ export const REDIRECTS = {
   "/profile/:slug": "/o-ordinaciji",
   "/doctor/:id": "/o-ordinaciji",
   "/contact": "/kontakt",
+  "/verify-phone": "/login",
 }
 
 export function languageOf(pathname) {

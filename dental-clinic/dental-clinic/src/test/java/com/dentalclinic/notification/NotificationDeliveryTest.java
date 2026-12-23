@@ -1,7 +1,7 @@
 package com.dentalclinic.notification;
 
 import com.dentalclinic.catalog.DentalService;
-import com.dentalclinic.identity.PhoneCodeIssued;
+import com.dentalclinic.identity.EmailCodeIssued;
 import com.dentalclinic.patient.Patient;
 import com.dentalclinic.staff.Doctor;
 import com.dentalclinic.support.IntegrationTest;
@@ -12,7 +12,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.mail.MailSendException;
 import org.springframework.mail.SimpleMailMessage;
-import org.springframework.test.context.TestPropertySource;
 
 import java.time.Duration;
 import java.time.LocalDate;
@@ -27,7 +26,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@TestPropertySource(properties = "notification.email.provider=smtp")
 class NotificationDeliveryTest extends IntegrationTest {
 
     @Autowired private NotificationDispatcher dispatcher;
@@ -132,13 +130,13 @@ class NotificationDeliveryTest extends IntegrationTest {
 
     @Test
     void codesAreErasedAfterDeliveryAndNeverSentLate() {
-        events.publishEvent(new PhoneCodeIssued("0641234567", "123456", clock.instant().plusSeconds(600)));
+        events.publishEvent(new EmailCodeIssued("ana@example.com", "123456", clock.instant().plusSeconds(600)));
         assertThat(all().getFirst().getBody()).contains("123456");
         dispatcher.sendDue();
         assertThat(all().getFirst().getStatus()).isEqualTo(SENT);
         assertThat(all().getFirst().getBody()).isNull();
 
-        events.publishEvent(new PhoneCodeIssued("0641234567", "654321", clock.instant().plusSeconds(600)));
+        events.publishEvent(new EmailCodeIssued("ana@example.com", "654321", clock.instant().plusSeconds(600)));
         clock.advance(Duration.ofMinutes(10));
         dispatcher.sendDue();
         assertThat(all().getLast().getStatus()).isEqualTo(FAILED);

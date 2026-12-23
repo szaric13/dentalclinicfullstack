@@ -48,37 +48,23 @@ class PasswordTest extends IdentityTest {
         Patient patient = fixtures.patient();
         for (String[] pair : new String[][]{
                 {"/patient/forgot-password", "{'email':'%s'}", patient.getEmail(), "niko@example.com"},
-                {"/patient/forgot-password-phone", "{'phone':'%s'}", patient.getPhone(), "0699999999"},
                 {"/doctor/forgot-password", "{'email':'%s'}", fixtures.doctor().getEmail(), "niko2@example.com"}}) {
             String known = auth(pair[0], pair[1].formatted(pair[2])).andExpect(status().isOk())
                     .andReturn().getResponse().getContentAsString();
             auth(pair[0], pair[1].formatted(pair[3])).andExpect(status().isOk()).andExpect(content().json(known));
         }
-        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM notifications", Integer.class)).isEqualTo(3);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM notifications", Integer.class)).isEqualTo(2);
     }
 
-    /** The audit guessed a reset code after 50 wrong attempts. */
+    /** The clinic wrote the address down; the link proves that the reader owns it. */
     @Test
-    void phoneCodeCannotBeGuessed() throws Exception {
-        String phone = fixtures.patient().getPhone();
-        auth("/patient/forgot-password-phone", "{'phone':'" + phone + "'}");
-        String code = lastCode();
-        String wrong = code.equals("000000") ? "000001" : "000000";
-        for (int i = 0; i < 5; i++) {
-            resetByPhone(phone, wrong).andExpect(status().isBadRequest());
-        }
-        resetByPhone(phone, code).andExpect(status().isBadRequest());
-        loginPatient(phone, Fixtures.PASSWORD).andExpect(status().isOk());
-    }
-
-    @Test
-    void walkInPatientGetsAnAccountByProvingThePhone() throws Exception {
+    void walkInPatientGetsAnAccountThroughTheAddressTheClinicKnows() throws Exception {
         String phone = "0650001112";
-        fixtures.save(Patient.builder().phone(phone).password("").firstName("Petar").lastName("P")
-                .active(true).deleted(false).phoneVerified(false).emailVerified(false).build());
+        fixtures.save(Patient.builder().phone(phone).email("petar@example.com").password("").firstName("Petar")
+                .lastName("P").active(true).deleted(false).phoneVerified(false).emailVerified(false).build());
         loginPatient(phone, "temp123").andExpect(status().isUnauthorized());
-        auth("/patient/forgot-password-phone", "{'phone':'" + phone + "'}");
-        resetByPhone(phone, lastCode()).andExpect(status().isOk());
+        auth("/patient/forgot-password", "{'email':'petar@example.com'}").andExpect(status().isOk());
+        resetByLink(lastResetToken(), NEW_PASSWORD).andExpect(status().isOk());
         loginPatient(phone, NEW_PASSWORD).andExpect(status().isOk());
     }
 
@@ -119,10 +105,5 @@ class PasswordTest extends IdentityTest {
 
     private org.springframework.test.web.servlet.ResultActions resetByLink(String token, String password) throws Exception {
         return auth("/reset-password", "{'token':'%s','newPassword':'%s'}".formatted(token, password));
-    }
-
-    private org.springframework.test.web.servlet.ResultActions resetByPhone(String phone, String code) throws Exception {
-        return auth("/patient/reset-password-phone",
-                "{'phone':'%s','code':'%s','newPassword':'%s'}".formatted(phone, code, NEW_PASSWORD));
     }
 }

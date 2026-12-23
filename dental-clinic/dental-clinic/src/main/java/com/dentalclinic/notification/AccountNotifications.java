@@ -1,7 +1,7 @@
 package com.dentalclinic.notification;
 
 import com.dentalclinic.identity.PasswordResetRequested;
-import com.dentalclinic.identity.PhoneCodeIssued;
+import com.dentalclinic.identity.EmailCodeIssued;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
@@ -22,9 +22,11 @@ class AccountNotifications {
 
     @EventListener
     @Transactional
-    public void on(PhoneCodeIssued e) {
-        notifications.save(Notification.sms(e.phone(),
-                        "Ordinacija dr Zarić: vaš kod je " + e.code() + ". Ne delite ga ni sa kim.", now())
+    public void on(EmailCodeIssued e) {
+        notifications.save(Notification.email(e.email(), "Kod za Vaš nalog – Ordinacija dr Zarić",
+                        "Vaš kod je " + e.code() + ". Važi 10 minuta.\n\nUpišite ga na sajtu da završite otvaranje "
+                                + "naloga.\n\nAko niste Vi otvarali nalog, zanemarite ovu poruku.\n\nOrdinacija dr Zarić",
+                        now())
                 .sensitiveUntil(LocalDateTime.ofInstant(e.expiresAt(), ZoneOffset.UTC)));
     }
 

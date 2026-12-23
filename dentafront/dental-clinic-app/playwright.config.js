@@ -18,6 +18,6 @@ export default defineConfig({
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
     // Accounts are shared, so what changes data runs once; the small screen is checked by the other files.
-    { name: "phone", use: { ...devices["Pixel 7"] }, testIgnore: "**/appointments.spec.js" },
+    { name: "phone", use: { ...devices["Pixel 7"] }, testIgnore: "**/{appointments,account}.spec.js" },
   ],
 })

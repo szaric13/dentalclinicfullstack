@@ -79,15 +79,6 @@ class ApiContractTest extends IntegrationTest {
     }
 
     @Test
-    void contactFormIsSwitchedOffWithoutAnEmailProvider() throws Exception {
-        mvc.perform(get("/api/public/contact")).andExpect(jsonPath("$.available").value(false));
-        mvc.perform(json(post("/api/public/contact"), """
-                {"name":"Mira","email":"mira@test.local","message":"Zdravo","consent":true}"""))
-                .andExpect(status().isServiceUnavailable())
-                .andExpect(jsonPath("$.code").value("CONTACT_UNAVAILABLE"));
-    }
-
-    @Test
     void healthProbesArePublicAndRevealNoDetails() throws Exception {
         for (String probe : new String[]{"/actuator/health/liveness", "/actuator/health/readiness"}) {
             mvc.perform(get(probe)).andExpect(status().isOk())

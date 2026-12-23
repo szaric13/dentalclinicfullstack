@@ -1,6 +1,10 @@
-import { Link, useLocation, useNavigate } from "react-router-dom"
+import { useState } from "react"
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom"
+import { CLINIC } from "../../content/clinic.js"
 import { useForm } from "../../hooks/useForm.js"
+import { useLoad } from "../../hooks/useLoad.js"
 import { useLanguage } from "../../i18n/LanguageContext.jsx"
+import { useAuth } from "../../lib/AuthContext.jsx"
 import { clinicNow, dayKey } from "../../lib/dates.js"
 import { errorCode } from "../../lib/errors.js"
 import { fill } from "../../lib/format.js"
@@ -9,14 +13,18 @@ import { digitsOf, isEmail, isPassword, isPhone } from "../../lib/validation.js"
 import AuthCard from "../../components/AuthCard.jsx"
 import Button from "../../components/Button.jsx"
 import { PasswordField, TextArea, TextField } from "../../components/Field.jsx"
-import Notice from "../../components/Notice.jsx"
+import Notice, { Loading } from "../../components/Notice.jsx"
 import Page from "../../components/Page.jsx"
+import CodeStep from "./CodeStep.jsx"
 import styles from "./RegisterPage.module.css"
 
 export default function RegisterPage() {
   const { t, to } = useLanguage()
   const { state } = useLocation()
   const navigate = useNavigate()
+  const { isPatient, isStaff } = useAuth()
+  const { data: registration, loading } = useLoad(authApi.registration)
+  const [waitingForCode, setWaitingForCode] = useState(false)
   const today = dayKey(clinicNow())
   const form = useForm({
     initial: { firstName: "", lastName: "", phone: "", email: "", dateOfBirth: "", notes: "", password: "" },
@@ -43,13 +51,27 @@ export default function RegisterPage() {
         })
       } catch (error) {
         if (errorCode(error) !== "ACCOUNT_NOT_VERIFIED") throw error
-        // The practice has booked for this number before, or its owner never entered the code.
-        navigate(to("forgotPassword"), { state: { phone: values.phone, existing: true } })
+        // The practice has booked for this patient and knows the address, so a link to it opens the account.
+        navigate(to("forgotPassword"), { state: { email: values.email, existing: true } })
         return
       }
-      navigate(to("verifyPhone"), { state: { phone: values.phone, from: state?.from } })
+      setWaitingForCode(true)
     },
   })
+
+  if (isStaff) return <Navigate to="/doctor/dashboard" replace />
+  if (isPatient) return <Navigate to={state?.from || to("appointments")} replace />
+  if (loading) return <Loading className={styles.loading} />
+  if (registration && !registration.available) return <Unavailable />
+
+  if (waitingForCode) {
+    const { phone, password, email } = form.values
+    return (
+      <Page title={t.auth.verify.title} route="register" noindex>
+        <CodeStep {...{ phone, password, email }} onBack={() => setWaitingForCode(false)} />
+      </Page>
+    )
+  }
 
   return (
     <Page title={t.auth.register.title} route="register" noindex>
@@ -82,6 +104,18 @@ export default function RegisterPage() {
           {form.failure && <Notice kind="error">{form.failure}</Notice>}
           <Button type="submit" busy={form.busy}>{t.auth.register.submit}</Button>
         </form>
+      </AuthCard>
+    </Page>
+  )
+}
+
+/** The practice has not set up its email yet, and without a code no account can be finished. */
+function Unavailable() {
+  const { t } = useLanguage()
+  return (
+    <Page title={t.auth.register.title} route="register" noindex>
+      <AuthCard title={t.auth.register.unavailable} lead={t.auth.register.unavailableText}>
+        <Button href={CLINIC.phoneHref} className={styles.call}>{t.actions.callNumber(CLINIC.phone)}</Button>
       </AuthCard>
     </Page>
   )

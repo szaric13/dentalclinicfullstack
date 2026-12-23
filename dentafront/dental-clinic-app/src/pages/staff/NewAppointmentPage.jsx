@@ -8,7 +8,7 @@ import { errorCode } from "../../lib/errors.js"
 import { formatDuration } from "../../lib/format.js"
 import { freeStarts, patientsOf, takesTime } from "../../lib/schedule.js"
 import { doctorApi } from "../../lib/services.js"
-import { digitsOf, isPhone } from "../../lib/validation.js"
+import { digitsOf, isEmail, isPhone } from "../../lib/validation.js"
 import Button from "../../components/Button.jsx"
 import { SelectField, TextArea, TextField } from "../../components/Field.jsx"
 import Notice, { LoadError, Loading } from "../../components/Notice.jsx"
@@ -52,6 +52,7 @@ function AppointmentForm({ services }) {
       patientPhone: "",
       patientFirstName: "",
       patientLastName: "",
+      patientEmail: "",
       patientNotes: "",
     },
     validate: (values) => {
@@ -60,6 +61,7 @@ function AppointmentForm({ services }) {
       if (!isPhone(values.patientPhone)) errors.patientPhone = "Upišite broj telefona, 9 do 15 cifara."
       if (!values.patientFirstName.trim()) errors.patientFirstName = "Upišite ime."
       if (!values.patientLastName.trim()) errors.patientLastName = "Upišite prezime."
+      if (values.patientEmail.trim() && !isEmail(values.patientEmail)) errors.patientEmail = "Upišite email, na primer ime@primer.rs."
       return errors
     },
     onSubmit: async ({ date, time, ...values }) => {
@@ -71,6 +73,7 @@ function AppointmentForm({ services }) {
           patientPhone: digitsOf(values.patientPhone),
           patientFirstName: values.patientFirstName.trim(),
           patientLastName: values.patientLastName.trim(),
+          patientEmail: values.patientEmail.trim() || null,
           patientNotes: values.patientNotes.trim() || null,
         })
       } catch (error) {
@@ -152,6 +155,15 @@ function AppointmentForm({ services }) {
             <TextField label="Ime" autoComplete="off" maxLength={100} {...form.field("patientFirstName")} />
             <TextField label="Prezime" autoComplete="off" maxLength={100} {...form.field("patientLastName")} />
           </div>
+          <TextField
+            label="Email"
+            type="email"
+            hint="Na njega stižu obaveštenja o terminu, a pacijent preko njega može i da otvori nalog na sajtu."
+            autoComplete="off"
+            maxLength={255}
+            optional
+            {...form.field("patientEmail")}
+          />
           <TextArea label="Napomena" maxLength={500} optional {...form.field("patientNotes")} />
         </div>
       </Panel>

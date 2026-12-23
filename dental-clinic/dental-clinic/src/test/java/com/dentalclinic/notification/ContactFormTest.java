@@ -20,8 +20,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@TestPropertySource(properties = {"notification.email.provider=smtp",
-        "notification.email.clinic-inbox=ordinacija@test.local"})
+@TestPropertySource(properties = "notification.email.clinic-inbox=ordinacija@test.local")
 class ContactFormTest extends IntegrationTest {
 
     @Autowired private NotificationDispatcher dispatcher;

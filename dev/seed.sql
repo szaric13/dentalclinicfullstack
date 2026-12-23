@@ -10,7 +10,7 @@ ON CONFLICT DO NOTHING;
 INSERT INTO patients (id, phone, email, password, first_name, last_name, active, deleted, email_verified,
                       phone_verified, created_at)
 VALUES (1, '0640000001', 'pacijent@demo.local', '$2a$10$btPuJZtMC3xOyFjCkszuBuvt35ftre9YDrZ5JlNnPoTQcfUEe56wa',
-        'Petar', 'Demo', true, false, false, true, now() AT TIME ZONE 'UTC')
+        'Petar', 'Demo', true, false, true, false, now() AT TIME ZONE 'UTC')
 ON CONFLICT DO NOTHING;
 
 INSERT INTO services (id, name, description, duration_minutes, price, specialization, active, deleted, created_at)

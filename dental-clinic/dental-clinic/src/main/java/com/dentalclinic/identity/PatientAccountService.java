@@ -3,8 +3,10 @@ package com.dentalclinic.identity;
 import com.dentalclinic.identity.AttemptLimiter.Limit;
 import com.dentalclinic.patient.Patient;
 import com.dentalclinic.patient.PatientRepository;
+import com.dentalclinic.patient.PatientService;
 import com.dentalclinic.shared.audit.AuditEvent;
 import com.dentalclinic.shared.audit.AuditEvent.Action;
+import com.dentalclinic.shared.email.EmailDelivery;
 import com.dentalclinic.shared.error.BusinessException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
@@ -12,90 +14,101 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Registration and everything else a patient proves with a code sent to the phone. */
+/** Registration, which the patient finishes with a code sent to the email address. */
 @Service
 @RequiredArgsConstructor
 class PatientAccountService {
 
     private final PatientRepository patients;
+    private final PatientService patientService;
     private final PasswordEncoder passwordEncoder;
-    private final PhoneCodeService codes;
-    private final PasswordService passwords;
+    private final EmailCodeService codes;
+    private final LoginService loginService;
+    private final EmailDelivery emailDelivery;
     private final AttemptLimiter limiter;
     private final ApplicationEventPublisher events;
 
+    boolean isRegistrationAvailable() {
+        return emailDelivery.isAvailable();
+    }
+
+    /** May be repeated until the code is entered, because the address could have been mistyped. */
     @Transactional
     void register(RegistrationRequest request, String address) {
+        requireEmailDelivery();
         PasswordRules.check(request.password());
         limiter.require(Limit.CODE_FROM_ADDRESS, address);
-        patients.findByPhone(request.phone()).ifPresent(existing -> {
-            // A code must not activate a password chosen by somebody else, so an unverified account is never reused.
-            throw Boolean.TRUE.equals(existing.getPhoneVerified())
-                    ? BusinessException.conflict("PHONE_TAKEN", "Broj telefona već postoji. Prijavite se.")
-                    : BusinessException.conflict("ACCOUNT_NOT_VERIFIED", "Nalog sa ovim brojem već postoji, ali nije "
-                    + "potvrđen. Postavite lozinku preko opcije „Zaboravljena lozinka“.");
-        });
-        if (patients.existsByEmailIgnoreCase(request.email())) {
-            throw BusinessException.conflict("EMAIL_TAKEN", "Email već postoji.");
+        Patient patient = patients.findAndLockByPhone(request.phone())
+                .map(PatientAccountService::requireUnfinished).orElseGet(Patient::new);
+        patientService.assignEmail(patient, request.email());
+        limiter.require(Limit.CODE_TO_RECIPIENT, request.email());
+        patient.setPhone(request.phone());
+        patient.setPassword(passwordEncoder.encode(request.password()));
+        patient.setFirstName(request.firstName().strip());
+        patient.setLastName(request.lastName().strip());
+        patient.setDateOfBirth(request.dateOfBirth());
+        patient.setNotes(request.notes());
+        Patient saved = patients.save(patient);
+        codes.issue(saved);
+        events.publishEvent(new AuditEvent(Action.PATIENT_REGISTERED, SessionService.userOf(saved), null));
+    }
+
+    /**
+     * Needs the password too: a code must not activate a password that somebody else chose for this address.
+     * Whoever has both is signed in.
+     */
+    @Transactional(noRollbackFor = BusinessException.class)
+    TokenPair verifyEmail(String phone, String password, String code, String address) {
+        Patient patient = loginService.authenticate(patients.findAndLockByPhone(phone), phone, password, address);
+        if (!patient.isVerified()) {
+            redeem(patient, code, address);
+            patient.setEmailVerified(true);
+            events.publishEvent(new AuditEvent(Action.EMAIL_VERIFIED, SessionService.userOf(patient), null));
         }
-        limiter.require(Limit.CODE_TO_RECIPIENT, request.phone());
-        Patient patient = patients.save(Patient.builder()
-                .phone(request.phone()).password(passwordEncoder.encode(request.password()))
-                .firstName(request.firstName().strip()).lastName(request.lastName().strip())
-                .email(request.email()).dateOfBirth(request.dateOfBirth()).notes(request.notes())
-                .active(false).deleted(false).emailVerified(false).phoneVerified(false).build());
-        codes.issue(patient);
-        events.publishEvent(new AuditEvent(Action.PATIENT_REGISTERED, SessionService.userOf(patient), null));
+        return loginService.open(patient);
     }
 
     @Transactional(noRollbackFor = BusinessException.class)
-    void verifyPhone(String phone, String code, String address) {
-        Patient patient = redeem(phone, code, address);
-        patient.setPhoneVerified(true);
-        patient.setActive(true);
-        events.publishEvent(new AuditEvent(Action.PHONE_VERIFIED, SessionService.userOf(patient), null));
-    }
-
-    /** The caller learns nothing about whether the account exists. */
-    @Transactional
-    void resendVerificationCode(String phone, String address) {
-        sendCode(phone, address, false);
-    }
-
-    @Transactional
-    void requestPasswordReset(String phone, String address) {
-        sendCode(phone, address, true);
-    }
-
-    /** Also the way for patients entered by the clinic to get their first password. */
-    @Transactional(noRollbackFor = BusinessException.class)
-    void resetPassword(String phone, String code, String newPassword, String address) {
-        PasswordRules.check(newPassword);
-        Patient patient = redeem(phone, code, address);
-        patient.setPhoneVerified(true);
-        patient.setActive(true);
-        passwords.set(patient, newPassword, Action.PASSWORD_RESET);
-    }
-
-    private void sendCode(String phone, String address, boolean evenIfVerified) {
+    void resendCode(String phone, String password, String address) {
+        requireEmailDelivery();
+        Patient patient = loginService.authenticate(patients.findAndLockByPhone(phone), phone, password, address);
+        if (patient.isVerified() || patient.getEmail() == null) {
+            return;
+        }
         limiter.require(Limit.CODE_FROM_ADDRESS, address);
-        limiter.require(Limit.CODE_TO_RECIPIENT, phone);
-        patients.findAndLockByPhone(phone)
-                .filter(p -> !p.getDeleted())
-                .filter(p -> evenIfVerified || !Boolean.TRUE.equals(p.getPhoneVerified()))
-                .ifPresentOrElse(codes::issue, () -> passwordEncoder.encode("000000")); // equally slow either way
+        limiter.require(Limit.CODE_TO_RECIPIENT, patient.getEmail());
+        codes.issue(patient);
     }
 
-    private Patient redeem(String phone, String code, String address) {
+    private void redeem(Patient patient, String code, String address) {
         if (limiter.isExhausted(Limit.GUESS_FROM_ADDRESS, address)) {
             throw AttemptLimiter.tooMany();
         }
-        return patients.findAndLockByPhone(phone)
-                .filter(p -> !p.getDeleted())
-                .filter(p -> codes.redeem(p, code))
-                .orElseThrow(() -> {
-                    limiter.record(Limit.GUESS_FROM_ADDRESS, address);
-                    return BusinessException.invalid("INVALID_CODE", "Neispravan ili istekao kod.");
-                });
+        if (!codes.redeem(patient, code)) {
+            limiter.record(Limit.GUESS_FROM_ADDRESS, address);
+            throw BusinessException.invalid("INVALID_CODE", "Neispravan ili istekao kod.");
+        }
+    }
+
+    private void requireEmailDelivery() {
+        if (!emailDelivery.isAvailable()) {
+            throw BusinessException.unavailable("REGISTRATION_UNAVAILABLE",
+                    "Otvaranje naloga trenutno nije moguće. Termin možete zakazati telefonom.");
+        }
+    }
+
+    private static Patient requireUnfinished(Patient existing) {
+        if (existing.isVerified() || existing.getDeleted()) {
+            throw BusinessException.conflict("PHONE_TAKEN", "Broj telefona već postoji. Prijavite se.");
+        }
+        if (existing.isUnfinishedRegistration()) {
+            return existing;
+        }
+        // Entered by the clinic: only the address that the clinic wrote down leads to these appointments.
+        throw existing.getEmail() == null
+                ? BusinessException.conflict("ACCOUNT_WITHOUT_EMAIL", "Ordinacija već ima Vaše podatke, ali ne i Vaš "
+                + "email. Pozovite nas da ga upišemo, pa ćete moći da postavite lozinku.")
+                : BusinessException.conflict("ACCOUNT_NOT_VERIFIED", "Ordinacija već ima Vaše podatke. Postavite "
+                + "lozinku preko linka koji šaljemo na email.");
     }
 }

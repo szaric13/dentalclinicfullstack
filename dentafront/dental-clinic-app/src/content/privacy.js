@@ -42,7 +42,7 @@ export const PRIVACY = {
         title: "Ko još vidi podatke",
         blocks: [
           { p: "Sajt i baza podataka nalaze se na serverima u Frankfurtu, u Nemačkoj, kod pružalaca usluga Render i Neon. Oni podatke čuvaju za nas i ne koriste ih za svoje potrebe." },
-          { p: "Email poruke šaljemo i primamo preko Gmaila, a SMS poruke preko usluge Twilio. Oni dobijaju samo adresu ili broj i sadržaj poruke, a mogu je obrađivati i na serverima van Srbije." },
+          { p: "Email poruke sa sajta šalje usluga Brevo, a poštu ordinacije čuva Gmail. Oni dobijaju samo adresu i sadržaj poruke, a obrađuju ih na serverima van Srbije." },
           { p: "Veza između Vašeg pregledača i sajta je šifrovana (HTTPS)." },
         ],
       },
@@ -127,7 +127,7 @@ export const PRIVACY = {
         title: "Who else can see your details",
         blocks: [
           { p: "The website and its database are on servers in Frankfurt, Germany, run by Render and Neon. They store the data for us and do not use it for their own purposes." },
-          { p: "We send and receive email through Gmail, and text messages through Twilio. They receive only the address or number and the content of the message, and may process it on servers outside Serbia." },
+          { p: "Emails from the website are sent by Brevo, and the practice's mailbox is at Gmail. They receive only the address and the content of the message, and process them on servers outside Serbia." },
           { p: "The connection between your browser and the website is encrypted (HTTPS)." },
         ],
       },

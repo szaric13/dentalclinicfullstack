@@ -17,6 +17,7 @@ const ACTIONS = {
   LOGOUT: "Odjava",
   SESSION_TOKEN_REUSED: "Ponovo upotrebljen stari token, sesija prekinuta",
   PATIENT_REGISTERED: "Otvoren nalog pacijenta",
+  EMAIL_VERIFIED: "Potvrđen email",
   PHONE_VERIFIED: "Potvrđen telefon",
   PASSWORD_RESET: "Postavljena nova lozinka",
   PASSWORD_CHANGED: "Promenjena lozinka",

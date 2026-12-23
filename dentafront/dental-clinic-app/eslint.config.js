@@ -28,5 +28,5 @@ export default [
       "jsx-a11y/label-has-associated-control": ["error", { assert: "either", depth: 4 }],
     },
   },
-  { files: ["test/**", "*.config.js"], languageOptions: { globals: { ...globals.node } } },
+  { files: ["test/**", "e2e/**", "*.config.js"], languageOptions: { globals: { ...globals.node } } },
 ]

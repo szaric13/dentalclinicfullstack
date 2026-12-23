@@ -59,7 +59,8 @@ public class AppointmentService {
     AppointmentResponse bookManually(AuthenticatedUser doctorUser, ManualAppointmentRequest request) {
         Doctor doctor = doctorService.lockActive(doctorUser.id());
         Patient patient = patientService.findOrCreateWalkIn(
-                request.patientPhone(), request.patientFirstName(), request.patientLastName());
+                request.patientPhone(), request.patientFirstName(), request.patientLastName(),
+                request.patientEmail());
         return create(doctorUser, doctor, patient, request.serviceId(), request.startDateTime(),
                 request.patientNotes(), AppointmentStatus.CONFIRMED);
     }

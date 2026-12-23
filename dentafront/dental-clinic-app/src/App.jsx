@@ -20,7 +20,6 @@ const PAGES = {
   privacy: lazy(() => import("./pages/site/PrivacyPage.jsx")),
   login: lazy(() => import("./pages/auth/LoginPage.jsx")),
   register: lazy(() => import("./pages/auth/RegisterPage.jsx")),
-  verifyPhone: lazy(() => import("./pages/auth/VerifyPhonePage.jsx")),
   forgotPassword: lazy(() => import("./pages/auth/ForgotPasswordPage.jsx")),
   resetPassword: lazy(() => import("./pages/auth/ResetPasswordPage.jsx")),
 }

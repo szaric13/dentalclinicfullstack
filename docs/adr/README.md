@@ -11,3 +11,4 @@
 | [0007](0007-flyway-on-existing-data.md) | Introducing Flyway on a database with real data (superseded by 8) |
 | [0008](0008-postgresql.md) | PostgreSQL instead of MySQL |
 | [0009](0009-frontend.md) | Frontend in the design of the clinic's site, without a UI library |
+| [0010](0010-accounts-by-email.md) | Accounts are confirmed by email instead of SMS |

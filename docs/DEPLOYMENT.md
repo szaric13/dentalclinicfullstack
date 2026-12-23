@@ -13,13 +13,37 @@ The demo runs on [Render](https://render.com) (Docker web service from the root 
    | `JWT_SECRET` (at least 32 bytes) | Users are signed out of their access token at every restart |
    | `PUBLIC_URL` | Links in emails point to Render's URL, or to localhost elsewhere |
    | `ADMIN_EMAIL` | The doctor with this address does not become administrator |
-   | `EMAIL_PROVIDER=smtp` and `MAIL_*` | No email is delivered, and the site shows no contact form |
-   | `SMS_PROVIDER=twilio` and `TWILIO_*` | No code is delivered, so **new patients cannot register** |
+   | `EMAIL_PROVIDER` and [its settings](#email) | No email is delivered: **new patients cannot open accounts** and the site shows no contact form |
+   | `SMS_PROVIDER=twilio` and `TWILIO_*` | Patients without an email address are not told about changes of their appointments |
 
    Do not set `SPRING_JPA_HIBERNATE_DDL_AUTO`: Flyway owns the schema.
 3. **Deploy** and wait for `/actuator/health/readiness` to return `UP`. The tables are created at the first start.
 4. **Add the first doctor and the services** with SQL. `dev/seed.sql` shows how, but do not run it in production: its
    passwords are public. Later doctors are added by an administrator.
+
+## Email
+
+Render's free plan [blocks SMTP](https://render.com/changelog/free-web-services-will-no-longer-allow-outbound-traffic-to-smtp-ports),
+so messages go through the HTTPS API of [Brevo](https://www.brevo.com), which has a free plan with a daily limit.
+
+1. Create a Brevo account and add the sender under *Senders, Domains & Dedicated IPs*. With an address at the clinic's
+   own domain and the DNS records that Brevo shows, messages come from that address. Brevo replaces a Gmail address with
+   one of its own, and such messages end up in spam more often.
+2. Under *SMTP & API* create an API key, not an SMTP key.
+3. Under *Security* turn off the blocking of unknown IP addresses for API keys: Render's outgoing address changes.
+4. Set these variables in Render and save:
+
+   | Variable | Value |
+   |---|---|
+   | `EMAIL_PROVIDER` | `brevo` |
+   | `BREVO_API_KEY` | The key from step 2 |
+   | `MAIL_FROM` | The sender from step 1 |
+   | `CLINIC_EMAIL` | The mailbox that receives messages from the contact form |
+
+5. Open an account on the site to see whether the code arrives. If it does not, `last_error` in the table
+   `notifications` has Brevo's answer.
+
+On a host that allows SMTP, `EMAIL_PROVIDER=smtp` with `MAIL_HOST`, `MAIL_USERNAME` and `MAIL_PASSWORD` works as well.
 
 ## Limits of the free plans
 
@@ -33,4 +57,6 @@ The demo runs on [Render](https://render.com) (Docker web service from the root 
 - Errors are `application/problem+json` with a stable `code`.
 - New passwords need at least 8 characters.
 - Patients can change appointments up to 24 hours before the start, doctors up to the start.
+- New accounts are confirmed with a code from an email: `POST /api/auth/patient/verify-email` with phone, password and
+  code answers with the tokens. The endpoints that sent codes by SMS are gone.
 - The backend sends no CORS headers. A frontend on another origin must proxy `/api`.

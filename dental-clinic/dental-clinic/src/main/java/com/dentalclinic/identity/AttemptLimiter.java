@@ -28,7 +28,7 @@ public class AttemptLimiter {
         LOGIN_FROM_ADDRESS(5, Duration.ofMinutes(15)),
         /** ...and from many places, high enough that a stranger cannot easily lock somebody out. */
         LOGIN(50, Duration.ofMinutes(15)),
-        /** Every code costs an SMS and annoys whoever owns the number. */
+        /** Nobody should be flooded with codes and links they did not ask for. */
         CODE_TO_RECIPIENT(5, Duration.ofHours(1)),
         CODE_FROM_ADDRESS(20, Duration.ofHours(1)),
         /** Guesses of codes and reset tokens across accounts. */

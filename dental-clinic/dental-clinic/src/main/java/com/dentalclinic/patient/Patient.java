@@ -44,26 +44,23 @@ public class Patient {
     @Column(nullable = false)
     private Boolean deleted = false;
 
-    // Email verification
     @Column(name = "email_verified")
     private Boolean emailVerified = false;
 
-    @Column(name = "verification_token")
-    private String verificationToken;          // for email link
-
+    /** Only for accounts from when codes were sent by SMS. */
     @Column(name = "phone_verified")
     private Boolean phoneVerified = false;
 
-    /** A bcrypt hash of the code that was sent. */
+    /** A bcrypt hash of the code that was sent. These columns are named after the phone, where codes used to go. */
     @Column(name = "phone_verification_code")
-    private String phoneVerificationCode;
+    private String verificationCode;
 
     @Column(name = "phone_verification_code_expiry")
-    private LocalDateTime phoneVerificationCodeExpiry;
+    private LocalDateTime verificationCodeExpiry;
 
     /** Wrong guesses of the current code. */
     @Column(name = "phone_code_attempts", nullable = false)
-    private int phoneCodeAttempts;
+    private int verificationCodeAttempts;
 
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
@@ -73,6 +70,16 @@ public class Patient {
 
     public String getFullName() {
         return firstName + " " + lastName;
+    }
+
+    /** Whoever signs in has proven that a message to them arrives. */
+    public boolean isVerified() {
+        return Boolean.TRUE.equals(emailVerified) || Boolean.TRUE.equals(phoneVerified);
+    }
+
+    /** Somebody filled in the form but never entered the code. Patients entered by the clinic are active at once. */
+    public boolean isUnfinishedRegistration() {
+        return !isVerified() && !active;
     }
 
     @PrePersist

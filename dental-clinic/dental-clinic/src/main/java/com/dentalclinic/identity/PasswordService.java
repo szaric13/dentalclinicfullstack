@@ -76,6 +76,9 @@ class PasswordService {
                     return BusinessException.invalid("INVALID_RESET_LINK", "Link je neispravan, istekao ili iskorišćen.");
                 });
         if (resetToken.getPatient() != null) {
+            // Only the owner of the address can have the link. This is how patients entered by the clinic get an account.
+            resetToken.getPatient().setEmailVerified(true);
+            resetToken.getPatient().setActive(true);
             set(resetToken.getPatient(), newPassword, Action.PASSWORD_RESET);
         } else {
             set(resetToken.getDoctor(), newPassword, Action.PASSWORD_RESET);

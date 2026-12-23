@@ -41,13 +41,22 @@ class LoginService {
 
     @Transactional(noRollbackFor = BusinessException.class)
     TokenPair loginPatient(String phone, String password, String address) {
-        Optional<Patient> found = patients.findByPhone(phone).filter(p -> !p.getDeleted());
+        Patient patient = authenticate(patients.findByPhone(phone), phone, password, address);
+        if (!patient.isVerified()) {
+            throw BusinessException.forbidden("EMAIL_NOT_VERIFIED", "Email nije potvrđen.");
+        }
+        return open(patient);
+    }
+
+    /** Checks the password of a patient whose email may not be verified yet. */
+    Patient authenticate(Optional<Patient> candidate, String phone, String password, String address) {
+        Optional<Patient> found = candidate.filter(p -> !p.getDeleted());
         checkPassword("patient", phone, address, found.map(Patient::getPassword), password,
                 found.map(SessionService::userOf));
-        Patient patient = found.orElseThrow();
-        if (!Boolean.TRUE.equals(patient.getPhoneVerified())) {
-            throw BusinessException.forbidden("PHONE_NOT_VERIFIED", "Telefon nije verifikovan.");
-        }
+        return found.orElseThrow();
+    }
+
+    TokenPair open(Patient patient) {
         patient.setActive(true);
         succeeded(SessionService.userOf(patient));
         return sessions.open(patient);

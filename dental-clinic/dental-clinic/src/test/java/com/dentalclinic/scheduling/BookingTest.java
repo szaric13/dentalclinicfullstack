@@ -2,6 +2,7 @@ package com.dentalclinic.scheduling;
 
 import com.dentalclinic.catalog.DentalService;
 import com.dentalclinic.patient.Patient;
+import com.dentalclinic.patient.PatientRepository;
 import com.dentalclinic.scheduling.Appointment.AppointmentStatus;
 import com.dentalclinic.staff.Doctor;
 import org.junit.jupiter.api.Test;
@@ -21,6 +22,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class BookingTest extends SchedulingTest {
 
     @Autowired private PasswordEncoder passwordEncoder;
+    @Autowired private PatientRepository patients;
 
     @Test
     void bookedSlotDisappearsFromTheOffer() throws Exception {
@@ -108,6 +110,33 @@ class BookingTest extends SchedulingTest {
     }
 
     @Test
+    void addressGivenOnThePhoneIsWrittenDown() throws Exception {
+        bookManually(doctor, "0641112223", MONDAY_9, "petar@example.com").andExpect(status().isCreated());
+        assertThat(patientBy("0641112223").getEmail()).isEqualTo("petar@example.com");
+        // Somebody else's address is refused, and a patient with an account keeps their own.
+        bookManually(doctor, "0641112224", MONDAY_9.plusHours(1), "PETAR@example.com").andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("EMAIL_TAKEN"));
+        Patient known = fixtures.patient();
+        bookManually(doctor, known.getPhone(), MONDAY_9.plusHours(1), "druga@example.com").andExpect(status().isCreated());
+        assertThat(patientBy(known.getPhone()).getEmail()).isEqualTo(known.getEmail());
+    }
+
+    /** A stranger who typed the number into the registration form must not see what the clinic books for it. */
+    @Test
+    void bookingEndsAnUnfinishedRegistrationWithTheSameNumber() throws Exception {
+        mvc.perform(json(post("/api/auth/patient/register"), """
+                {"phone":"0641112223","password":"lozinka-stranca","firstName":"S","lastName":"S",
+                 "email":"stranac@example.com"}""")).andExpect(status().isCreated());
+        bookManually(doctor, "0641112223").andExpect(status().isCreated())
+                .andExpect(jsonPath("$.patientName").value("Petar Petrović"));
+        Patient patient = patientBy("0641112223");
+        assertThat(patient.getEmail()).isNull();
+        assertThat(patient.getPassword()).isEmpty();
+        mvc.perform(json(post("/api/auth/patient/resend-code"),
+                "{\"phone\":\"0641112223\",\"password\":\"lozinka-stranca\"}")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void manualBookingIsValidated() throws Exception {
         mvc.perform(as(doctor, json(post("/api/doctor/appointments/manual"), "{\"patientPhone\":\"abc\"}")))
                 .andExpect(status().isBadRequest())
@@ -116,9 +145,18 @@ class BookingTest extends SchedulingTest {
     }
 
     private org.springframework.test.web.servlet.ResultActions bookManually(Doctor by, String phone) throws Exception {
+        return bookManually(by, phone, MONDAY_9, "");
+    }
+
+    private org.springframework.test.web.servlet.ResultActions bookManually(Doctor by, String phone, LocalDateTime start,
+                                                                            String email) throws Exception {
         return mvc.perform(as(by, json(post("/api/doctor/appointments/manual"), """
-                {"serviceId":%d,"startDateTime":"%s","patientPhone":"%s",
+                {"serviceId":%d,"startDateTime":"%s","patientPhone":"%s","patientEmail":"%s",
                  "patientFirstName":"Petar","patientLastName":"Petrović"}"""
-                .formatted(checkup.getId(), MONDAY_9, phone))));
+                .formatted(checkup.getId(), start, phone, email))));
+    }
+
+    private Patient patientBy(String phone) {
+        return patients.findByPhone(phone).orElseThrow();
     }
 }

@@ -43,7 +43,7 @@ services:
       CLINIC_EMAIL: ordinacija@demo.local
       MAIL_SMTP_AUTH: "false"
       MAIL_STARTTLS: "false"
-      # SMS codes appear in: docker compose logs app
+      # Messages to patients without an email address appear in: docker compose logs app
       SMS_PROVIDER: log
       NOTIFICATION_LOG_CONTENT: "true"
     ports:

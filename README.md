@@ -38,8 +38,7 @@ docker compose up --build -d
 |---|---|
 | Application | http://localhost:8080 |
 | API documentation (Swagger UI) | http://localhost:8080/swagger-ui.html |
-| Emails the application sent | http://localhost:8025 |
-| SMS codes | `docker compose logs app` |
+| Emails the application sent, with codes for new accounts | http://localhost:8025 |
 
 Demo accounts, all with the password `demo-lozinka`:
 
@@ -166,8 +165,8 @@ CI runs all of them.
 ## Deploy
 
 The root `Dockerfile` builds one image with backend and frontend. It needs a PostgreSQL 17 database, such as a free [Neon](https://neon.com) project, and the variables in
-[.env.example](.env.example); `JWT_SECRET` and `PUBLIC_URL` must be set, and **emails and SMS are not delivered until a
-provider is configured**, and until then the site has no contact form. The [deployment guide](docs/DEPLOYMENT.md) has the steps.
+[.env.example](.env.example); `JWT_SECRET` and `PUBLIC_URL` must be set, and **emails are not delivered until a provider
+is configured**, and until then the site offers neither new accounts nor the contact form. The [deployment guide](docs/DEPLOYMENT.md) has the steps.
 [infra/aws](infra/aws) has an optional Terraform configuration, tested against a mocked provider and never applied.
 
 ## Documentation

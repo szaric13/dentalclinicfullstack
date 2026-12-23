@@ -11,13 +11,12 @@ export const publicApi = {
 }
 
 export const authApi = {
+  registration: () => data(api.get("/auth/patient/registration")),
   register: (body) => data(api.post("/auth/patient/register", body)),
-  verifyPhone: (phone, code) => data(api.post("/auth/patient/verify-phone", { phone, code })),
-  resendCode: (phone) => data(api.post("/auth/patient/resend-phone", { phone })),
+  verifyEmail: (phone, password, code) => data(api.post("/auth/patient/verify-email", { phone, password, code })),
+  resendCode: (phone, password) => api.post("/auth/patient/resend-code", { phone, password }),
   patientLogin: (phone, password) => data(api.post("/auth/patient/login", { phone, password })),
   patientResetByEmail: (email) => data(api.post("/auth/patient/forgot-password", { email })),
-  patientResetByPhone: (phone) => data(api.post("/auth/patient/forgot-password-phone", { phone })),
-  setPasswordByCode: (body) => data(api.post("/auth/patient/reset-password-phone", body)),
   setPasswordByLink: (token, newPassword) => data(api.post("/auth/reset-password", { token, newPassword })),
   doctorLogin: (email, password) => data(api.post("/auth/doctor/login", { email, password })),
   doctorResetByEmail: (email) => data(api.post("/auth/doctor/forgot-password", { email })),

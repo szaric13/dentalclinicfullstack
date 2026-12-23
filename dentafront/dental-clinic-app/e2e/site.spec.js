@@ -12,7 +12,7 @@ test("the language switch leads to the same page", async ({ page }) => {
 
 test("old addresses still lead somewhere", async ({ page }) => {
   for (const [from, to] of [["/services", "/usluge"], ["/services/specialty/x", "/usluge"], ["/team", "/o-ordinaciji"],
-    ["/doctor/1", "/o-ordinaciji"], ["/contact", "/kontakt"]]) {
+    ["/doctor/1", "/o-ordinaciji"], ["/contact", "/kontakt"], ["/verify-phone", "/login"]]) {
     await page.goto(from)
     await expect(page).toHaveURL(to)
   }
