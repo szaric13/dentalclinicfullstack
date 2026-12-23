@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom"
 import toast from "react-hot-toast"
 import { useForm } from "../../hooks/useForm.js"
 import { useServices } from "../../hooks/useServices.js"
+import { offers, specializationsOf } from "../../lib/areas.js"
 import { clinicNow, dayKey, formatDay, formatMoment } from "../../lib/dates.js"
 import { errorCode } from "../../lib/errors.js"
 import { formatDuration } from "../../lib/format.js"
@@ -20,15 +21,14 @@ import styles from "./NewAppointmentPage.module.css"
 export default function NewAppointmentPage() {
   const { profile } = useStaffData()
   const { data: all, error, reload } = useServices()
-  const own = (profile.specialization || "").split(",").map((name) => name.trim().toLowerCase())
-  const services = all?.filter((service) => own.includes((service.specialization || "").trim().toLowerCase()))
+  const services = all?.filter((service) => offers(profile, service))
   return (
     <>
       <PanelHead title="Novi termin" text="Za pacijenta koji je pozvao ili došao lično. Termin je odmah potvrđen." />
       {error && <LoadError message="Usluge trenutno ne mogu da se učitaju." onRetry={reload} />}
       {!all && !error && <Loading />}
       {services?.length === 0 && (
-        <Panel><Empty>Nema usluga za Vašu specijalizaciju ({profile.specialization || "nije upisana"}).</Empty></Panel>
+        <Panel><Empty>Nema usluga za Vašu specijalizaciju ({specializationsOf(profile).join(", ") || "nije upisana"}).</Empty></Panel>
       )}
       {services?.length > 0 && <AppointmentForm services={services} />}
     </>

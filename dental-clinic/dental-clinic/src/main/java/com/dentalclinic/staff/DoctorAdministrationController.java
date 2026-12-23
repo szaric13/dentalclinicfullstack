@@ -28,6 +28,12 @@ class DoctorAdministrationController {
         return administration.create(admin, request);
     }
 
+    @PutMapping("/{id}/specialization")
+    DoctorAccountResponse changeSpecialization(@AuthenticationPrincipal AuthenticatedUser admin, @PathVariable Long id,
+                                               @Valid @RequestBody SpecializationRequest request) {
+        return administration.changeSpecialization(admin, id, request.specialization());
+    }
+
     @PutMapping("/{id}/activate")
     DoctorAccountResponse activate(@AuthenticationPrincipal AuthenticatedUser admin, @PathVariable Long id) {
         return administration.setActive(admin, id, true);

@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom"
 import { CLINIC } from "../../content/clinic.js"
 import { useLoad } from "../../hooks/useLoad.js"
 import { useLanguage } from "../../i18n/LanguageContext.jsx"
+import { offers } from "../../lib/areas.js"
 import { downloadCalendarFile } from "../../lib/calendar.js"
 import { capitalize, formatMoment } from "../../lib/dates.js"
 import { errorCode, errorText } from "../../lib/errors.js"
@@ -14,12 +15,6 @@ import Notice, { LoadError, Loading } from "../../components/Notice.jsx"
 import Page from "../../components/Page.jsx"
 import SlotPicker from "../../components/SlotPicker.jsx"
 import styles from "./BookPage.module.css"
-
-/** A doctor offers the services of the specializations written in their profile. */
-function offers(doctor, service) {
-  const required = service.specialization?.trim().toLowerCase()
-  return Boolean(required) && (doctor.specialization || "").split(",").some((own) => own.trim().toLowerCase() === required)
-}
 
 export default function BookPage() {
   const { t } = useLanguage()

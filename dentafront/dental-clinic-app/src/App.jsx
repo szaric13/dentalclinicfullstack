@@ -34,6 +34,7 @@ const NewAppointmentPage = lazy(() => import("./pages/staff/NewAppointmentPage.j
 const HoursPage = lazy(() => import("./pages/staff/HoursPage.jsx"))
 const ReviewsPage = lazy(() => import("./pages/staff/ReviewsPage.jsx"))
 const AccountPage = lazy(() => import("./pages/staff/AccountPage.jsx"))
+const CatalogPage = lazy(() => import("./pages/staff/CatalogPage.jsx"))
 const DoctorsPage = lazy(() => import("./pages/staff/DoctorsPage.jsx"))
 const AuditPage = lazy(() => import("./pages/staff/AuditPage.jsx"))
 
@@ -55,6 +56,7 @@ export default function App() {
           <Route path="/doctor/reviews" element={<ReviewsPage />} />
           <Route path="/doctor/account" element={<AccountPage />} />
           <Route element={<AdminOnly />}>
+            <Route path="/doctor/services" element={<CatalogPage />} />
             <Route path="/doctor/doctors" element={<DoctorsPage />} />
             <Route path="/doctor/audit" element={<AuditPage />} />
           </Route>

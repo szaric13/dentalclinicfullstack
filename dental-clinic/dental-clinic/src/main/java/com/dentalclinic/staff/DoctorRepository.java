@@ -21,7 +21,7 @@ public interface DoctorRepository extends JpaRepository<Doctor, Long> {
     Optional<Doctor> findByEmailIgnoreCase(String email);
     boolean existsByEmailIgnoreCase(String email);
 
-    List<Doctor> findByDeletedFalseAndActiveTrue();
+    List<Doctor> findByDeletedFalseAndActiveTrueOrderById();
 
     List<Doctor> findByDeletedFalseOrderById();
 }

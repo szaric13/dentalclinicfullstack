@@ -38,17 +38,30 @@ class DoctorAdministrationService {
         return DoctorAccountResponse.from(doctor);
     }
 
+    /** Existing appointments stay, also those for services that the doctor no longer performs. */
+    @Transactional
+    DoctorAccountResponse changeSpecialization(AuthenticatedUser admin, Long id, String specialization) {
+        Doctor doctor = get(id);
+        doctor.setSpecialization(specialization.strip());
+        audit(Action.DOCTOR_CHANGED, admin, id);
+        return DoctorAccountResponse.from(doctor);
+    }
+
     /** Existing appointments stay; an administrator can cancel them. */
     @Transactional
     DoctorAccountResponse setActive(AuthenticatedUser admin, Long id, boolean active) {
         if (!active && admin.id().equals(id)) {
             throw BusinessException.conflict("CANNOT_DEACTIVATE_SELF", "Ne možete deaktivirati sopstveni nalog.");
         }
-        Doctor doctor = doctors.findById(id).filter(d -> !d.getDeleted())
-                .orElseThrow(() -> BusinessException.notFound("DOCTOR_NOT_FOUND", "Doktor nije pronađen."));
+        Doctor doctor = get(id);
         doctor.setActive(active);
         audit(active ? Action.DOCTOR_ACTIVATED : Action.DOCTOR_DEACTIVATED, admin, id);
         return DoctorAccountResponse.from(doctor);
+    }
+
+    private Doctor get(Long id) {
+        return doctors.findById(id).filter(d -> !d.getDeleted())
+                .orElseThrow(() -> BusinessException.notFound("DOCTOR_NOT_FOUND", "Doktor nije pronađen."));
     }
 
     private void audit(Action action, AuthenticatedUser admin, Long doctorId) {

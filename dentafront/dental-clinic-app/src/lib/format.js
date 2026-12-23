@@ -5,6 +5,13 @@ export function formatPrice(price) {
   return price == null ? null : `${number.format(price)} RSD`
 }
 
+/** The opposite, for what is typed as "15000" or "15.000": null when empty, NaN when it is not whole dinars. */
+export function parsePrice(text) {
+  const compact = text.replace(/\s/g, "")
+  if (!compact) return null
+  return /^(\d{1,8}|\d{1,3}(\.\d{3}){1,2})$/.test(compact) ? Number(compact.replaceAll(".", "")) : NaN
+}
+
 export function formatDuration(minutes) {
   if (minutes < 60) return `${minutes} min`
   const hours = Math.floor(minutes / 60)

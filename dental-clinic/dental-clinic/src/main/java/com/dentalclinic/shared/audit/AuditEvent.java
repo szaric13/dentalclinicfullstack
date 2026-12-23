@@ -13,7 +13,8 @@ public record AuditEvent(Action action, AuthenticatedUser actor, String detail) 
     public enum Action {
         LOGIN_SUCCEEDED, LOGIN_FAILED, LOGIN_BLOCKED, LOGOUT, SESSION_TOKEN_REUSED,
         PATIENT_REGISTERED, EMAIL_VERIFIED, PASSWORD_RESET, PASSWORD_CHANGED,
-        DOCTOR_CREATED, DOCTOR_ACTIVATED, DOCTOR_DEACTIVATED
+        DOCTOR_CREATED, DOCTOR_CHANGED, DOCTOR_ACTIVATED, DOCTOR_DEACTIVATED,
+        SERVICE_CREATED, SERVICE_CHANGED
     }
 
     /** Enough to recognise an identifier in an investigation, not enough to learn it from the log. */

@@ -22,8 +22,11 @@ const ACTIONS = {
   PASSWORD_RESET: "Postavljena nova lozinka",
   PASSWORD_CHANGED: "Promenjena lozinka",
   DOCTOR_CREATED: "Dodat doktor",
+  DOCTOR_CHANGED: "Izmenjene oblasti doktora",
   DOCTOR_ACTIVATED: "Uključen nalog doktora",
   DOCTOR_DEACTIVATED: "Isključen nalog doktora",
+  SERVICE_CREATED: "Dodata usluga",
+  SERVICE_CHANGED: "Izmenjena usluga",
 }
 const ROLES = { PATIENT: "pacijent", DOCTOR: "doktor", ADMIN: "administrator" }
 
@@ -42,7 +45,7 @@ export default function AuditPage() {
 
   return (
     <>
-      <PanelHead title="Evidencija" text="Prijave i promene naloga, od najnovijih." />
+      <PanelHead title="Evidencija" text="Prijave i promene naloga i usluga, od najnovijih." />
       {error && <LoadError message="Evidencija trenutno ne može da se učita." onRetry={reload} />}
       {!first && !error && <Loading />}
       {first && (

@@ -18,8 +18,9 @@ The demo runs on [Render](https://render.com) (Docker web service from the root 
 
    Do not set `SPRING_JPA_HIBERNATE_DDL_AUTO`: Flyway owns the schema.
 3. **Deploy** and wait for `/actuator/health/readiness` to return `UP`. The tables are created at the first start.
-4. **Add the first doctor and the services** with SQL. `dev/seed.sql` shows how, but do not run it in production: its
-   passwords are public. Later doctors are added by an administrator.
+4. **Add the first doctor** with SQL. `dev/seed.sql` shows how, but do not run it in production: its passwords are
+   public. The administrator then adds the services and further doctors in the panel. A service can be booked once a
+   doctor has its area ("oblast").
 
 ## Email
 

@@ -32,7 +32,7 @@ flowchart TB
 | `identity` | Login, JWT, refresh tokens, verification codes, password reset, throttling |
 | `patient` | Patient records and profile |
 | `staff` | Doctors, nurses, administration of doctors |
-| `catalog` | Dental services |
+| `catalog` | Dental services and their administration |
 | `review` | Doctor reviews |
 | `notification` | Outbox, retry, email and SMS providers |
 | `audit` | Security audit trail |

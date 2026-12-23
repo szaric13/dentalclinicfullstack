@@ -36,7 +36,7 @@ class IdentityMaintenance {
             doctors.findByEmailIgnoreCase(properties.adminEmail().strip()).ifPresentOrElse(d -> d.setAdmin(true),
                     () -> log.warn("ADMIN_EMAIL does not match any doctor"));
         }
-        for (Doctor doctor : doctors.findByDeletedFalseAndActiveTrue()) {
+        for (Doctor doctor : doctors.findByDeletedFalseAndActiveTrueOrderById()) {
             if (passwordEncoder.matches(LEAKED_PASSWORD, doctor.getPassword())) {
                 log.error("Doctor {} still has the publicly known default password. Change it now", doctor.getId());
             }

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { calendarFile } from "../src/lib/calendar.js"
-import { areaKeyOf } from "../src/lib/areas.js"
+import { areaKeyOf, offers, specializationOptions } from "../src/lib/areas.js"
 import { errorText } from "../src/lib/errors.js"
-import { fill, formatDuration, formatPrice, formatRating } from "../src/lib/format.js"
+import { fill, formatDuration, formatPrice, formatRating, parsePrice } from "../src/lib/format.js"
 import { plural } from "../src/lib/plural.js"
 import { digitsOf, isPhone } from "../src/lib/validation.js"
 import en from "../src/i18n/en.js"
@@ -30,6 +30,12 @@ test("prices and durations", () => {
   assert.equal(formatRating(4.75, "sr"), "4,8")
 })
 
+test("typed prices are whole dinars or nothing", () => {
+  const read = ["", " ", "3000", "15.000", "1 500", "1.200.000", "0"].map(parsePrice)
+  assert.deepEqual(read, [null, null, 3000, 15000, 1500, 1200000, 0])
+  for (const wrong of ["10,5", "10.5", "-5", "abc", "3000 din"]) assert.ok(Number.isNaN(parsePrice(wrong)), wrong)
+})
+
 test("placeholders are replaced by elements", () => {
   assert.deepEqual(fill("Pozovite {phone}.", { phone: 1 }), ["Pozovite ", 1, "."])
 })
@@ -44,6 +50,21 @@ test("services find their area by specialization", () => {
   assert.equal(areaKeyOf({ specialization: "Protetika" }), "prosthodontics")
   assert.equal(areaKeyOf({ specialization: "Ortodoncija" }), undefined)
   assert.equal(areaKeyOf({}), undefined)
+})
+
+test("doctors offer the services of their areas", () => {
+  const doctor = { specialization: "Protetika, Oralna hirurgija" }
+  assert.ok(offers(doctor, { specialization: "oralna hirurgija " }))
+  assert.equal(offers(doctor, { specialization: "Implantologija" }), false)
+  assert.equal(offers({ specialization: null }, { specialization: null }), false)
+})
+
+test("areas to choose from keep the names that are already in use", () => {
+  const options = specializationOptions(["Protetika", "protetika", "Ortodoncija", null])
+  assert.equal(options.length, 10)
+  assert.ok(options.includes("Protetika") && !options.includes("Stomatološka protetika"))
+  assert.equal(options.at(-1), "Ortodoncija")
+  assert.ok(options.every((name) => !name.includes(",")), "a comma separates the areas of a doctor")
 })
 
 test("errors speak the language of the page", () => {

@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { Link } from "react-router-dom"
+import { specializationsOf } from "../../lib/areas.js"
 import { useAuth } from "../../lib/AuthContext.jsx"
 import { fullName } from "../../lib/format.js"
 import { doctorApi } from "../../lib/services.js"
@@ -17,7 +18,7 @@ export default function AccountPage() {
   const [changing, setChanging] = useState(false)
   const facts = [
     ["Ime i prezime", fullName(profile)],
-    ["Specijalizacija", profile.specialization],
+    ["Oblasti", specializationsOf(profile).join(", ")],
     ["Email za prijavu", profile.email],
     ["Telefon", profile.phone],
   ].filter(([, value]) => value)

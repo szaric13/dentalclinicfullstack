@@ -1,7 +1,7 @@
 import { Suspense } from "react"
 import { Helmet } from "react-helmet-async"
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom"
-import { CalendarDays, Clock3, ListChecks, LogOut, Plus, Star, UserRound, UsersRound } from "lucide-react"
+import { CalendarDays, ClipboardList, Clock3, ListChecks, LogOut, Plus, Star, UserRound, UsersRound } from "lucide-react"
 import logo from "../../assets/logo.svg"
 import { useAuth } from "../../lib/AuthContext.jsx"
 import { fullName } from "../../lib/format.js"
@@ -18,6 +18,7 @@ const TABS = [
 ]
 /** On a phone these are reached from the account screen. */
 export const ADMIN_TABS = [
+  ["/doctor/services", "Usluge", ClipboardList],
   ["/doctor/doctors", "Doktori", UsersRound],
   ["/doctor/audit", "Evidencija", ListChecks],
 ]

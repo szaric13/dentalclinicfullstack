@@ -8,7 +8,8 @@ const PAGES = {
     "/forgot-password", "/reset-password", "/reset-password?token=x", "/doctor"],
   patient: ["/patient/dashboard", "/patient/book?service=1", "/en/patient/book"],
   admin: ["/doctor/dashboard", "/doctor/dashboard?view=week", "/doctor/dashboard?view=month", "/doctor/new",
-    "/doctor/hours", "/doctor/reviews", "/doctor/account", "/doctor/doctors", "/doctor/audit"],
+    "/doctor/hours", "/doctor/reviews", "/doctor/account", "/doctor/services", "/doctor/doctors",
+    "/doctor/audit"],
 }
 
 test.use({ contextOptions: { reducedMotion: "reduce" } })

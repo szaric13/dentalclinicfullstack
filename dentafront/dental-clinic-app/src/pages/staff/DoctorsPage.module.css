@@ -25,6 +25,36 @@
   font-size: 0.9375rem;
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 0.5rem;
+}
+
+.areas {
+  display: grid;
+  gap: 0.7rem;
+  padding: 0;
+  border: 0;
+}
+
+.areas legend {
+  margin-bottom: 0.2rem;
+  color: var(--navy);
+  font-weight: 600;
+}
+
+.areas > p {
+  color: var(--soft);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.areas > .error {
+  color: var(--danger);
+}
+
 .pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -38,5 +68,10 @@
 
   .state {
     grid-row: 2;
+  }
+
+  .actions {
+    grid-column: 1 / -1;
+    justify-content: start;
   }
 }

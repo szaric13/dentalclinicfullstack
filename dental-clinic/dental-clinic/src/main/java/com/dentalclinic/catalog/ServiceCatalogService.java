@@ -15,7 +15,7 @@ public class ServiceCatalogService {
     private final DentalServiceRepository services;
 
     public List<DentalService> getAvailableServices() {
-        return services.findByActiveTrueAndDeletedFalse();
+        return services.findByActiveTrueAndDeletedFalseOrderById();
     }
 
     /** A service that can be booked now; retired services stay visible only in old appointments. */

@@ -16,7 +16,7 @@ public class DoctorService {
     private final DoctorRepository doctors;
 
     public List<Doctor> getActiveDoctors() {
-        return doctors.findByDeletedFalseAndActiveTrue();
+        return doctors.findByDeletedFalseAndActiveTrueOrderById();
     }
 
     public Doctor getActive(Long id) {

@@ -110,7 +110,7 @@ stateDiagram-v2
 | `/api/auth/**` | Everyone | Registration, login, refresh, codes, password reset, logout |
 | `/api/patient/**` | Patients | Profile, free slots, own appointments |
 | `/api/doctor/**` | Doctors, administrators | Calendar, working hours, time off |
-| `/api/admin/**` | Administrators | Doctor accounts, clinic closures, audit log |
+| `/api/admin/**` | Administrators | Services and prices, doctor accounts, clinic closures, audit log |
 
 Errors are [problem details](https://www.rfc-editor.org/rfc/rfc9457) with a stable code:
 
@@ -178,7 +178,7 @@ is configured**, and until then the site offers neither new accounts nor the con
 
 - Login throttling is per instance ([why](docs/adr/0006-in-memory-throttling.md)).
 - The frontend keeps tokens in `localStorage`; an `HttpOnly` cookie would be safer.
-- Services and nurses are edited in the database; there is no administration for them.
+- Nurses are edited in the database; there is no administration for them.
 - No appointment reminders yet, and no metrics beyond health checks.
 
 ## Author
