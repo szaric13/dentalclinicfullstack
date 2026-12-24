@@ -1,20 +1,21 @@
-# Frontend
+# Build output
 node_modules/
 dist/
-build/
-
-# Backend
 target/
 
-# IntelliJ
+# Test reports
+test-results/
+playwright-report/
+
+# Editors
 .idea/
 *.iml
+.vscode/
 
-# Environment
+# Secrets and logs
 .env
-
-# Logs
 *.log
+
 # Terraform
 .terraform/
 *.tfstate*

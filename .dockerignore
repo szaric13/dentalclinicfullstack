@@ -1,7 +1,10 @@
 .git
+.github
+docs
+infra
 **/node_modules
 **/dist
 **/target
+**/test-results
+**/playwright-report
 **/.env
-infra
-docs
