@@ -2,17 +2,17 @@
 
 FROM node:22-alpine AS frontend
 WORKDIR /frontend
-COPY dentafront/dental-clinic-app/package.json dentafront/dental-clinic-app/package-lock.json ./
+COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --no-audit --no-fund
-COPY dentafront/dental-clinic-app/ ./
+COPY frontend/ ./
 # Relative, because the API is served from the same origin.
 RUN VITE_API_BASE_URL=/api npm run build
 
 FROM maven:3.9-eclipse-temurin-21 AS backend
 WORKDIR /app
-COPY dental-clinic/dental-clinic/pom.xml .
+COPY backend/pom.xml .
 RUN mvn -B -q dependency:go-offline
-COPY dental-clinic/dental-clinic/src ./src
+COPY backend/src ./src
 COPY --from=frontend /frontend/dist/ ./src/main/resources/static/
 # Tests need Docker and run in CI before this image is built.
 RUN mvn -B -q package -Dmaven.test.skip=true && mv target/dental-clinic-*.jar app.jar \

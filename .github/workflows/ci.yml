@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 20
     defaults:
       run:
-        working-directory: dental-clinic/dental-clinic
+        working-directory: backend
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -33,7 +33,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: test-reports
-          path: dental-clinic/dental-clinic/target/surefire-reports
+          path: backend/target/surefire-reports
 
   frontend:
     name: Frontend checks
@@ -41,14 +41,14 @@ jobs:
     timeout-minutes: 10
     defaults:
       run:
-        working-directory: dentafront/dental-clinic-app
+        working-directory: frontend
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: dentafront/dental-clinic-app/package-lock.json
+          cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run lint
       - run: npm test
@@ -90,9 +90,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: dentafront/dental-clinic-app/package-lock.json
+          cache-dependency-path: frontend/package-lock.json
       - name: Use the site in a browser
-        working-directory: dentafront/dental-clinic-app
+        working-directory: frontend
         run: |
           npm ci
           npx playwright install --with-deps chromium
@@ -101,6 +101,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: browser-tests
-          path: dentafront/dental-clinic-app/playwright-report
+          path: frontend/playwright-report
       - if: failure()
         run: docker compose logs

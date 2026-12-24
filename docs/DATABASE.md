@@ -1,6 +1,6 @@
 # Database
 
-PostgreSQL 17, managed by [Flyway migrations](../dental-clinic/dental-clinic/src/main/resources/db/migration). Descriptive
+PostgreSQL 17, managed by [Flyway migrations](../backend/src/main/resources/db/migration). Descriptive
 columns are omitted here.
 
 ```mermaid
