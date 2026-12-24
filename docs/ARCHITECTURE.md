@@ -1,6 +1,6 @@
-# Target Architecture
+# Architecture
 
-## 1. Shape: a modular monolith
+## A modular monolith
 
 One deployable Spring Boot application, split into feature modules with checked boundaries.
 
@@ -22,13 +22,13 @@ flowchart TB
         identity -. domain events .-> notification
     end
     API --> DB[(PostgreSQL)]
-    notification --> SMTP
+    notification --> Email[Brevo or SMTP]
     notification --> Twilio
 ```
 
 | Module | Owns |
 |---|---|
-| `scheduling` | Slot calculation, booking, lifecycle, history, doctor availability |
+| `scheduling` | Slot calculation, booking, lifecycle, history, reminders, doctor availability, a doctor's patients |
 | `identity` | Login, JWT, refresh tokens, verification codes, password reset, throttling |
 | `patient` | Patient records and profile |
 | `staff` | Doctors, nurses, administration of doctors |
@@ -41,13 +41,13 @@ flowchart TB
 Rules, enforced by ArchUnit in the test suite: no cycles between modules; controllers never touch
 repositories; JPA entities never appear in a controller signature.
 
-## 2. Layers inside a module
+## Layers inside a module
 
 `Controller` (HTTP, validation, DTO mapping) → `Service` (transaction boundary, orchestration) →
 domain (rules on entities and plain classes) → `Repository`.
 Rules that can be pure Java are pure Java, so slot calculation is testable without Spring or a database.
 
-## 3. Key decisions
+## Key decisions
 
 | Topic | Decision |
 |---|---|
@@ -59,11 +59,4 @@ Rules that can be pure Java are pure Java, so slot calculation is testable witho
 | Schema | Flyway; Hibernate only validates |
 | Tokens | 15-minute access JWT, rotating refresh tokens in an `HttpOnly` cookie, stored as hashes |
 
-The full reasoning is in [docs/adr](docs/adr).
-
-## 4. Compatibility
-
-- Existing `/api/...` paths stay. Status codes and error bodies become consistent, and the bundled
-  frontend is updated in the same change set.
-- The database moved from MySQL to PostgreSQL; see [decision 8](docs/adr/0008-postgresql.md).
-- The root `Dockerfile` remains the deployment entry point.
+The full reasoning is in the [decision records](adr).

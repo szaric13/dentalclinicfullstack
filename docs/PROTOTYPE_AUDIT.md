@@ -1,8 +1,7 @@
-# Current State — Audit
+# Audit of the prototype
 
-Audited at commit `1cfcb62`. This describes the system **before** the refactoring; see
-[IMPROVEMENT_PLAN.md](IMPROVEMENT_PLAN.md) for what was done about each finding.
-The database was MySQL at the time.
+Audited at commit `1cfcb62`, when the database was still MySQL. Everything below describes the system **before** the
+refactoring; [the last section](#7-what-fixed-it) says what was done about it.
 
 **Method.** All backend code and the frontend API layer were read, then the unmodified application was
 built and run against MySQL 8.0 and probed over HTTP. Findings marked **[reproduced]** were observed
@@ -115,3 +114,16 @@ string matched to services by text; walk-ins get invented `…@temp.com` address
 
 If the public demo runs this code with real data, treat C1/C2 as an exposure that has already happened:
 deploy the fix, then change every doctor password.
+
+## 7. What fixed it
+
+| Findings | Change | Checked by |
+|---|---|---|
+| M1 | Test suite repaired, running on a real database | `mvn verify` in [CI](../.github/workflows/ci.yml) |
+| M2 | CI moved to where GitHub finds it | Its runs |
+| M3 | Flyway owns the schema, Hibernate only validates | Every start of the application |
+| C1 C2 H5 M6 M7 M8 M10 | DTOs, validation, uniform errors | `DataExposureTest`, `ApiContractTest`, `ReviewTest` |
+| C3 C4 H1–H4 M4 M5 | New appointment engine | `ConcurrentBookingTest`, `BookingTest`, `AppointmentLifecycleTest`, `SlotCalculatorTest` |
+| C5–C7 H6–H12 | Roles, token rotation, codes, throttling, audit log | `SessionTest`, `PasswordTest`, `RegistrationTest`, `AdministrationTest` |
+| M9 | Outbox with retry, configurable providers | `NotificationDeliveryTest` |
+| M11 | Frontend aligned with the API, later [rebuilt](adr/0009-frontend.md) | Browser tests in `frontend/e2e` |

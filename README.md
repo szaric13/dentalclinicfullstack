@@ -20,14 +20,13 @@ and carries the design of the clinic it is made for, [drzaric.rs](https://drzari
 - **Reminders without a second system.** The history of an appointment decides whether its patient still needs one, so
   nobody is reminded twice or minutes after booking. [Reminders](docs/adr/0011-reminders.md)
 - **Sessions that resist theft.** Refresh tokens are out of reach of scripts, hashed and single-use; reusing one ends
-  every session of that user.
-  [Sessions](docs/adr/0005-sessions-and-secrets.md)
+  every session of that user. [Sessions](docs/adr/0005-sessions-and-secrets.md)
 - **Boundaries checked by the build.** A modular monolith whose module rules are ArchUnit tests.
-  [Architecture](TARGET_ARCHITECTURE.md)
+  [Architecture](docs/ARCHITECTURE.md)
 - **Accessible on every screen.** Browser tests go through booking and the doctor's panel, and check every page against
   WCAG 2.2 AA with axe, on a desktop and on a phone. [Frontend](docs/adr/0009-frontend.md)
-- **Rebuilt from a prototype.** The project began with [serious flaws](CURRENT_STATE.md), including double bookings and
-  public password hashes. [What was fixed](IMPROVEMENT_PLAN.md)
+- **Rebuilt from a prototype.** The project began with serious flaws, including double bookings and public
+  password hashes. [What was wrong, and what fixed it](docs/PROTOTYPE_AUDIT.md)
 
 ## Run it
 
@@ -65,7 +64,7 @@ flowchart LR
     end
     Services --> DB[(PostgreSQL)]
     Outbox --- DB
-    Job --> SMTP
+    Job --> Email[Brevo or SMTP]
     Job --> Twilio
 ```
 
@@ -123,6 +122,14 @@ Errors are [problem details](https://www.rfc-editor.org/rfc/rfc9457) with a stab
 
 ## Develop
 
+| Folder | Contents |
+|---|---|
+| [`backend`](backend) | Spring Boot application and its tests |
+| [`frontend`](frontend) | React site, with unit tests in `test` and browser tests in `e2e` |
+| [`docs`](docs) | Architecture, decisions, database and deployment |
+| [`dev`](dev) | Demo data for local use |
+| [`infra/aws`](infra/aws) | Optional Terraform configuration, never applied |
+
 You need Java 21, Maven, Node 22, and Docker for PostgreSQL and the tests.
 
 ```bash
@@ -130,7 +137,7 @@ docker compose up -d postgres mailpit
 ```
 
 ```bash
-(set -a && . ./.env.example && NOTIFICATION_LOG_CONTENT=true && cd dental-clinic/dental-clinic && mvn spring-boot:run)
+(set -a && . ./.env.example && NOTIFICATION_LOG_CONTENT=true && cd backend && mvn spring-boot:run)
 ```
 
 Once it has started, add the demo accounts from another terminal:
@@ -140,42 +147,42 @@ docker compose exec -T postgres psql -U dental dental_clinic < dev/seed.sql
 ```
 
 ```bash
-(cd dentafront/dental-clinic-app && npm ci && npm run dev)
+(cd frontend && npm ci && npm run dev)
 ```
 
 The frontend runs at http://localhost:3000 and forwards `/api` to port 8080. Test the backend with:
 
 ```bash
-(cd dental-clinic/dental-clinic && mvn verify)
+(cd backend && mvn verify)
 ```
 
 These tests use [Testcontainers](https://testcontainers.com) with the same PostgreSQL version as production, never your own database.
 Check the frontend with:
 
 ```bash
-(cd dentafront/dental-clinic-app && npm run lint && npm test)
+(cd frontend && npm run lint && npm test)
 ```
 
 The browser tests need the whole stack, started with `docker compose up --build -d`, and a browser, installed once with
 `npx playwright install chromium`:
 
 ```bash
-(cd dentafront/dental-clinic-app && npm run test:e2e)
+(cd frontend && npm run test:e2e)
 ```
 
 CI runs all of them.
 
 ## Deploy
 
-The root `Dockerfile` builds one image with backend and frontend. It needs a PostgreSQL 17 database, such as a free [Neon](https://neon.com) project, and the variables in
-[.env.example](.env.example); `JWT_SECRET` and `PUBLIC_URL` must be set, and **emails are not delivered until a provider
-is configured**, and until then new accounts need no code, passwords cannot be reset and there is no contact form. The [deployment guide](docs/DEPLOYMENT.md) has the steps.
-[infra/aws](infra/aws) has an optional Terraform configuration, tested against a mocked provider and never applied.
+The root `Dockerfile` builds one image with backend and frontend. It needs a PostgreSQL 17 database, such as a free
+[Neon](https://neon.com) project, and the variables in [.env.example](.env.example); `JWT_SECRET` and `PUBLIC_URL` must
+be set. Until an email provider is configured, new accounts need no code, passwords cannot be reset and there is no
+contact form. The [deployment guide](docs/DEPLOYMENT.md) has the steps.
 
 ## Documentation
 
-[Architecture](TARGET_ARCHITECTURE.md) · [Decisions](docs/adr) · [Database](docs/DATABASE.md) ·
-[Deployment](docs/DEPLOYMENT.md) · [Original audit](CURRENT_STATE.md) · [Improvement plan](IMPROVEMENT_PLAN.md)
+[Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/adr) · [Database](docs/DATABASE.md) ·
+[Deployment](docs/DEPLOYMENT.md) · [Audit of the prototype](docs/PROTOTYPE_AUDIT.md)
 
 ## Known limits
 
